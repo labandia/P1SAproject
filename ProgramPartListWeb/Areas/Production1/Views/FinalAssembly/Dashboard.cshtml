@@ -793,6 +793,7 @@
         }
 
         renderDistribution(data) {
+            // console.log(data);
             // Percentages are now precomputed server-side in the 'FinalPercent' row (SortOrder 2)
             const finalPercentRow = (data || []).find(r => r['NCRType'] === 'FinalPercent');
             if (!finalPercentRow) {

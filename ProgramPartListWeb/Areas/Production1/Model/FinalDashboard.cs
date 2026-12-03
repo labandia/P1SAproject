@@ -28,7 +28,7 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public decimal Group2 { get; set; }
         public decimal Group3 { get; set; }
         public decimal Matprep { get; set; }
-        public decimal Oiloof { get; set; }
+        public decimal OP { get; set; }
         public decimal Qty { get; set; }
         public decimal Percentage { get; set; }
     }

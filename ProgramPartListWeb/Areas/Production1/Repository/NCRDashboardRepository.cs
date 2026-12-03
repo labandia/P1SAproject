@@ -380,82 +380,79 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
         public Task<List<GroupSummaryModel>> GetGroupSummary()
         {
             return SqlDataAcess_Test.QueryAsync<GroupSummaryModel>(@"
-        DECLARE @ThisMonth DATE = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+       DECLARE @ThisMonth DATE = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
 
-        -- Use the current month if it has any registrations; otherwise fall back
-        -- to the previous month so the NCR summary isn't empty early in the month.
-        DECLARE @StartDate DATE =
-            CASE WHEN EXISTS (
-                     SELECT 1
-                     FROM dbo.ProductionFinal_Registration
-                     WHERE CreatedDate >= @ThisMonth
-                       AND CreatedDate <  DATEADD(MONTH, 1, @ThisMonth))
-                 THEN @ThisMonth
-                 ELSE DATEADD(MONTH, -1, @ThisMonth)
-            END;
+-- Use the current month if it has any registrations; otherwise fall back
+-- to the previous month so the NCR summary isn't empty early in the month.
+DECLARE @StartDate DATE =
+    CASE WHEN EXISTS (
+             SELECT 1
+             FROM dbo.ProductionFinal_Registration
+             WHERE CreatedDate >= @ThisMonth
+               AND CreatedDate <  DATEADD(MONTH, 1, @ThisMonth))
+         THEN @ThisMonth
+         ELSE DATEADD(MONTH, -1, @ThisMonth)
+    END;
 
-        DECLARE @EndDate DATE = DATEADD(MONTH, 1, @StartDate); -- exclusive upper bound
+DECLARE @EndDate DATE = DATEADD(MONTH, 1, @StartDate); -- exclusive upper bound
 
-        ;WITH Pivoted AS (
-            SELECT
-                nt.NCRTypeName AS [NCRType],
-                SUM(CASE WHEN g.GroupName = 'Group 1'       THEN 1 ELSE 0 END) AS [Group1],
-                SUM(CASE WHEN g.GroupName = 'Group 2'       THEN 1 ELSE 0 END) AS [Group2],
-                SUM(CASE WHEN g.GroupName = 'Group 3'       THEN 1 ELSE 0 END) AS [Group3],
-                SUM(CASE WHEN g.GroupName = 'OP'            THEN 1 ELSE 0 END) AS [OP],
-                SUM(CASE WHEN g.GroupName = 'Material Prep' THEN 1 ELSE 0 END) AS [MatPrep],
-                SUM(CASE WHEN g.GroupName = 'Oiloof'        THEN 1 ELSE 0 END) AS [Oiloof],
-                SUM(CASE WHEN g.GroupName IN ('Group 1','Group 2','Group 3','OP','Material Prep') THEN 1 ELSE 0 END) AS [Qty]
-            FROM ProductionFinal_Registration r
-            LEFT JOIN ProductionFinalNCR_Type nt ON r.NCRTypeID = nt.NCRTypeID
-            LEFT JOIN ProductionFinal_Group   g  ON r.GroupID   = g.GroupID
-            -- Range filter instead of YEAR()/MONTH() so an index on CreatedDate can be used
-            WHERE r.CreatedDate >= @StartDate
-              AND r.CreatedDate <  @EndDate
-            GROUP BY nt.NCRTypeName
-        ),
-        Totals AS (
-            SELECT
-                SUM([Group1])  AS [Group1],
-                SUM([Group2])  AS [Group2],
-                SUM([Group3])  AS [Group3],
-                SUM([OP])      AS [OP],
-                SUM([MatPrep]) AS [MatPrep],
-                SUM([Oiloof])  AS [Oiloof],
-                SUM([Qty])     AS [Qty]
-            FROM Pivoted
-        )
-        SELECT
-            [NCRType], [Group1], [Group2], [Group3], [OP], [MatPrep], [Oiloof], [Qty],
-            CAST([Qty] * 100.0 / NULLIF(SUM([Qty]) OVER(), 0) AS DECIMAL(5,1)) AS [Percentage],
-            0 AS SortOrder
-        FROM Pivoted
+;WITH Pivoted AS (
+    SELECT
+        nt.NCRTypeName AS [NCRType],
+        SUM(CASE WHEN g.GroupName = 'Group 1'       THEN 1 ELSE 0 END) AS [Group1],
+        SUM(CASE WHEN g.GroupName = 'Group 2'       THEN 1 ELSE 0 END) AS [Group2],
+        SUM(CASE WHEN g.GroupName = 'Group 3'       THEN 1 ELSE 0 END) AS [Group3],
+        SUM(CASE WHEN g.GroupName = 'OP'            THEN 1 ELSE 0 END) AS [OP],
+        SUM(CASE WHEN g.GroupName = 'Material Prep' THEN 1 ELSE 0 END) AS [MatPrep],
+        SUM(CASE WHEN g.GroupName IN ('Group 1','Group 2','Group 3','OP','Material Prep') THEN 1 ELSE 0 END) AS [Qty]
+    FROM ProductionFinal_Registration r
+    LEFT JOIN ProductionFinalNCR_Type nt ON r.NCRTypeID = nt.NCRTypeID
+    LEFT JOIN ProductionFinal_Group   g  ON r.GroupID   = g.GroupID
+    -- Range filter instead of YEAR()/MONTH() so an index on CreatedDate can be used
+    WHERE r.CreatedDate >= @StartDate
+      AND r.CreatedDate <  @EndDate
+    GROUP BY nt.NCRTypeName
+),
+Totals AS (
+    SELECT
+        SUM([Group1])  AS [Group1],
+        SUM([Group2])  AS [Group2],
+        SUM([Group3])  AS [Group3],
+        SUM([OP])      AS [OP],
+        SUM([MatPrep]) AS [MatPrep],
+        SUM([Qty])     AS [Qty]
+    FROM Pivoted
+)
+SELECT
+    [NCRType], [Group1], [Group2], [Group3], [OP], [MatPrep], [Qty],
+    CAST([Qty] * 100.0 / NULLIF(SUM([Qty]) OVER(), 0) AS DECIMAL(5,1)) AS [Percentage],
+    0 AS SortOrder
+FROM Pivoted
 
-        UNION ALL
+UNION ALL
 
-        SELECT
-            'Total',
-            SUM([Group1]), SUM([Group2]), SUM([Group3]), SUM([OP]), SUM([MatPrep]), SUM([Oiloof]), SUM([Qty]),
-            100.0,
-            1 AS SortOrder
-        FROM Pivoted
+SELECT
+    'Total',
+    SUM([Group1]), SUM([Group2]), SUM([Group3]), SUM([OP]), SUM([MatPrep]), SUM([Qty]),
+    100.0,
+    1 AS SortOrder
+FROM Pivoted
 
-        UNION ALL
+UNION ALL
 
-        SELECT
-            'FinalPercent',
-            CAST([Group1]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            CAST([Group2]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            CAST([Group3]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            CAST([OP]      * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            CAST([MatPrep] * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            CAST([Oiloof]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
-            100.0,
-            100.0,
-            2 AS SortOrder
-        FROM Totals
+SELECT
+    'FinalPercent',
+    CAST([Group1]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
+    CAST([Group2]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
+    CAST([Group3]  * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
+    CAST([OP]      * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
+    CAST([MatPrep] * 100.0 / NULLIF([Qty],0) AS DECIMAL(5,1)),
+    100.0,
+    100.0,
+    2 AS SortOrder
+FROM Totals
 
-        ORDER BY SortOrder, [NCRType];", null);
+ORDER BY SortOrder, [NCRType];", null);
         }
 
 

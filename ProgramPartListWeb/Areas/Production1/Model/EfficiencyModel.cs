@@ -100,7 +100,7 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         //    }
         //}
 
-        public string WorkDateText => WorkDate.ToString("yyyy-MM-dd");
+        public string WorkDateText => WorkDate.ToString("MM-dd-yy");
         public string StartOpeText => StartOpe.ToString(@"hh\:mm");
         public string EndOpeText => EndOpe.ToString(@"hh\:mm");
     }
@@ -112,6 +112,8 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public string ShopOrder { get; set; } = string.Empty;     // NVARCHAR(20)
         public string Partnumber { get; set; }
         public string Model { get; set; }
+        public string ProcessName { get; set; }
+        public int ProcessId { get; set; }
     }
 
 

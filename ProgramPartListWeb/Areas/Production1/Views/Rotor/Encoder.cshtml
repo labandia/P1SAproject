@@ -2,217 +2,271 @@
     Layout = "~/Areas/Production1/Views/Shared/_EfficiencyLayout.cshtml";
 }
 
-<!-- ═══ Main Workspace ═══ -->
-<main class="main-workspace">
 
-    <!-- ▸ Entry Form -->
-    <section class="card entry-section" aria-label="Efficiency Data Entry">
-        <div class="entry-header">
-            <h2 id="formTitle">Efficiency Data Entry</h2>
-            <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+
+<div class="card entry-section">
+    <div class="entry-header">
+        <h2>Efficiency Data Entry</h2>
+        <span class="material-symbols-outlined" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none" />
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h12" />
+            </svg>
+        </span>
+    </div>
+
+    <form id="dataForm" class="entry-form">
+        <input type="hidden" id="editIndex" value="0">
+        <div class="field">
+            <span class="field__label">DATE <span style="color:var(--light-error);">*</span></span>
+            <input id="workDate" type="date" class="field__input field__input--mono" style="padding-right:24px;">
+            
         </div>
 
-        <form id="dataForm" autocomplete="off">
-            <input type="hidden" id="editIndex" value="0">
+        <div class="field">
+            <span class="field__label">MC. NO. <span style="color:var(--light-error);">*</span></span>
+            <div class="combo" id="machineCombo">
+                <input class="field__input" id="machineNo" placeholder="D-1 … D-200" autocomplete="off" required>
+                <ul class="combo-list" id="machineList" role="listbox"></ul>
+            </div>
+        </div>
 
-            <!-- Date | Machine -->
-            <div class="field-row">
-                <div class="field"><label>Date <span class="req">*</span></label><input id="workDate" type="date" required></div>
+        <div class="field">
+            <span class="field__label">ORDER <span style="color:var(--light-error);">*</span></span>
 
-                <div class="field">
-                    <label>Machine No. <span class="req">*</span></label>
-                    <div class="combo" id="machineCombo">
-                        <input id="machineNo" placeholder="D-1 … D-200" autocomplete="off" required>
-                        <ul class="combo-list" id="machineList" role="listbox"></ul>
-                    </div>
-                </div>
+            <div class="combo">
+                <input id="shopOrder" class="field__input" placeholder="Search shop order…" autocomplete="off" required>
+                <ul class="combo-list" role="listbox"></ul>
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="field__label">PART NO. <span style="color:var(--light-error);">*</span></span>
+            <div class="combo">
+                <input id="Partnumber" class="field__input" placeholder="Search part number…" autocomplete="off" required>
+                <ul class="combo-list" role="listbox"></ul>
+            </div>
+        </div>
+
+      
+
+        <div class="field">
+            <span class="field__label">PROCESS <span style="color:var(--light-error);">*</span></span>
+            <select id="ProcessId" class="field__input" required>
+                <option value="">Select process...</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <span class="field__label">EMP CODE <span style="color:var(--light-error);">*</span></span>
+            <div class="combo">
+                <input id="employeeCode" placeholder="Effy code / name" class="field__input" autocomplete="off" required>
+                <ul class="combo-list" role="listbox"></ul>
+            </div>
+        </div>
+
+       
+
+        <div class="field">
+            <span class="field__label">START <span style="color:var(--light-error);">*</span></span>
+            <input id="startOpe" class="field__input field__input--mono" type="text" inputmode="numeric" maxlength="5"
+                   placeholder="HH:mm" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+                   title="24-hour time, e.g. 07:30 or 19:45" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+            <span class="field__label">END <span style="color:var(--light-error);">*</span></span>
+            <input id="endOpe" type="text" inputmode="numeric" maxlength="5"
+                   placeholder="HH:mm" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+                   title="24-hour time, e.g. 07:30 or 19:45" class="field__input field__input--mono" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+            <span class="field__label">OUTPUT <span style="color:var(--light-error);">*</span></span>
+            <input id="output" type="number" min="0" placeholder="0" class="field__input field__input--mono">
+        </div>
+
+        <div class="field">
+            <span class="field__label">DT (MIN)</span>
+            <input id="downtimeMin" type="number" min="0" value="0" class="field__input field__input--mono">
+        </div>
+
+        <div class="form-actions">
+            <button id="submitBtn" type="submit" class="btn-primary">Add Record</button>
+            <button id="cancelBtn" type="button" class="btn-icon-outline" aria-label="Clear form" title="Clear Form">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="m2.586 15.408l4.299 4.299a1 1 0 0 0 .707.293h12.001v-2h-6.958l7.222-7.222c.78-.779.78-2.049 0-2.828L14.906 3a2.003 2.003 0 0 0-2.828 0l-4.75 4.749l-4.754 4.843a2.007 2.007 0 0 0 .012 2.816M13.492 4.414l4.95 4.95l-2.586 2.586L10.906 7zM8.749 9.156l.743-.742l4.95 4.95l-4.557 4.557a1 1 0 0 0-.069.079h-1.81l-4.005-4.007z" />
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </form>
+</div>
+
+
+
+
+<!-- ▸ Bottom Split -->
+<div class="summary-grid">
+
+    <!-- ── Table ── -->
+    <section class="card table-section" aria-label="Production Efficiency Records">
+
+        <!-- Filter Toolbar -->
+        <div class="filter-toolbar">
+            <div class="filter-group">
+                <label class="filter-label" for="searchFrom">From</label>
+                <input type="date" id="searchFrom" class="filter-date">
             </div>
 
-            <!-- Shop Order -->
-            <div class="field">
-                <label>Shop Order <span class="req">*</span></label>
-                <div class="combo">
-                    <input id="shopOrder" placeholder="Enter shop order" autocomplete="off" required>
-                    <ul class="combo-list" role="listbox"></ul>
-                </div>
+            <div class="filter-group">
+                <label class="filter-label" for="searchTo">To</label>
+                <input type="date" id="searchTo" class="filter-date">
             </div>
 
-            <!-- Partnumber | Model -->
-            <div class="field-row">
-                <div class="field">
-                    <label>Partnumber <span class="req">*</span></label>
-                    <div class="combo">
-                        <input id="Partnumber" placeholder="Search part number…" autocomplete="off" required>
-                        <ul class="combo-list" role="listbox"></ul>
-                    </div>
-                </div>
+            <button type="button" class="btn-with-icon" id="searchBtn">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M6.34 6.34c.73-.73 1.59-1.31 2.54-1.71c.99-.42 2.03-.63 3.11-.63V2c-1.35 0-2.66.26-3.89.79c-1.19.5-2.26 1.23-3.18 2.14c-.92.92-1.64 1.99-2.14 3.18c-.52 1.23-.79 2.54-.79 3.89s.26 2.66.79 3.89c.5 1.19 1.22 2.26 2.14 3.18c.17.17.35.32.52.48L2.99 22h6v-6l-2.13 2.13c-.18-.15-.36-.31-.52-.48a8.1 8.1 0 0 1-1.72-2.54c-.42-.99-.63-2.03-.63-3.11s.21-2.13.63-3.11c.4-.95.98-1.81 1.72-2.54Zm12.73-1.41c-.17-.17-.35-.32-.52-.48L21 2h-6v6l2.13-2.13c.18.15.36.31.52.48c.74.74 1.31 1.59 1.72 2.54c.42.99.63 2.03.63 3.11s-.21 2.13-.63 3.11c-.4.95-.98 1.81-1.72 2.54c-.73.73-1.59 1.31-2.54 1.71c-.99.42-2.03.63-3.11.63v2c1.35 0 2.66-.26 3.89-.79c1.19-.5 2.26-1.23 3.18-2.14c.92-.92 1.64-1.99 2.14-3.18c.52-1.23.79-2.54.79-3.89s-.26-2.66-.79-3.89a9.9 9.9 0 0 0-2.14-3.18Z" />
+                    </svg>
+                </span>
+                <span>Load</span>
+            </button>
 
-                <div class="field">
-                    <label>Model</label>
-                    <input id="model" readonly placeholder="from part number">
+            <input type="search" id="searchText" class="filter-input"
+                   placeholder="Search machine, code, shop order, model…" aria-label="Search records">
+
+            <select id="filterShift" class="filter-select" aria-label="Filter by shift">
+                <option value="">All shifts</option>
+                <option value="D">Day (D)</option>
+                <option value="N">Night (N)</option>
+            </select>
+
+            <select id="filterProcess" class="filter-select" aria-label="Filter by process">
+                <option value="">All processes</option>
+            </select>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-workdate" scope="col">Date</th>
+                        <th scope="col">Shift</th>
+                        <th scope="col">MC.#</th>
+                        <th scope="col">Shop Order/Partno</th>
+                        <th scope="col">Process</th>
+                        <th scope="col">Code / Full Name</th>
+                        <th scope="col" class="text-right">Output</th>
+                        <th scope="col" class="text-right">DT (min)</th>
+                        <th class="col-startend" scope="col">Start - End</th>
+                        <th scope="col" class="text-right">Work Hrs</th>
+                        <th scope="col" class="text-right">Target</th>
+                        <th scope="col" class="text-right">Eff.</th>
+                        <th scope="col" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr id="empty-row">
+                        <td colspan="13">No records for this range.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <footer class="table-footer">
+            <span id="recordCount" class="table-footer__entries">0 entries</span>
+            <div class="table-footer__stats">
+                <div class="stat-item">
+                    <span class="stat-item__label">Output</span>
+                    <span id="kOutput" class="stat-item__value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-item__label">Target</span>
+                    <span id="kTarget" class="stat-item__value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-item__label">Efficiency</span>
+                    <span id="kEff" class="stat-item__value">—</span>
                 </div>
             </div>
-
-            <!-- Process -->
-            <div class="field">
-                <label>Process <span class="req">*</span></label>
-                <div class="combo">
-                    <input id="ProcessName" placeholder="Search process..." autocomplete="off" required>
-                    <input type="hidden" id="ProcessId" />
-                    <ul class="combo-list" role="listbox"></ul>
-                </div>
-            </div>
-
-            <!-- Employee code | name -->
-            <div class="field-row">
-                <div class="field">
-                    <label>Employee Code <span class="req">*</span></label>
-                    <div class="combo">
-                        <input id="employeeCode" placeholder="Effy code / name" autocomplete="off" required>
-                        <ul class="combo-list" role="listbox"></ul>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>Employee Name</label>
-                    <input id="employeeName" readonly placeholder="from employee code">
-                </div>
-            </div>
-
-            <!-- Start | End -->
-            <div class="field-row">
-                <div class="field">
-                    <label>Start <span class="req">*</span></label>
-                    <input id="startOpe" type="text" inputmode="numeric" maxlength="5"
-                           placeholder="HH:mm" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
-                           title="24-hour time, e.g. 07:30 or 19:45" autocomplete="off" required>
-                </div>
-                <div class="field">
-                    <label>End <span class="req">*</span></label>
-                    <input id="endOpe" type="text" inputmode="numeric" maxlength="5"
-                           placeholder="HH:mm" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
-                           title="24-hour time, e.g. 07:30 or 19:45" autocomplete="off" required>
-                </div>
-            </div>
-
-            <!-- Output | Downtime -->
-            <div class="field-row">
-                <div class="field"><label>Output <span class="req">*</span></label><input id="output" type="number" min="0" step="1" required placeholder="0"></div>
-                <div class="field"><label>Downtime (min)</label><input id="downtimeMin" type="number" min="0" step="1" value="0"></div>
-            </div>
-
-            <!-- ACTIONS -->
-            <div class="form-actions">
-                <button type="button" class="btn btn-outline-emerald" id="cancelBtn">Clear Form</button>
-                <button type="submit" class="btn btn-primary" id="submitBtn">Add Record</button>
-            </div>
-        </form>
+        </footer>
     </section>
 
-    <!-- ▸ Bottom Split -->
-    <div class="bottom-split">
+    <!-- ── Auto-Calculated Summary ── -->
+    <aside class="card card--accent summary-aside" aria-label="Auto-Calculated Summary">
+        <div class="section-header" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">
+            <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3h2c3.771 0 5.657 0 6.828 1.172S21 7.229 21 11v2c0 3.771 0 5.657-1.172 6.828S16.771 21 13 21h-2c-3.771 0-5.657 0-6.828-1.172S3 16.771 3 13v-2c0-3.771 0-5.657 1.172-6.828S7.229 3 11 3m-1 13H8m0 0H6m2 0v-2m0 2v2m9.5-8.5l-1.485-1.485m0 0L14.5 6.5m1.515 1.515L17.5 6.5m-1.485 1.515L14.5 9.5m3.5 8h-4m4-3h-4M10 8H6" />
+                    </svg>
+                </span>
+                Basic information
+            </h3>
+        </div>
+        <div class="field">
+            <span class="field__label">MODEL</span>
+            <input id="model" readonly placeholder="from part number" type="text" class="field__input field__input--readonly">
+        </div>
 
-        <!-- ── Table ── -->
-        <section class="card table-section" aria-label="Production Efficiency Records">
+        <div class="field">
+            <span class="field__label">EMP NAME</span>
+            <input id="employeeName" readonly placeholder="from employee code" class="field__input field__input--readonly">
+        </div>
 
-            <!-- Filter Toolbar -->
-            <div class="filter-toolbar">
-                <div class="filter-group">
-                    <label class="filter-label" for="searchFrom">From</label>
-                    <input type="date" id="searchFrom" class="filter-date">
-                </div>
+        <div class="section-header" style="margin-bottom:0;border-bottom:none;padding-bottom:0;">
+            <h3>
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3h2c3.771 0 5.657 0 6.828 1.172S21 7.229 21 11v2c0 3.771 0 5.657-1.172 6.828S16.771 21 13 21h-2c-3.771 0-5.657 0-6.828-1.172S3 16.771 3 13v-2c0-3.771 0-5.657 1.172-6.828S7.229 3 11 3m-1 13H8m0 0H6m2 0v-2m0 2v2m9.5-8.5l-1.485-1.485m0 0L14.5 6.5m1.515 1.515L17.5 6.5m-1.485 1.515L14.5 9.5m3.5 8h-4m4-3h-4M10 8H6" />
+                    </svg>
+                </span>
+                Auto-Calculated Summary
+            </h3>
+        </div>
 
-                <div class="filter-group">
-                    <label class="filter-label" for="searchTo">To</label>
-                    <input type="date" id="searchTo" class="filter-date">
-                </div>
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Span (Min)</span>
+            <span id="aSpan" class="summary-aside__value">0h 0m</span>
+        </div>
 
-                <button type="button" class="btn-with-icon" id="searchBtn">
-                    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-                    <span>Load</span>
-                </button>
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Work Hours</span>
+            <span id="aHours" class="summary-aside__value">0.00</span>
+        </div>
 
-                <input type="search" id="searchText" class="filter-input"
-                       placeholder="Search machine, code, shop order, model…" aria-label="Search records">
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Cycle Time</span>
+            <span id="aCycle" class="summary-aside__value summary-aside__value--primary">—</span>
+        </div>
 
-                <select id="filterShift" class="filter-select" aria-label="Filter by shift">
-                    <option value="">All shifts</option>
-                    <option value="D">Day (D)</option>
-                    <option value="N">Night (N)</option>
-                </select>
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Target</span>
+            <span id="aTarget" class="summary-aside__value">0</span>
+        </div>
 
-                <select id="filterProcess" class="filter-select" aria-label="Filter by process">
-                    <option value="">All processes</option>
-                </select>
-            </div>
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Target (Eased)</span>
+            <span id="aTargetEased" class="summary-aside__value">0</span>
+        </div>
 
-            <!-- Data Table -->
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col">Date</th>
-                            <th scope="col">Shift</th>
-                            <th scope="col">MC.#</th>
-                            <th scope="col">Shop Order / Partnumber / Model</th>
-                            <th scope="col">Process</th>
-                            <th scope="col">Code / Full Name</th>
-                            <th scope="col" class="text-right">Output</th>
-                            <th scope="col" class="text-right">DT (min)</th>
-                            <th scope="col">Start - End</th>
-                            <th scope="col" class="text-right">Work Hrs</th>
-                            <th scope="col" class="text-right">Target</th>
-                            <th scope="col" class="text-right">Eff.</th>
-                            <th scope="col" class="text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr id="empty-row">
-                            <td colspan="13">No records for this range.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="summary-aside__item">
+            <span class="summary-aside__label">Efficiency</span>
+            <span id="aEff" class="summary-aside__value summary-aside__value--secondary">0.00%</span>
+        </div>
 
-            <!-- Footer -->
-            <footer class="table-footer">
-                <span id="recordCount" class="table-footer__entries">0 entries</span>
-                <div class="table-footer__stats">
-                    <div class="stat-item">
-                        <span class="stat-item__label">Output</span>
-                        <span id="kOutput" class="stat-item__value">0</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-item__label">Target</span>
-                        <span id="kTarget" class="stat-item__value">0</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-item__label">Efficiency</span>
-                        <span id="kEff" class="stat-item__value">—</span>
-                    </div>
-                </div>
-            </footer>
-        </section>
+        <div class="calc-item"><span class="calc-label">Shift</span><span class="calc-value" id="aShift">—</span></div>
+    </aside>
 
-        <!-- ── Auto-Calculated Summary ── -->
-        <aside class="summary-aside calc-box" aria-label="Auto-Calculated Summary">
-            <header class="summary-aside__header">
-                <h2>Auto-Calculated Summary</h2>
-                <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
-            </header>
-
-            <div class="summary-body">
-                <div class="calc-item"><span class="calc-label">Shift</span><span class="calc-value" id="aShift">—</span></div>
-                <div class="calc-item"><span class="calc-label">Span (min)</span><span class="calc-value" id="aSpan">—</span></div>
-                <div class="calc-item"><span class="calc-label">Work Hours</span><span class="calc-value" id="aHours">—</span></div>
-                <div class="calc-item"><span class="calc-label">Cycle Time</span><span class="calc-value blue" id="aCycle">—</span></div>
-                <div class="calc-item"><span class="calc-label">Target</span><span class="calc-value" id="aTarget">—</span></div>
-                <div class="calc-item"><span class="calc-label">Target (Eased)</span><span class="calc-value" id="aTargetEased">—</span></div>
-                <div class="calc-item"><span class="calc-label">Efficiency</span><span class="calc-value emerald" id="aEff">—</span></div>
-            </div>
-        </aside>
-
-    </div>
-</main>
+</div>
 
 <div id="toast" class="toast"><span id="toastMessage"></span></div>
 
@@ -227,8 +281,8 @@
        const byId = id => document.getElementById(id);
 
         const PROCESS_LIST = [
-            { ProcessId: 1, ProcessName: 'COVER DRILLING' },
-            { ProcessId: 2, ProcessName: 'IMPELLER' },
+            { ProcessId: 1, ProcessName: 'IMP. DRILLING' },
+            { ProcessId: 2, ProcessName: 'COVER' },
             { ProcessId: 3, ProcessName: 'EPIFORM' }
         ];
 
@@ -331,11 +385,18 @@
                this.form.addEventListener('keydown', e => {
                    if (e.key !== 'Enter') return;
                    const el = e.target;
-                   if (!['INPUT', 'SELECT'].includes(el.tagName)) return;   // buttons behave normally
-                   if (el.closest('.combo')) return;                        // handled inside createCombo
+                   if (!['INPUT', 'SELECT'].includes(el.tagName)) return;
+                   if (el.closest('.combo')) return;
 
                    e.preventDefault();
-                   if (!this.focusNext(el)) this.submitBtn.click();         // last input → trigger Add Record
+
+                   if (el.id === 'ProcessId' && this.allKeyFieldsFilled()) {
+                       byId('employeeCode').focus();
+                       byId('employeeCode').select?.();
+                       return;
+                   }
+
+                   if (!this.focusNext(el)) this.submitBtn.click();
                });
 
                this.form.addEventListener('submit', e => this.onSubmitRecord(e));
@@ -484,7 +545,7 @@
 
                this.tbody.innerHTML = list.map(r => `
                    <tr data-id="${r.EfficiencyID}">
-                       <td>${this.esc(r.WorkDateText)}</td>
+                       <td class="col-workdate">${this.esc(r.WorkDateText)}</td>
                       <td>${this.shiftBadge(String(r.ShiftCode ?? '').toUpperCase().startsWith('N'))}</td>
                        <td>${this.esc(r.MachineNo)}</td>
 
@@ -502,7 +563,7 @@
                        </td>
                        <td class="num">${this.fmt(r.Output)}</td>
                        <td class="num">${r.DowntimeMin}</td>
-                       <td>${this.esc(r.StartOpeText)} - ${this.esc(r.EndOpeText)}</td>
+                       <td class="col-startend">${this.esc(r.StartOpeText)} - ${this.esc(r.EndOpeText)}</td>
                        <td class="num">${this.fmt(r.WorkHours)}</td>
                        <td class="num">${r.Target ?? '—'}</td>
                        <td>${this.effPill(r.Efficiency)}</td>
@@ -545,14 +606,14 @@
                byId('shopOrder').value = r.ShopOrder ?? '';
 
                // Process
-               byId('ProcessId').value = r.ProcessId ?? '';
-               byId('ProcessName').value = this.processName(r.ProcessId) || r.ProcessName || '';
+               byId('ProcessId').value = String(r.ProcessId ?? '');
+               // byId('ProcessName').value = this.processName(r.ProcessId) || r.ProcessName || '';
 
                const sameId = (a, b) => String(a ?? '').trim() === String(b ?? '').trim();
                const sameText = (a, b) =>
                    String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 
-               this.cycle = this.findCycle(r);
+               this.cycle = this.findCycleByModel(r.getModel ?? r.Model, r.ProcessId);
 
                // this.cycle =
                //     this.models.find(x => sameId(x.ProcessId, r.ProcessId) && sameText(x.Partnumber, r.Partnumber)) ??
@@ -646,11 +707,10 @@
                     }
 
                     const processId = parseInt(byId('ProcessId').value, 10);
-                    const processName = byId('ProcessName').value.trim();
 
-                    if (!processName || !Number.isInteger(processId) || processId <= 0) {
-                        this.showToast('Please select a valid process.', false);
-                        byId('ProcessName').focus();
+                    if (!Number.isInteger(processId) || processId <= 0) {
+                        this.showToast('Please select a process.', false);
+                        byId('ProcessId').focus();
                         return;
                     }
 
@@ -664,7 +724,7 @@
                         getModel: byId('model').value.trim(),
                         Partnumber: byId('Partnumber').value.trim(),
                         ProcessId: processId,
-                        ProcessName: processName,
+                        ProcessName: this.processName(processId),
                         Output: parseInt(byId('output').value, 10) || 0,
                         DowntimeMin: parseInt(byId('downtimeMin').value, 10) || 0,
                         StartOpe: byId('startOpe').value,
@@ -720,8 +780,10 @@
                byId('workDate').value = this.todayValue;
                byId('employeeName').value = '';
                byId('model').value = '';
-               byId('ProcessName').value = '';
+               // byId('ProcessName').value = '';
+               // byId('ProcessId').value = '';
                byId('ProcessId').value = '';
+
 
                if (keep) {
                    byId('workDate').value = keep.workDate;
@@ -754,7 +816,7 @@
 
                // Get Cycle Time from selected Partnumber / Model
                const cycleTimeSec = Number(this.cycle?.CycleTimeSec) || 0;
-               const easedCycleTimeSec = Number(this.cycle?.EasedCycleTimeSec) || 0;
+               // const easedCycleTimeSec = Number(this.cycle?.EasedCycleTimeSec) || 0;
 
                // Calculate time span (supports overnight)
                let span = end - start;
@@ -775,9 +837,9 @@
                const finalTarget = Math.round(target);
 
                // Calculate Eased Target
-               const targetEased = easedCycleTimeSec > 0
-                   ? Math.floor((Number(workHours.toFixed(2)) * 3600) / easedCycleTimeSec)
-                   : 0;
+               // const targetEased = easedCycleTimeSec > 0
+               //     ? Math.floor((Number(workHours.toFixed(2)) * 3600) / easedCycleTimeSec)
+               //     : 0;
 
                // Calculate Efficiency
                const efficiency = target > 0
@@ -814,7 +876,7 @@
                setText('aHours', workHours.toFixed(2));
                setText('aCycle', cycleTimeSec > 0 ? cycleTimeSec.toFixed(2) : '—');
                setText('aTarget', target.toLocaleString());
-               setText('aTargetEased', targetEased.toLocaleString());
+               // setText('aTargetEased', targetEased.toLocaleString());
                setText('aEff', `${targetEfficient.toFixed(2)}%`);
 
                const shiftEl = byId('aShift');
@@ -894,23 +956,26 @@
             }
 
            async loadProcessList() {
-               // Use the fixed process master list
                this.processes = PROCESS_LIST;
 
-               // Populate the table filter dropdown
-               const filter = byId('filterProcess');
+               const sel = byId('ProcessId');
+               if (sel) {
+                   sel.innerHTML =
+                       '<option value="">Select process...</option>' +
+                       this.processes.map(p =>
+                           `<option value="${this.procId(p)}">${this.esc(this.procName(p))}</option>`
+                       ).join('');
+               }
 
+               // Table filter dropdown (unchanged)
+               const filter = byId('filterProcess');
                if (filter) {
                    const currentValue = filter.value;
-
                    filter.innerHTML =
                        '<option value="">All processes</option>' +
-                       this.processes.map(p => `
-                        <option value="${this.esc(p.ProcessName)}">
-                            ${this.esc(p.ProcessName)}
-                        </option>
-                    `).join('');
-
+                       this.processes.map(p =>
+                           `<option value="${this.esc(p.ProcessName)}">${this.esc(p.ProcessName)}</option>`
+                       ).join('');
                    filter.value = currentValue;
                }
            }
@@ -1159,6 +1224,9 @@
                    emptyText: 'Type at least 3 characters',
                    invalidMsg: 'Select a shop order from the list.',
                    selectFirstOnEnter: true,
+
+                   nextId: () => this.allKeyFieldsFilled() ? 'employeeCode' : null,
+
                    onSelect: item => {
                        const order = item.data;
 
@@ -1207,15 +1275,18 @@
                });
 
                // Clear ProcessId immediately when the user starts typing again.
-               byId('ProcessName').addEventListener('input', () => {
-                   byId('ProcessId').value = '';
-               });
+               // byId('ProcessName').addEventListener('input', () => {
+               //     byId('ProcessId').value = '';
+               // });
 
 
 
            }
 
-
+           allKeyFieldsFilled() {
+               return ['shopOrder', 'Partnumber', 'ProcessId']
+                   .every(id => String(byId(id)?.value ?? '').trim() !== '');
+           }
            async searchShopOrders(query) {
                try {
                    const response = await fetch('/YourController/SearchByShopOrderFromCSV', {
@@ -1616,6 +1687,19 @@
                reader.readAsText(file);
            }
 
+           findCycleByModel(model, processId = null) {
+               const norm = v => String(v ?? '').trim().toLowerCase();
+               const name = norm(model);
+               if (!name) return null;
+
+               const matches = this.models.filter(x => norm(x.Model) === name);
+               if (!matches.length) return null;
+
+               // Same model can have a row per process: prefer the selected process
+               const pid = processId ? String(parseInt(processId, 10)) : null;
+               return matches.find(x => String(parseInt(x.ProcessId, 10)) === pid) ?? matches[0];
+           }
+
            // Handles quoted CSV fields ("a,b","c")
            splitCSVLine(line) {
                const out = []; let cur = ''; let q = false;
@@ -1828,30 +1912,47 @@
 
            // Single place that applies a chosen model record to the form
            applyModel(m) {
-               this.cycle = m ?? null;
+               const modelName = m?.Model ?? m?.getModel ?? '';
+               const processId = m?.ProcessId ?? byId('ProcessId').value;
 
-               byId('model').value = m?.Model ?? '';
+               this.cycle = m ? this.findCycleByModel(modelName, processId) : null;
+
+               byId('model').value = modelName;
                byId('Partnumber').value = m?.Partnumber ?? '';
 
-               // Automatically set Process Name and Process ID
+               const sel = byId('ProcessId');
                if (m && m.ProcessId != null) {
-
-                   const process = this.processes.find(
-                       p => String(this.procId(p)) === String(m.ProcessId)
-                   );
-
-                   byId('ProcessName').value = process
-                       ? this.procName(process)
-                       : (m.ProcessName ?? '');
-
-                   byId('ProcessId').value = parseInt(m.ProcessId, 10);
-
+                   sel.value = String(parseInt(m.ProcessId, 10));
                } else {
-                   byId('ProcessName').value = '';
-                   byId('ProcessId').value = '';
+                   sel.value = '';
                }
 
                this.calcForm();
+
+               // Automatically set Process Name and Process ID
+               // if (m && m.ProcessId != null) {
+
+               //     const process = this.processes.find(
+               //         p => String(this.procId(p)) === String(m.ProcessId)
+               //     );
+
+               //     byId('ProcessName').value = process
+               //         ? this.procName(process)
+               //         : (m.ProcessName ?? '');
+
+               //     byId('ProcessId').value = parseInt(m.ProcessId, 10);
+
+               // } else {
+               //     byId('ProcessName').value = '';
+               //     byId('ProcessId').value = '';
+               // }
+               // const sel = byId('ProcessId');
+               // if (m && m.ProcessId != null) {
+               //     sel.value = String(parseInt(m.ProcessId, 10));
+               // } else {
+               //     sel.value = '';
+               // }
+               // this.calcForm();
            }
            // Moves focus to the next editable field. Returns false when there is none (last field).
            focusNext(current) {
@@ -1903,7 +2004,7 @@
 
            shiftBadge(isNight) {
                return isNight
-                   ? `<span class="shift-badge night">${ICON_MOON}<span>NS</span></span>`
+                   ? `<span class="shift-badge night">${ICON_MOON}<span >NS</span></span>`
                    : `<span class="shift-badge day">${ICON_SUN}<span>DS</span></span>`;
            }
 

@@ -100,11 +100,9 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                         x.WorkHours,
 
                         c.CycleTimeSec,
-                        c.EasedCycleTimeSec,
 
                         -- Target
                         x.Target,
-                        x.TargetEased,
 
                         -- Downtime in PCS
                         x.DTPics,
@@ -127,7 +125,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                         ON t.EmployeeCode = e.EmployeeCode
 
                       LEFT JOIN {Cycletimetbl} c
-                    ON c.Partnumber = m.Partnumber
+                    ON c.Model = m.Model
 
                     CROSS APPLY (
                         SELECT
@@ -156,13 +154,6 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                             ) AS Target,
 
                             CAST(
-                                FLOOR(
-                                    (w.WorkMinutes * 60.0) /
-                                    NULLIF(c.EasedCycleTimeSec, 0)
-                                ) AS int
-                            ) AS TargetEased,
-
-                            CAST(
                                 ROUND(
                                     (m.DowntimeMin * 60.0) /
                                     NULLIF(c.CycleTimeSec, 0), 0
@@ -176,7 +167,6 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                         SELECT
                             a.WorkHours,
                             a.Target,
-                            a.TargetEased,
                             a.DTPics,
                             a.Output,
                             a.Target - a.DTPics AS TargetLessDP
@@ -190,7 +180,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             //var p = new DynamicParameters();
             //p.Add("@start", start?.Date, DbType.Date);
             //p.Add("@end", end?.Date, DbType.Date);
-
+    
 
             return SqlDataAcess_Test.QueryAsync<EfficiencyDailyMonitor>(sql, new
             {
@@ -210,11 +200,15 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
             string query = $@"
                     SELECT {limit}
-                        StagingId,
-                        ShopOrder,
-                        Partnumber,
-                        Model
-                    FROM {stagingShoptbl}
+                         e.StagingId,
+                         e.ShopOrder,
+                         e.Partnumber,
+                         e.Model, 
+	                     p.ProcessName, 
+	                     p.ProcessId
+                    FROM EfficiencyShopOrder_Staging e
+                    INNER JOIN EfficiencyCycleTime c ON c.Model = e.Model
+                    INNER JOIN EfficiencyProcess p ON c.ProcessId = p.ProcessId
                     WHERE 1 = 1 ";
 
             var parameters = new DynamicParameters();
@@ -222,12 +216,14 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             // Filter only when ShopOrder has a value
             if (hasShopOrder)
             {
-                query += " AND ShopOrder LIKE @ShopOrder + '%' ";
+                query += " AND e.ShopOrder LIKE @ShopOrder + '%' ";
 
                 parameters.Add("@ShopOrder", ShopOrder.Trim());
             }
 
-            query += " ORDER BY ShopOrder ASC";
+            query += " ORDER BY e.StagingId DESC";
+
+            Debug.WriteLine(query);
 
             return SqlDataAcess_Test.QueryAsync<EfficiencyShopOrderStaging>(
                 query,

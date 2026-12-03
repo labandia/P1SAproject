@@ -363,30 +363,33 @@
 
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData);
-            const res = await postMethod('@Url.Action("AddUpdateMoldDieTooling", "Mold")', data);
 
-            if (res?.Success) {
-                Swal.fire({
-                    title: "Success",
-                    text: res.Message,
-                    icon: "success",
-                    confirmButtonColor: "#0d97c9",
-                    timer: 1500,
-                    showConfirmButton: false
-                }).then(() => {
+            console.log(data);
 
-                    this.getMoldDieTooling();
-                    $("#AddToolforms")[0].reset();
+            // const res = await postMethod('@Url.Action("AddUpdateMoldDieTooling", "Mold")', data);
 
-                    // Bootstrap 5 proper modal close
-                    const modalElement = document.getElementById("AddTooling");
-                    const modalInstance =
-                        bootstrap.Modal.getInstance(modalElement) ||
-                        new bootstrap.Modal(modalElement);
+            //if (res?.Success) {
+            //    Swal.fire({
+            //        title: "Success",
+            //        text: res.Message,
+            //        icon: "success",
+            //        confirmButtonColor: "#0d97c9",
+            //        timer: 1500,
+            //        showConfirmButton: false
+            //    }).then(() => {
 
-                    modalInstance.hide();
-                });
-            }
+            //        this.getMoldDieTooling();
+            //        $("#AddToolforms")[0].reset();
+
+            //        // Bootstrap 5 proper modal close
+            //        const modalElement = document.getElementById("AddTooling");
+            //        const modalInstance =
+            //            bootstrap.Modal.getInstance(modalElement) ||
+            //            new bootstrap.Modal(modalElement);
+
+            //        modalInstance.hide();
+            //    });
+            //}
         }
 
         async handleEditTools(e) {

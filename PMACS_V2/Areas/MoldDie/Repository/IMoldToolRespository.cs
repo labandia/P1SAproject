@@ -15,29 +15,46 @@ namespace PMACS_V2.Areas.MoldDie.Repository
     {
         public async Task<bool> AddEditMoldTooling(DieMoldToolingModel model, bool isadd)
         {
-            int resultrows = 0;
+            string query = isadd
+                ? @"INSERT INTO DieMoldDieTooling
+                    (
+                        RegNo,
+                        PartNo,
+                        Item,
+                        DetailsModify,
+                        ShotRelease,
+                        DateArrived,
+                        DateRepair,
+                        Incharge,
+                        Remarks
+                    )
+                    VALUES
+                    (
+                        @RegNo,
+                        @PartNo,
+                        @Item,
+                        @DetailsModify,
+                        @ShotRelease,
+                        @DateArrived,
+                        @DateRepair,
+                        @Incharge,
+                        @Remarks
+                    )"
+                : @"UPDATE DieMoldDieTooling
+                    SET
+                        RegNo = @RegNo,
+                        Item = @Item,
+                        DetailsModify = @DetailsModify,
+                        ShotRelease = @ShotRelease,
+                        DateArrived = @DateArrived,
+                        DateRepair = @DateRepair,
+                        Incharge = @Incharge,
+                        Remarks = @Remarks
+                    WHERE RecordID = @RecordID";
 
-            if (isadd)
-            {
-                string insertquery = @"INSERT INTO DieMoldDieTooling(RegNo, PartNo, Item, DetailsModify, ShotRelease, 
-                                     DateArrived, DateRepair, Incharge, Remarks)
-                                   VALUES(@RegNo, @PartNo, @Item, @DetailsModify, @ShotRelease, @DateArrived , @DateRepair, 
-                                    @Incharge, @Remarks)";
+            int affectedRows = await SqlDataAccess.ExecuteAsync(query, model);
 
-                resultrows = await SqlDataAccess.ExecuteAsync(insertquery, model);
-
-            }
-            else
-            {
-                string insertquery = @"UPDATE DieMoldDieTooling SET RegNo =@RegNo, Item =@Item, DetailsModify =@DetailsModify, ShotRelease =@ShotRelease, 
-                                    DateArrived =@DateArrived, DateRepair =@DateRepair, Incharge =@Incharge, Remarks =@Remarks
-                                   WHERE RecordID =@RecordID";
-
-                resultrows = await SqlDataAccess.ExecuteAsync(insertquery, model);
-
-            }
-
-            return resultrows > 0;
+            return affectedRows > 0;
         }
 
         public async Task<bool> DeleteMoldTooling(int recordID)

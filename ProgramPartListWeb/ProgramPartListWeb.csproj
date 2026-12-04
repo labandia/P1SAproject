@@ -984,6 +984,7 @@
     <Content Include="Areas\Production1\Views\Rotor\Dashboard.cshtml" />
     <Content Include="Content\fonts\PlusJakartaSans.ttf" />
     <Content Include="Areas\Production1\Views\Rotor\Summary.cshtml" />
+    <Content Include="Areas\Production1\Views\Rotor\ManageData.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />

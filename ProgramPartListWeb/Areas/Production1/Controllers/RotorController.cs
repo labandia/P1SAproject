@@ -8,6 +8,7 @@ using ProgramPartListWeb.Controllers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Mvc;
@@ -443,11 +444,45 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             }
         }
 
+        private const string TemplateFolder =
+            @"\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Templates";
+
+        private static readonly string[] AllowedExtensions = { ".xlsx", ".xls" };
+
+        public ActionResult DownloadFile(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return new HttpStatusCodeResult(400, "File name is required.");
+
+            // Keep only the name part, so the request can't include folders such as ..\
+            string safeName = Path.GetFileName(fileName);
+            if (safeName != fileName || safeName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                return new HttpStatusCodeResult(400, "Invalid file name.");
+
+            // Only spreadsheet files can be downloaded from this folder
+            string ext = Path.GetExtension(safeName);
+            if (Array.IndexOf(AllowedExtensions, ext.ToLowerInvariant()) < 0)
+                return new HttpStatusCodeResult(400, "File type not allowed.");
+
+            string filePath = Path.Combine(TemplateFolder, safeName);
+            if (!System.IO.File.Exists(filePath))
+                return HttpNotFound("File not found.");
+
+            byte[] fileBytes = System.IO.File.ReadAllBytes(filePath);
+            return File(fileBytes, "application/octet-stream", safeName);
+        }
+
         // GET: Production1/Rotor
         public ActionResult Summary()
         {
             return View();
         }
+        // GET: Production1/Rotor
+        public ActionResult ManageData()
+        {
+            return View();
+        }
+
         public ActionResult Encoder() =>  View();
         public ActionResult Dashboard() => View();
     }

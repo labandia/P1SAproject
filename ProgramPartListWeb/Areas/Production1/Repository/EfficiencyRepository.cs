@@ -70,6 +70,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                       ,Model
                       ,CycleTimeSec
                       ,TargetDivisor
+                      ,Size
                   FROM {Cycletimetbl} ORDER BY Model ASC");
         }
         public Task<List<EfficiencyDailyMonitor>> GetEfficiencyDailyMonitors(DateTime? start, DateTime? end)

@@ -25,7 +25,7 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public string Partnumber { get; set; } = string.Empty;    // NVARCHAR(50)
         public string Model { get; set; }                   // NVARCHAR(100) NULL
         public decimal CycleTimeSec { get; set; }           // DECIMAL(9,2), > 0 (current)
-
+        public string Size { get; set; }
         // Optional join column (not in table)
 
         public string ProcessName

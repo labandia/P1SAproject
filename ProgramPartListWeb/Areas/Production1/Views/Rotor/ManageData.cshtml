@@ -131,6 +131,9 @@
                                     <button class="btn-secondary" data-download-template="employee">
                                         <i class="fa-solid fa-download"></i> Template
                                     </button>
+                                    <button class="btn-secondary" data-upload-template="employee">
+                                        <i class="fa-solid fa-upload"></i> Upload
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
@@ -143,6 +146,9 @@
                                     <button class="btn-secondary" data-download-template="shopOrder">
                                         <i class="fa-solid fa-download"></i> Template
                                     </button>
+                                    <button class="btn-secondary" data-upload-template="shopOrder">
+                                        <i class="fa-solid fa-upload"></i> Upload
+                                    </button>
                                 </td>
                             </tr>
                             <tr>
@@ -154,6 +160,9 @@
                                     </button>
                                     <button class="btn-secondary" data-download-template="cycleTime">
                                         <i class="fa-solid fa-download"></i> Template
+                                    </button>
+                                    <button class="btn-secondary" data-upload-template="cycleTime">
+                                        <i class="fa-solid fa-upload"></i> Upload
                                     </button>
                                 </td>
                             </tr>
@@ -189,6 +198,9 @@
                         </button>
                         <button class="btn-secondary" data-download-template="employee">
                             <i class="fa-solid fa-download"></i> Template
+                        </button>
+                        <button class="btn-secondary" data-upload-template="employee">
+                            <i class="fa-solid fa-upload"></i> Upload
                         </button>
                         <button class="btn-secondary" id="employeeExportBtn">
                             Export List
@@ -237,6 +249,9 @@
                         <button class="btn-secondary" data-download-template="shopOrder">
                             <i class="fa-solid fa-download"></i> Template
                         </button>
+                        <button class="btn-secondary" data-upload-template="shopOrder">
+                            <i class="fa-solid fa-upload"></i> Upload
+                        </button>
                         <button class="btn-secondary" id="shopOrderExportBtn">
                             Export List
                         </button>
@@ -283,6 +298,9 @@
                         </button>
                         <button class="btn-secondary" data-download-template="cycleTime">
                             <i class="fa-solid fa-download"></i> Template
+                        </button>
+                        <button class="btn-secondary" data-upload-template="cycleTime">
+                            <i class="fa-solid fa-upload"></i> Upload
                         </button>
                         <button class="btn-secondary" id="cycleTimeExportBtn">
                             Export List
@@ -511,9 +529,9 @@ import {
             endpoint: "ImportShopOrders",
             template: "ShopOrder Import Template.xlsx",
             fields: [
-                { key: "ShopOrder", label: "Shop Order", required: true, pattern: /^\d{12}$/, hint: "12 digits" },
-                { key: "Partnumber", label: "Part Number", required: true },
-                { key: "Model", label: "Model" }
+                { key: "ShopOrder", label: "Shop Order", required: true, maxLength: 20, aliases: ["SHOP ORDER", "SHOPORDER"] },
+                { key: "Partnumber", label: "Part Number", required: true, aliases: ["PART NO", "PART NO."] },
+                { key: "Model", label: "Model", required: true, aliases: ["MODEL", "MODEL"] }
             ]
         },
         cycleTime: {
@@ -523,11 +541,53 @@ import {
             fields: [
                 { key: "Partnumber", label: "Part Number", required: true },
                 { key: "Model", label: "Model", required: true },
-                { key: "ProcessName", label: "Process", required: true },
+                { key: "ProcessId", label: "Process", required: true },
                 { key: "CycleTimeSec", label: "Cycle Time (sec)", required: true, number: true }
             ]
         }
     };
+
+    // Opens a file picker and uploads the chosen file as the template for one list
+    function uploadTemplate(list) {
+        const cfg = IMPORT[list];
+
+        if (!confirm(`Replace the ${cfg.title} template for everyone? The current file will be overwritten.`)) {
+            return;
+        }
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".xlsx,.xls";
+
+        input.addEventListener("change", async () => {
+            const file = input.files[0];
+            if (!file) return;
+
+            const form = new FormData();
+            form.append("list", list);
+            form.append("file", file);
+
+            console.log(`${BASE_URL}/UploadFile`);
+
+            try {
+                const res = await fetch(`${BASE_URL}/UploadFile`, {
+                    method: "POST",
+                    body: form,
+                    credentials: "same-origin"
+                });
+                const data = await res.json().catch(() => null);
+
+                if (!res.ok || !data?.success) {
+                    throw new Error(data?.message || `Upload failed (${res.status}).`);
+                }
+                alert(data.message || "Template uploaded.");
+            } catch (err) {
+                alert(err.message || "Could not upload the template.");
+            }
+        });
+
+        input.click();
+    }
 
     // Downloads the template file for one list from the server's network folder
     async function downloadTemplate(list) {
@@ -596,7 +656,7 @@ import {
             title: "Employee Code",
             idKey: "EmployID",
             loadEndpoint: "GetEmployeeList",
-            saveEndpoint: "SaveEmployeeCode",
+            saveEndpoint: "SaveEditEmployeeCode",
             deleteEndpoint: "DeleteEmployeeCode"
         },
         shopOrder: {
@@ -633,6 +693,12 @@ import {
             .replace(/'/g, "&#39;");
     }
 
+    // "Shop Order", "shop_order", and " SHOPORDER " all compare equal
+    function normKey(s) {
+        return String(s ?? "").toLowerCase().replace(/[\s_\-]+/g, "");
+    }
+
+
     // Look up the process label from the dropdown so names are defined in one place
     function processName(id) {
         const opt = document.querySelector(`#cyProcessName option[value="${Number(id)}"]`);
@@ -654,7 +720,7 @@ import {
         }
 
         bind() {
-            // Delegated clicks: open, edit, close
+            // Delegated clicks: open, edit, delete, import, upload, template, close
             document.addEventListener("click", (e) => {
                 const addBtn = e.target.closest("[data-open-form]");
                 if (addBtn) {
@@ -666,8 +732,6 @@ import {
                 if (editBtn) {
                     const list = editBtn.dataset.editList;
                     const record = this.records[list]?.[Number(editBtn.dataset.rowIndex)];
-
-
                     if (record) this.openForm(list, record, editBtn);
                     return;
                 }
@@ -683,6 +747,19 @@ import {
                 const importBtn = e.target.closest("[data-open-import]");
                 if (importBtn) {
                     this.openImport(importBtn);
+                    return;
+                }
+
+                const uploadBtn = e.target.closest("[data-upload-template]");
+                if (uploadBtn) {
+                    const list = uploadBtn.dataset.uploadTemplate;
+
+                    // Shop order uploads are data imports, so they go to ImportShopOrders
+                    if (list === "shopOrder") {
+                        this.openImport(list, uploadBtn);
+                    } else {
+                        uploadTemplate(list);
+                    }
                     return;
                 }
 
@@ -755,13 +832,19 @@ import {
 
             form.reset();
             form.querySelector(".fm-error").textContent = "";
-            form.elements.namedItem("Id").value = record?.Id ?? 0;
+
+            // Read the ID from the list's own key name (CycleID, EmployID, StagingId)
+            form.elements.namedItem("Id").value = record?.[cfg.idKey] ?? 0;
 
             if (record) {
-                // Record property names match input name attributes (PascalCase)
                 for (const [key, value] of Object.entries(record)) {
                     const field = form.elements.namedItem(key);
                     if (field) field.value = value ?? "";
+                }
+
+                // ProcessName is a computed label on the server, so set the dropdown from ProcessId
+                if (list === "cycleTime") {
+                    form.elements.namedItem("ProcessName").value = record.ProcessId ?? "0";
                 }
             }
 
@@ -771,7 +854,7 @@ import {
             this.list = list;
             this.show(document.getElementById(cfg.overlay), opener);
         }
-            
+
         async save(list) {
             const cfg = LISTS[list];
             const form = document.getElementById(cfg.form);
@@ -790,9 +873,16 @@ import {
             }
 
             const payload = Object.fromEntries(new FormData(form));
-            payload.Id = Number(payload.Id) || 0;
-            if (payload.ProcessName !== undefined) payload.ProcessName = Number(payload.ProcessName);
-            if (payload.CycleTimeSec !== undefined) payload.CycleTimeSec = Number(payload.CycleTimeSec);
+
+            // Rename the hidden Id to the server's primary key name
+            payload[cfg.idKey] = Number(payload.Id) || 0;
+            delete payload.Id;
+
+            if (list === "cycleTime") {
+                payload.ProcessId = Number(payload.ProcessName);   // server property, not the computed ProcessName
+                delete payload.ProcessName;
+                payload.CycleTimeSec = Number(payload.CycleTimeSec);
+            }
 
             submitBtn.disabled = true;
             try {
@@ -838,15 +928,15 @@ import {
             document.getElementById("importSubmitBtn").addEventListener("click", () => this.runImport());
         }
 
-        openImport(opener) {
-            this.importList = opener.dataset.openImport;
+        openImport(list, opener) {
+            this.importList = list;
             this.workbook = null;
             this.parsedRows = [];
 
             document.getElementById("importFile").value = "";
             document.getElementById("importFileName").textContent = "Choose an Excel file or drop it here";
             document.getElementById("importHint").textContent =
-                `${IMPORT[this.importList].title} · Columns: ${IMPORT[this.importList].fields.map(f => f.label).join(", ")}`;
+                `${IMPORT[list].title} · Columns: ${IMPORT[list].fields.map(f => f.label).join(", ")}`;
             document.getElementById("importError").textContent = "";
             document.getElementById("importSummary").hidden = true;
             document.getElementById("importPreviewWrap").hidden = true;
@@ -882,8 +972,9 @@ import {
             tabs.hidden = this.workbook.SheetNames.length < 2;
 
             this.showSheet(0);
-        }
+    }
 
+         
         showSheet(index) {
             const cfg = IMPORT[this.importList];
             const sheetName = this.workbook.SheetNames[index];
@@ -892,10 +983,35 @@ import {
             document.querySelectorAll("#importTabs .imp-tab")
                 .forEach((tab, i) => tab.classList.toggle("active", i === index));
 
+            const foundHeaders = rawRows.length ? Object.keys(rawRows[0]) : [];
+
+            // Check that every required column exists before validating rows
+            const foundKeys = foundHeaders.map(normKey);
+
+            const missing = cfg.fields.filter(f => {
+                const names = [f.label, ...(f.aliases ?? [])].map(normKey);
+                return !names.some(n => foundKeys.includes(n));
+            });
+
+            if (missing.length) {
+                this.parsedRows = [];
+                document.getElementById("importError").textContent =
+                    `Missing column(s): ${missing.map(f => f.label).join(", ")}. ` +
+                    `Columns found in row 1: ${foundHeaders.join(", ") || "(none)"}`;
+                document.getElementById("importSummary").hidden = true;
+                document.getElementById("importPreviewWrap").hidden = true;
+                document.getElementById("importSubmitBtn").disabled = true;
+                return;
+            }
+
+            // Normalize the keys so validateRow can look them up reliably
+            const normalizedRows = rawRows.map(row =>
+                Object.fromEntries(Object.entries(row).map(([k, v]) => [normKey(k), v])));
+
             const valid = [];
             const errors = [];
 
-            rawRows.forEach((raw, i) => {
+            normalizedRows.forEach((raw, i) => {
                 if (Object.values(raw).every(v => String(v).trim() === "")) return;
 
                 const result = this.validateRow(this.importList, raw);
@@ -926,7 +1042,9 @@ import {
             const out = {};
 
             for (const f of IMPORT[list].fields) {
-                let v = String(raw[f.label] ?? "").trim();
+                const names = [f.label, ...(f.aliases ?? [])].map(normKey);
+                const headerKey = names.find(n => n in raw);
+                let v = String(headerKey ? raw[headerKey] : "").trim();
 
                 if (!v) {
                     if (f.required) return { error: `${f.label} is required` };
@@ -938,7 +1056,7 @@ import {
                     return { error: `${f.label} must be ${f.hint}` };
                 }
 
-                if (f.key === "ProcessName") {
+                if (f.key === "ProcessId") {
                     const id = this.processIdFor(v);
                     if (!id) return { error: `Unknown process "${v}"` };
                     v = id;
@@ -956,7 +1074,7 @@ import {
             return { row: out };
         }
 
-        // Accepts a process label ("3mm Cover Drilling") or its id ("1")
+        // Accepts a process label ("IMP. DRILLING") or its id ("1")
         processIdFor(text) {
             const needle = text.toLowerCase();
             const opt = [...document.querySelectorAll("#cyProcessName option")]
@@ -966,6 +1084,7 @@ import {
         }
 
         async runImport() {
+            console.log("adasdasdasd");
             if (!this.parsedRows?.length) return;
 
             const cfg = IMPORT[this.importList];
@@ -974,12 +1093,18 @@ import {
 
             submitBtn.disabled = true;
             try {
-                const res = await postMethod(`${BASE_URL}/${cfg.endpoint}`, { rows: this.parsedRows });
-                if (res && res.success === false) throw new Error(res.message || "Import failed.");
+                console.log(cfg);
 
-                const importedList = this.importList;
-                this.close();
-                await this.onSaved(importedList);
+                console.log(`${BASE_URL}/${cfg.endpoint}`, this.parsedRows);
+                // The server actions take List<T>, so post the array directly
+                const res = await postMethod(`${BASE_URL}/${cfg.endpoint}`, { rows: this.parsedRows });
+                console.log(res);
+
+                // if (res && res.success === false) throw new Error(res.message || "Import failed.");
+
+                // const importedList = this.importList;
+                // this.close();
+                // await this.onSaved(importedList);
             } catch (err) {
                 errorBox.textContent = err.message || "Import failed.";
                 submitBtn.disabled = false;
@@ -989,21 +1114,19 @@ import {
         async confirmDelete(list, record) {
             const cfg = LISTS[list];
             const label = COLUMNS[list][0].key;
-            const name = record[label] ?? record.Id;
+            const id = record[cfg.idKey];
+            const name = record[label] ?? id;
 
             if (!confirm(`Delete this ${cfg.title} "${name}"? This cannot be undone.`)) return;
 
             try {
-                alert("DELETEF HERE");
-                // const res = await postMethod(`${BASE_URL}/${cfg.deleteEndpoint}`, { Id: record.Id });
-                // if (res && res.success === false) throw new Error(res.message || "Delete failed.");
-                // await this.onSaved(list);
+                const res = await postMethod(`${BASE_URL}/${cfg.deleteEndpoint}`, { [cfg.idKey]: Number(id) });
+                if (res && res.success === false) throw new Error(res.message || "Delete failed.");
+                await this.onSaved(list);
             } catch (err) {
                 alert(err.message || "Could not delete the record.");
             }
         }
-
-
     }
 
 
@@ -1035,7 +1158,6 @@ import {
         async loadList(list) {
             try {
                 const res = await getMethod(`${BASE_URL}/${LISTS[list].loadEndpoint}`);
-                console.log(res);
 
                 this.records[list] = res.data ?? [];
 
@@ -1087,32 +1209,30 @@ import {
                 body.innerHTML = rows.map(row => `
                 <tr>
                     ${cols.map(c => {
-                    const value = c.format ? c.format(row[c.key]) : row[c.key];
-                    return `<td class="${c.align ?? ""}">${esc(value)}</td>`;
+                        const value = c.format ? c.format(row[c.key]) : row[c.key];
+                        return `<td class="${c.align ?? ""}">${esc(value)}</td>`;
                     }).join("")}
                     <td class="actions-col">
-                     <button class="btn-icon"
-                            data-edit-list="${list}"
-                            data-row-index="${all.indexOf(row)}"
-                            title="Edit">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
-	                                <path d="M0 0h24v24H0z" fill="none" />
-	                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-		                                <path d="m16.475 5.408l2.117 2.117m-.756-3.982L12.109 9.27a2.1 2.1 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621" />
-		                                <path d="M19 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
-	                                </g>
-                                </svg>
-
+                        <button class="btn-icon"
+                                data-edit-list="${list}"
+                                data-row-index="${all.indexOf(row)}"
+                                title="Edit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <path d="m16.475 5.408l2.117 2.117m-.756-3.982L12.109 9.27a2.1 2.1 0 0 0-.58 1.082L11 13l2.648-.53c.41-.082.786-.283 1.082-.579l5.727-5.727a1.853 1.853 0 1 0-2.621-2.621" />
+                                    <path d="M19 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" />
+                                </g>
+                            </svg>
                         </button>
                         <button class="btn-icon btn-icon--danger"
-                            data-delete-list="${list}"
-                            data-row-index="${all.indexOf(row)}"
-                            title="Delete">
-                                 <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 1024 1024">
-	                                <path d="M0 0h1024v1024H0z" fill="none" />
-	                                <path fill="currentColor" d="M360 184h-8c4.4 0 8-3.6 8-8zh304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32M731.3 840H292.7l-24.2-512h487z" />
-                                </svg>
-
+                                data-delete-list="${list}"
+                                data-row-index="${all.indexOf(row)}"
+                                title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 1024 1024">
+                                <path d="M0 0h1024v1024H0z" fill="none" />
+                                <path fill="currentColor" d="M360 184h-8c4.4 0 8-3.6 8-8zh304v-8c0 4.4 3.6 8 8 8h-8v72h72v-80c0-35.3-28.7-64-64-64H352c-35.3 0-64 28.7-64 64v80h72zm504 72H160c-17.7 0-32 14.3-32 32v32c0 4.4 3.6 8 8 8h60.4l24.7 523c1.6 34.1 29.8 61 63.9 61h454c34.2 0 62.3-26.8 63.9-61l24.7-523H888c4.4 0 8-3.6 8-8v-32c0-17.7-14.3-32-32-32M731.3 840H292.7l-24.2-512h487z" />
+                            </svg>
                         </button>
                     </td>
                 </tr>`).join("");

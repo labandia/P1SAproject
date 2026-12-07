@@ -24,7 +24,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
         string monitortbl = IsSwitch == 0 ? "EfficiencyDailyMonitor_V2" : "EfficiencyDailyMonitor";
         string Cycletimetbl = IsSwitch == 0 ? "EfficiencyCycleTime_V2": "EfficiencyCycleTime";
         string employeetbl = IsSwitch == 0 ?  "EfficiencyEmployeeCode_V2" : "EfficiencyEmployeeCode";
-        string stagingShoptbl = IsSwitch == 0 ? "EfficiencyShopOrder_Staging_V2" : "EfficiencyShopOrder_Staging";
+        string stagingShoptbl =  "EfficiencyShopOrder_Staging_V2" ;
 
 
         public Task<List<string>> GetProcessFilter()

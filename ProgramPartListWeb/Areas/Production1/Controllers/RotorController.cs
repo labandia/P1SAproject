@@ -11,7 +11,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Mvc;
+using System.Web.Script.Serialization;
 
 namespace ProgramPartListWeb.Areas.Production1.Controllers
 {
@@ -205,22 +207,44 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
         // POST: IMPORT SHOP ORDERS
         // ─────────────────────────────────────────────────────────────────
         [HttpPost]
-        public async Task<ActionResult> ImportShopOrders(List<EfficiencyShopOrderStaging> rows)
+        public async Task<ActionResult> ImportShopOrders()
         {
-            if (rows == null || rows.Count == 0)
-                return JsonPostError("No rows were received.");
-
-            var bad = rows.FirstOrDefault(r =>
-                string.IsNullOrWhiteSpace(r.ShopOrder) || r.ShopOrder.Length != 12 || !r.ShopOrder.All(char.IsDigit) ||
-                string.IsNullOrWhiteSpace(r.Partnumber) || r.Partnumber.Length > 50 ||
-                (r.Model != null && r.Model.Length > 50));
-            if (bad != null)
-                return JsonPostError($"Invalid row for shop order '{bad.ShopOrder}'.");
-
             try
             {
+                // Read the raw JSON body so model binding errors can't cause a 500
+                string body;
+                using (var reader = new StreamReader(Request.InputStream))
+                {
+                    body = reader.ReadToEnd();
+                }
+
+                var serializer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+                var request = serializer.Deserialize<ShopOrderImportRequest>(body);
+                var rows = request?.Rows;
+
+                if (rows == null || rows.Count == 0)
+                    return JsonPostError("No rows were received.");
+
+                var bad = rows.FirstOrDefault(r =>
+                    r == null ||
+                    string.IsNullOrWhiteSpace(r.ShopOrder) || r.ShopOrder.Length > 20 ||
+                    string.IsNullOrWhiteSpace(r.Partnumber) || r.Partnumber.Length > 50 ||
+                    (r.Model != null && r.Model.Length > 50));
+
+                if (bad != null)
+                    return JsonPostError($"Invalid row for shop order '{bad?.ShopOrder}'.");
+
+
+
                 var result = await _emp.UploadShopOrderCSV(rows);
-                return Json(new { Success = true, Inserted = result.Inserted, Updated = result.Updated });
+
+                return Json(new
+                {
+                    success = true,
+                    inserted = result.Inserted,
+                    updated = result.Updated,
+                    message = "Shop order import completed successfully."
+                });
             }
             catch (Exception ex)
             {
@@ -471,6 +495,82 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             byte[] fileBytes = System.IO.File.ReadAllBytes(filePath);
             return File(fileBytes, "application/octet-stream", safeName);
         }
+        private const long MaxUploadBytes = 10 * 1024 * 1024; // 10 MB
+
+        private static readonly Dictionary<string, string> TemplateFiles =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "employee",  "Employee Import Template.xlsx" },
+                { "shopOrder", "ShopOrder Import Template.xlsx" },
+                { "cycleTime", "CycleTime Import Template.xlsx" }
+            };
+
+        [HttpPost]
+        public ActionResult UploadFile(string list, HttpPostedFileBase file)
+        {
+            string fileName;
+            if (string.IsNullOrEmpty(list) || !TemplateFiles.TryGetValue(list, out fileName))
+                return JsonPostError("Unknown list.");
+
+            if (file == null || file.ContentLength == 0)
+                return JsonPostError("No file selected.");
+
+            if (file.ContentLength > MaxUploadBytes)
+                return JsonPostError("File is larger than 10 MB.");
+
+            string ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (ext != Path.GetExtension(fileName).ToLowerInvariant())
+                return JsonPostError($"Upload a {Path.GetExtension(fileName)} file.");
+
+            // .xlsx files are zip archives, so they start with "PK"
+            if (ext == ".xlsx")
+            {
+                int b1 = file.InputStream.ReadByte();
+                int b2 = file.InputStream.ReadByte();
+                file.InputStream.Position = 0;
+                if (b1 != 'P' || b2 != 'K')
+                    return JsonPostError("The file is not a valid .xlsx workbook.");
+            }
+
+            string targetPath = Path.Combine(TemplateFolder, fileName);
+            string tempPath = targetPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+            try
+            {
+                file.SaveAs(tempPath);
+                System.IO.File.Copy(tempPath, targetPath, true);
+                return JsonOk("Template uploaded.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return JsonPostError("The server has no write access to the template folder.");
+            }
+            catch (IOException ex)
+            {
+                Debug.WriteLine(ex);
+                return JsonPostError("Upload failed: " + ex.Message);
+            }
+            finally
+            {
+                if (System.IO.File.Exists(tempPath))
+                    System.IO.File.Delete(tempPath);
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // HELPERS: same response shape the page expects
+        // ─────────────────────────────────────────────────────────────
+        private JsonResult JsonOk(string message)
+        {
+            return Json(new { success = true, message = message });
+        }
+
+        private JsonResult JsonPostError(string message)
+        {
+            return Json(new { success = false, message = message });
+        }
+
+
 
         // GET: Production1/Rotor
         public ActionResult Summary()

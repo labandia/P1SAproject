@@ -1,0 +1,23 @@
+﻿using ProgramPartListWeb.Areas.Production1.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProgramPartListWeb.Areas.Production1.Interface
+{
+    public interface ISubassemblyRepository
+    {
+        Task<TotalOutputP1SAChartModel> GetP1SAGroupDataSummary(int section);
+        Task<List<T>> GetP1SAGroupProcessData<T>(int section);
+
+        Task<List<T>> GetP1SAGroupDataList<T>(string months, int section);
+
+        Task<bool> AddP1SAGroupPerformanceList<T>(T prod, int section);
+
+        Task<bool> EditP1SAGroupPerformanceList<T>(T prod, int section);
+
+        Task<bool> DeleteP1SAGroupList(int ID, int section);
+    }
+}

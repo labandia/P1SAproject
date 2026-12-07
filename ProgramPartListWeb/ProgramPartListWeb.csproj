@@ -704,16 +704,20 @@
     <Compile Include="Areas\Production1\Controllers\EmployeesController.cs" />
     <Compile Include="Areas\Production1\Controllers\FinalAssemblyController.cs" />
     <Compile Include="Areas\Production1\Controllers\RotorController.cs" />
+    <Compile Include="Areas\Production1\Controllers\SubAssemblyController.cs" />
     <Compile Include="Areas\Production1\Interface\IEfficiencyProcessRepository.cs" />
     <Compile Include="Areas\Production1\Interface\INCRDashboardRepository.cs" />
     <Compile Include="Areas\Production1\Interface\IP1EmployeesService.cs" />
+    <Compile Include="Areas\Production1\Interface\ISubassemblyRepository.cs" />
     <Compile Include="Areas\Production1\Model\EfficiencyModel.cs" />
     <Compile Include="Areas\Production1\Model\FinalDashboard.cs" />
     <Compile Include="Areas\Production1\Model\P1EmployessModels.cs" />
+    <Compile Include="Areas\Production1\Model\P1SAGroupModel.cs" />
     <Compile Include="Areas\Production1\Production1AreaRegistration.cs" />
     <Compile Include="Areas\Production1\Repository\EfficiencyRepository.cs" />
     <Compile Include="Areas\Production1\Repository\NCRDashboardRepository.cs" />
     <Compile Include="Areas\Production1\Repository\P1EmployeesService.cs" />
+    <Compile Include="Areas\Production1\Repository\SubassemblyRepository.cs" />
     <Compile Include="Areas\Rotor\Controllers\RegisterController.cs" />
     <Compile Include="Areas\Rotor\Data\CategoryServices.cs" />
     <Compile Include="Areas\Rotor\Data\RegistrationServices.cs" />
@@ -985,6 +989,8 @@
     <Content Include="Content\fonts\PlusJakartaSans.ttf" />
     <Content Include="Areas\Production1\Views\Rotor\Summary.cshtml" />
     <Content Include="Areas\Production1\Views\Rotor\ManageData.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\Index.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\EncodeData.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />
@@ -1199,6 +1205,7 @@
     <Folder Include="Areas\Final\Views\DownTime\" />
     <Folder Include="Areas\Final\Views\Modal\" />
     <Folder Include="Areas\P1SA\Data\" />
+    <Folder Include="Areas\P1SA\Model\" />
   </ItemGroup>
   <ItemGroup>
     <Analyzer Include="..\packages\Microsoft.CodeAnalysis.Analyzers.1.1.0\analyzers\dotnet\cs\Microsoft.CodeAnalysis.Analyzers.dll" />

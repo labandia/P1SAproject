@@ -201,4 +201,9 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         ThisMonth,
         Custom
     }
+
+    public class ShopOrderImportRequest
+    {
+        public List<EfficiencyShopOrderStaging> Rows { get; set; }
+    }
 }

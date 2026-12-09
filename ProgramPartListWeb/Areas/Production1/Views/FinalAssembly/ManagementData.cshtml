@@ -618,6 +618,7 @@
                     console.log('No data Registration Found ');
                     return;
                 }
+                console.log(res.data);
                 this.renderTable(res.data);
             } catch (error) {
                 console.error('Error fetching 4M data:', error);
@@ -627,35 +628,7 @@
 
         bindFilterDropDownEvents() {
             this.processGroupSelect.addEventListener('change', async (e) => {
-                let val = e.target.value;
-                console.log("group Category Selected : " + val);
-
-                try {
-                    const res = await getMethod('@Url.Action("GetProcessGroupList", "FinalAssembly")', {
-                        groups: parseInt(val)
-                    });
-                    console.log(res);
-
-                    // Clear existing items
-                    this.processSelect.innerHTML = '<option value="0">Select Process</option>';
-
-                    if (res?.Success && Array.isArray(res.data)) {
-
-                        res.data.forEach(item => {
-                            const option = document.createElement('option');
-                            option.value = item.ProcessID;
-                            option.textContent = item.ProcessName;
-
-                            this.processSelect.appendChild(option);
-                        });
-                    }
-
-                } catch (error) {
-                    console.error('Error fetching process list:', error);
-
-                    // Reset dropdown on error
-                    this.processSelect.innerHTML = '<option value="0">Select Process</option>';
-                }
+                await this.loadProcessList(e.target.value);
             });
         }
 
@@ -756,7 +729,7 @@
                            <td style='font-weight: 600;'>${row.WinnerName}</td>
                            <td>${row.AssignLine}</td>
                            <td>${row.DefectDetect || ''}</td>
-                           
+
                            <td style="text-align:center; white-space:nowrap;">
                                <button type="button" class="btn-icon btn-edit" title="Edit">
                                   <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
@@ -790,16 +763,24 @@
         }
 
         bindTableEvents() {
-            this.tbody.addEventListener('click', (e) => {
+            this.tbody.addEventListener('click', async (e) => {
+                // const editBtn = e.target.closest('.btn-edit');
+                // const deleteBtn = e.target.closest('.btn-delete');
+
+                // if (editBtn) {
+                //     const row = editBtn.closest('tr');
+                //     this.populateFormForEdit(row);
+                // } else if (deleteBtn) {
+                //     const row = deleteBtn.closest('tr');
+                //     this.openDeleteModal(row.dataset.ncrId);
+                // }
+
                 const editBtn = e.target.closest('.btn-edit');
-                const deleteBtn = e.target.closest('.btn-delete');
 
                 if (editBtn) {
                     const row = editBtn.closest('tr');
-                    this.populateFormForEdit(row);
-                } else if (deleteBtn) {
-                    const row = deleteBtn.closest('tr');
-                    this.openDeleteModal(row.dataset.ncrId);
+                    console.log(row);
+                    await this.populateFormForEdit(row);
                 }
             });
         }
@@ -947,22 +928,38 @@
             document.getElementById('confirmDeleteBtn').addEventListener('click', () => this.handleDelete());
         }
 
-        populateFormForEdit(row) {
+        async populateFormForEdit(row) {
+
+            const processId = row.dataset.processId;
 
             this.editIndexInput.value = row.dataset.ncrId;
             this.regNoInput.value = row.dataset.regNo;
             this.modelInput.value = row.dataset.model;
-            this.processSelect.value = row.dataset.processId;
+
+            // Find category based on the existing ProcessID
+            const groupId = await this.findProcessGroup(processId);
+
+            // Set category dropdown
+            this.processGroupSelect.value = String(groupId);
+
+            // Load processes belonging to that category
+            await this.loadProcessList(groupId, processId);
+
             this.fourMSelect.value = row.dataset.fourmId;
             this.ncrTypeSelect.value = row.dataset.ncrType;
             this.lineSelect.value = row.dataset.line;
             this.GroupID.value = row.dataset.group;
 
             this.formTitle.textContent = 'Edit Record';
-            this.submitBtn.innerHTML = '<i class="fas fa-check"></i> Update Record';
+            this.submitBtn.innerHTML =
+                '<i class="fas fa-check"></i> Update Record';
+
             this.cancelBtn.style.display = '';
 
-            document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('formCard').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
         }
 
         // ─────────────────────────────────────────────
@@ -1204,6 +1201,69 @@
             clearTimeout(this._toastTimer);
             this._toastTimer = setTimeout(() => this.toast.classList.remove('show'), 3000);
         }
+
+
+        async loadProcessList(groupId, selectedProcessId = 0) {
+                try {
+                    const res = await getMethod(
+                        '@Url.Action("GetProcessGroupList", "FinalAssembly")',
+                        {
+                            groups: parseInt(groupId, 10)
+                        }
+                    );
+
+                    this.processSelect.innerHTML =
+                        '<option value="0">Select Process</option>';
+
+                    if (res?.Success && Array.isArray(res.data)) {
+                        res.data.forEach(item => {
+                            const option = document.createElement('option');
+
+                            option.value = item.ProcessID;
+                            option.textContent = item.ProcessName;
+
+                            this.processSelect.appendChild(option);
+                        });
+                    }
+
+                    // Select existing process after loading options
+                    this.processSelect.value = String(selectedProcessId);
+
+                } catch (error) {
+                    console.error('Error fetching process list:', error);
+
+                    this.processSelect.innerHTML =
+                        '<option value="0">Select Process</option>';
+                }
+        }
+
+        async findProcessGroup(processId) {
+                const groups = [1, 3, 4, 2];
+
+                for (const groupId of groups) {
+
+                    const res = await getMethod(
+                        '@Url.Action("GetProcessGroupList", "FinalAssembly")',
+                        { groups: groupId }
+                    );
+
+                    if (res?.Success && Array.isArray(res.data)) {
+
+                        const found = res.data.some(
+                            item => String(item.ProcessID) === String(processId)
+                        );
+
+                        if (found) {
+                            return groupId;
+                        }
+                    }
+                }
+
+                return 0;
+        }
+
+
+
     }
 
 

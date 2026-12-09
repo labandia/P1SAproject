@@ -145,6 +145,7 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public int Group2 { get; set; }
         public int Group3 { get; set; }
         public int OP { get; set; }
+        public int TargetOutput { get; set; }
         public int Total { get; set; }
         public int Average { get; set; }
     }

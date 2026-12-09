@@ -708,15 +708,18 @@
     <Compile Include="Areas\Production1\Interface\IEfficiencyProcessRepository.cs" />
     <Compile Include="Areas\Production1\Interface\INCRDashboardRepository.cs" />
     <Compile Include="Areas\Production1\Interface\IP1EmployeesService.cs" />
+    <Compile Include="Areas\Production1\Interface\IProductionDailyOutputRepository.cs" />
     <Compile Include="Areas\Production1\Interface\ISubassemblyRepository.cs" />
     <Compile Include="Areas\Production1\Model\EfficiencyModel.cs" />
     <Compile Include="Areas\Production1\Model\FinalDashboard.cs" />
     <Compile Include="Areas\Production1\Model\P1EmployessModels.cs" />
     <Compile Include="Areas\Production1\Model\P1SAGroupModel.cs" />
+    <Compile Include="Areas\Production1\Model\ProductionDailyOutput.cs" />
     <Compile Include="Areas\Production1\Production1AreaRegistration.cs" />
     <Compile Include="Areas\Production1\Repository\EfficiencyRepository.cs" />
     <Compile Include="Areas\Production1\Repository\NCRDashboardRepository.cs" />
     <Compile Include="Areas\Production1\Repository\P1EmployeesService.cs" />
+    <Compile Include="Areas\Production1\Repository\ProductionDailyOutputRepository.cs" />
     <Compile Include="Areas\Production1\Repository\SubassemblyRepository.cs" />
     <Compile Include="Areas\Rotor\Controllers\RegisterController.cs" />
     <Compile Include="Areas\Rotor\Data\CategoryServices.cs" />
@@ -814,6 +817,7 @@
     <Content Include="Content\css\MetalMask.css" />
     <Content Include="Content\css\OrderDetails.css" />
     <Content Include="Content\css\Patrolforms.css" />
+    <Content Include="Content\css\ProductionBoard.css" />
     <Content Include="Content\css\Programpartlist.min.css">
       <DependentUpon>Programpartlist.css</DependentUpon>
     </Content>
@@ -991,6 +995,8 @@
     <Content Include="Areas\Production1\Views\Rotor\ManageData.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\Index.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\EncodeData.cshtml" />
+    <Content Include="Areas\Production1\Views\Shared\_ProductionBoard.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\DailyOutput.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />
@@ -1131,6 +1137,10 @@
     <Content Include="Scripts\html5-qrcode.min.js" />
     <Content Include="Scripts\jquery-barcode.js" />
     <Content Include="Scripts\live_w_locator.js" />
+    <Content Include="Scripts\Production\calendar.js" />
+    <Content Include="Scripts\Production\dataSources.js" />
+    <Content Include="Scripts\Production\productionSheetController.js" />
+    <Content Include="Scripts\Production\productionSheetModel.js" />
     <Content Include="Scripts\quagga.js" />
     <Content Include="Scripts\Quangga.min.js" />
     <Content Include="Scripts\Quanv2.js" />

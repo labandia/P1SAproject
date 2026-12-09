@@ -9,6 +9,14 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
 {
     public interface ISubassemblyRepository
     {
+        // ==================================================
+        // =======  Scheduled Production Output Target =======
+        // ===================================================
+        Task<ProductionP1_ScheduleTargetModel> GetScheduleTarget(int month, int year);
+        Task<bool> EditTargetShedule(ProductionP1_ScheduleTargetModel target);
+
+
+
         Task<TotalOutputP1SAChartModel> GetP1SAGroupDataSummary(int section);
         Task<List<T>> GetP1SAGroupProcessData<T>(int section);
 

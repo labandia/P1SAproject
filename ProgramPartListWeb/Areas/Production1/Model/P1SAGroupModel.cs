@@ -51,14 +51,14 @@ namespace ProgramPartListWeb.Areas.Production1.Model
 
         public int? MoldInsulator { get; set; }
 
-        public int? ServoMotor { get; set; }
+        //public int? ServoMotor { get; set; }
 
         public int? TargetOutput { get; set; }
 
         // Computed columns (SQL Generated)
-        public int Total { get; set; }
+        //public int Total { get; set; }
 
-        public decimal? Average { get; set; }
+        //public decimal? Average { get; set; }
     }
 
 
@@ -83,4 +83,24 @@ namespace ProgramPartListWeb.Areas.Production1.Model
 
         public decimal? Average { get; set; }
     }
+
+
+    public class ProductionP1_ScheduleTargetModel
+    {
+        public int RequiredId { get; set; }
+
+        public DateTime DateCreated { get; set; }
+
+        public int? RequiredMonth { get; set; }
+
+        public int? RequiredYear { get; set; }
+
+        public int? TargetOutput { get; set; }
+
+        public DateTime CompletionDate { get; set; }
+        public DateTime ShipmentDate { get; set; }
+
+   
+    }
+
 }

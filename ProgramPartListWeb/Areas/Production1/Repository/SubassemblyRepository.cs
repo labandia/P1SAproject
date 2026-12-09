@@ -171,7 +171,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 new[] { "RecordId" }.Concat(config.Columns));
 
             string sql = $@"
-            SELECT {columns}
+            SELECT {columns}, Total, Average
             FROM dbo.{config.TableName}
             WHERE 1 = 1";
 
@@ -330,6 +330,35 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             var result = await SqlDataAcess_Test.QueryAsync<T>(sql);
 
             return result.ToList();
+        }
+
+        public async Task<ProductionP1_ScheduleTargetModel> GetScheduleTarget(int month, int year)
+        {
+            return await SqlDataAcess_Test.QuerySingleAsync<ProductionP1_ScheduleTargetModel>(
+               @"
+                SELECT Top 1 RequiredId
+                      ,RequiredMonth
+                      ,RequiredYear
+                      ,TargetOutput
+                      ,CompletionDate
+                      ,ShipmentDate
+                FROM ProductionDailyRequired
+                WHERE RequiredMonth = @RequiredMonth AND RequiredYear = @RequiredYear",
+               new { RequiredMonth = month, RequiredYear = year });
+        }
+
+        public async Task<bool> EditTargetShedule(ProductionP1_ScheduleTargetModel target)
+        {
+            int result = await SqlDataAcess_Test.ExecuteAsync(
+                @"
+                UPDATE ProductionDailyRequired
+                SET TargetOutput = @TargetOutput,
+                    CompletionDate = @CompletionDate,
+                    ShipmentDate = @ShipmentDate
+                WHERE RequiredMonth = @RequiredMonth AND RequiredYear = @RequiredYear",
+                target);
+
+            return result > 0;  
         }
     }
 }

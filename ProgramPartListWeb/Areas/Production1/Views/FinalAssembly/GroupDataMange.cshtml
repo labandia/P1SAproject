@@ -588,7 +588,7 @@
 
             bindEvents() {
                 this.form.addEventListener('submit', e => this.onSubmitRecord(e));
-                // this.cancelBtn.addEventListener('click', () => this.resetRecordForm());
+                this.cancelBtn.addEventListener('click', () => this.resetRecordForm());
 
                 // this.summaryForm.addEventListener('submit', e => this.onSubmitSummary(e));
                 // this.uploadCancelBtn.addEventListener('click', () => this.resetSummaryForm());

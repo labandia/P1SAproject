@@ -150,27 +150,38 @@
 
 
 <script type="module" asp-append-version="true">
-          import {
-              getMethod,
-              postMethod
-         } from '@Url.Content("~/Scripts/modules/index.js")';
+    import {
+        getMethod,
+        postMethod
+    } from '@Url.Content("~/Scripts/modules/index.js")';
 
-    import { ProductionSheetController } from '@Url.Content("~/Scripts/Production/productionSheetController.js")';
-    import { createSampleDataSource, SAMPLE_FILL_9TH } from '@Url.Content("~/Scripts/Production/dataSources.js")'  
+    import {
+        ProductionSheetController
+    } from '@Url.Content("~/Scripts/Production/productionSheetController.js")';
 
+    import {
+        createApiDataSource,
+        SAMPLE_FILL_9TH
+    } from '@Url.Content("~/Scripts/Production/dataSources.js")';
 
-    const controller = new ProductionSheetController({
-        root: document.querySelector('.page'),
+    const root = document.querySelector('.page');
 
-        // Sample data for now. Swap for createApiDataSource() once the MVC action exists.
-        dataSource: createSampleDataSource(),
-        // dataSource: createApiDataSource('/Production/Records'),
+    if (!root) {
+        console.error('Production Sheet root element ".page" not found.');
+    } else {
+        const controller = new ProductionSheetController({
+            root,
 
-        fillSample: SAMPLE_FILL_9TH,
-        fillDay: 9
+            dataSource: createApiDataSource(
+                '@Url.Action("GetDailyOutputData", "SubAssembly", new { area = "Production1" })'
+            ),
+            updateUrl: '@Url.Action("UpdateDailyOutputCell", "SubAssembly", new { area = "Production1" })',
+            fillSample: SAMPLE_FILL_9TH,
+            fillDay: 9
 
-        // workDays: 21,   // uncomment to keep the old fixed value of 21 work days
-    });
+            // workDays: 21
+        });
 
-    controller.start();
+        controller.start();
+    }
 </script>

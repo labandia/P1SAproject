@@ -993,10 +993,10 @@
     <Content Include="Content\fonts\PlusJakartaSans.ttf" />
     <Content Include="Areas\Production1\Views\Rotor\Summary.cshtml" />
     <Content Include="Areas\Production1\Views\Rotor\ManageData.cshtml" />
-    <Content Include="Areas\Production1\Views\SubAssembly\Index.cshtml" />
-    <Content Include="Areas\Production1\Views\SubAssembly\EncodeData.cshtml" />
     <Content Include="Areas\Production1\Views\Shared\_ProductionBoard.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\DailyOutput.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\EncodeData.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\Index.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />

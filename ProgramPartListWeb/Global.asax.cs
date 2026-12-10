@@ -141,6 +141,7 @@ namespace ProgramPartListWeb
             container.RegisterType<IP1EmployeesService, P1EmployeesService>(new ContainerControlledLifetimeManager());
             container.RegisterType<IEfficiencyProcessRepository, EfficiencyRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<ISubassemblyRepository, SubassemblyRepository>(new ContainerControlledLifetimeManager());
+            container.RegisterType<IProductionDailyOutputRepository, ProductionDailyOutputRepository>(new ContainerControlledLifetimeManager());
 
             // Services (Usually stateless → Singleton)
             container.RegisterType<ICategory, CategoryServices>(new ContainerControlledLifetimeManager());

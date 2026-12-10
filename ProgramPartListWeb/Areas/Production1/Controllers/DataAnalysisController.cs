@@ -12,7 +12,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
     public class DataAnalysisController : ExtendController
     {
         private readonly string certificatePath =
-       @"\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Certificate";
+       @"\\172.29.1.5\sdpsyn01\Process Control\JayeFolder\FinalAssembly\Awardees";
 
         public ActionResult GetAwardeeImages()
         {
@@ -77,7 +77,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
                 return File(Server.MapPath("~/Content/Images/no-image.png"), "image/png");
             }
 
-            string folderPath = @"\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Certificate\";
+            string folderPath = @"\\172.29.1.5\sdpsyn01\Process Control\JayeFolder\FinalAssembly\Awardees\";
             string fullPath = Path.Combine(folderPath, safeFileName);
 
             if (!System.IO.File.Exists(fullPath))

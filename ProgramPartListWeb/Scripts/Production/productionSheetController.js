@@ -11,6 +11,7 @@
 } from './productionSheetModel.js';
 import { generateMonthRows, MONTH_NAMES, pad2 } from './calendar.js';
 
+
 const fmt = (n) =>
     n === null || n === undefined || Number.isNaN(n) ? '' : Math.round(n).toLocaleString('en-US');
 
@@ -31,6 +32,7 @@ export class ProductionSheetController {
     constructor({
         root,
         dataSource,
+        updateUrl,
         workDays = null,
         fillSample = null,
         fillDay = 9,
@@ -41,6 +43,7 @@ export class ProductionSheetController {
         this.workDaysOverride = workDays;
         this.fillSample = fillSample;
         this.fillDay = fillDay;
+        this.updateUrl = updateUrl;
 
         this.year = initialDate.getFullYear();
         this.month = initialDate.getMonth() + 1;
@@ -232,7 +235,9 @@ export class ProductionSheetController {
             this.setStat('total', s.key, fmt(s.total));
         });
 
-        this.setStat('openFrame', 'frameTotal', fmt(getOpeningFrameTotal(this.cols)));
+        this.el.table.querySelectorAll('[data-stat="openFrame"]').forEach((el) => {
+            el.textContent = fmt(getOpeningFrameTotal(this.cols));
+        });
 
         this.el.table.querySelectorAll('input[data-kind="day"]').forEach((input) => {
             const col = this.colByKey(input.dataset.col);
@@ -417,19 +422,90 @@ export class ProductionSheetController {
         this.refreshAll();
     }
 
-    onCellChange(e) {
+    
+
+    async onCellChange(e) {
         const t = e.target;
+
         if (!(t instanceof HTMLInputElement)) return;
 
-        const label = this.colByKey(t.dataset.col).label;
+        const col = this.colByKey(t.dataset.col);
+        if (!col) return;
+
         if (t.dataset.kind === 'day') {
-            this.setStatus(`Updated ${this.rows[Number(t.dataset.row)].date} · ${label}`);
+
+            const row = this.rows[Number(t.dataset.row)];
+            if (!row) return;
+
+            const payload = {
+                productionDate:
+                    `${this.year}-${pad2(this.month)}-${pad2(row.dayOfMonth)}`,
+
+                column: t.dataset.col,
+
+                value: t.value.trim() === ''
+                    ? null
+                    : Number(t.value)
+            };
+
+            console.log('Saving:', payload);
+
+            try {
+                this.setStatus(`Saving ${row.date} · ${col.label}...`);
+                console.log('Update URL:', this.updateUrl);
+
+                const response = await fetch(this.updateUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                const responseText = await response.text();
+
+                console.log('========== UPDATE DEBUG ==========');
+                console.log('Update URL:', this.updateUrl);
+                console.log('HTTP Status:', response.status);
+                console.log('Response URL:', response.url);
+                console.log('Content Type:', response.headers.get('content-type'));
+                console.log('Response Body:', responseText);
+                console.log('==================================');
+
+                let result;
+
+                try {
+                    result = JSON.parse(responseText);
+                } catch (err) {
+                    throw new Error(
+                        `Invalid server response. HTTP ${response.status}. ` +
+                        `Check the Network response for the actual error.`
+                    );
+                }
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(result.message || `HTTP ${response.status}`);
+                }
+
+                this.setStatus(`Saved ${row.date} · ${col.label}`);
+
+            } catch (error) {
+                console.error('Update failed:', error);
+
+                this.setStatus(`Failed to save: ${error.message}`);
+            }
+
         } else if (t.dataset.kind === 'target') {
-            this.setStatus(`Updated ${label} daily target`);
+            this.setStatus(`Updated ${col.label} daily target`);
+
         } else if (t.dataset.kind === 'opening') {
-            this.setStatus(`Updated ${label} opening inventory`);
+            this.setStatus(`Updated ${col.label} opening inventory`);
         }
     }
+
+
 
     // Enter / ↓ moves down the column, ↑ moves up.
     onCellKeyDown(e) {
@@ -477,9 +553,9 @@ export class ProductionSheetController {
         lines.push(['Summary', 'Ave. output / day', ...stats.map((s) => s.ave)].map(esc).join(','));
         lines.push(['Summary', 'Total Output', ...stats.map((s) => Math.round(s.total))].map(esc).join(','));
         lines.push(['Summary', 'Daily Target', ...list.map((c) => c.target ?? '')].map(esc).join(','));
-        lines.push(['Summary', 'Opening Inventory', ...list.map((c) =>
-            c.isComputed ? getOpeningFrameTotal(this.cols) : (c.opening ?? '')
-        )].map(esc).join(','));
+        // lines.push(['Summary', 'Opening Inventory', ...list.map((c) =>
+        //     c.isComputed ? getOpeningFrameTotal(this.cols) : (c.opening ?? '')
+        // )].map(esc).join(','));
 
         const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob);

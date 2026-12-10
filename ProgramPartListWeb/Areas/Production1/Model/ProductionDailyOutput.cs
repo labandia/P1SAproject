@@ -48,4 +48,16 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public int SectionID { get; set; }
         public int OrderSet { get; set; }
     }
+
+
+    public class ProductionDailyOutputCellUpdate
+    {
+        public DateTime ProductionDate { get; set; }
+
+        public string Column { get; set; }
+
+        public int? Value { get; set; }
+    }
+
+
 }

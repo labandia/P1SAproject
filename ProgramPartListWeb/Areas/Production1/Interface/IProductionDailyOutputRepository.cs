@@ -21,5 +21,11 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
 
 
         Task<IEnumerable<ProductionDailyGroupSection>> GetAllAsync();
+
+
+        Task<bool> UpdateCellAsync(
+          DateTime productionDate,
+          string column,
+          int? value);
     }
 }

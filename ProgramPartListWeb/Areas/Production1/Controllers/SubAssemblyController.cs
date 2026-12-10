@@ -214,41 +214,150 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
         [HttpGet]
         public async Task<ActionResult> GetDailyOutputData(int year, int month)
         {
-            var rows = await _prod.GetByMonthAsync(year, month);
+            try
+            {
+                Debug.WriteLine("========== DAILY OUTPUT API ==========");
+                Debug.WriteLine($"Year: {year}");
+                Debug.WriteLine($"Month: {month}");
 
-            // An empty month is valid, so return an empty array with 200 instead of 404.
-            var result = (rows ?? Enumerable.Empty<ProductionDailyOutput>())
-                .Select(r => new
+                var rows = await _prod.GetByMonthAsync(year, month);
+
+                Debug.WriteLine($"Records Retrieved: {rows?.Count() ?? 0}");
+
+                var result = (rows ?? Enumerable.Empty<ProductionDailyOutput>())
+                    .Select(r => new
+                    {
+                        productionDate = r.ProductionDate.ToString("yyyy-MM-dd"),
+                        r.PlanQty,
+                        r.FAOutput,
+                        r.RotorImpAssy,
+                        r.Impeller,
+                        r.SMT,
+                        r.PCB,
+                        r.Winding,
+                        r.Soldering,
+                        r.Moldinsulator,
+                        r.MoldFrame,
+                        r.AluminumFrame
+                    })
+                    .ToList();
+
+                Debug.WriteLine($"Records Returned: {result.Count}");
+
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("DAILY OUTPUT ERROR:");
+                Debug.WriteLine(ex.ToString());
+
+                return JsonError("Failed to load daily output data.", 500);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> UpdateDailyOutputCell(
+       ProductionDailyOutputCellUpdate model)
+        {
+            try
+            {
+                Response.TrySkipIisCustomErrors = true;
+
+                if (model == null)
+                    return Json(new { success = false, message = "Invalid request." });
+
+                if (model.ProductionDate == default(DateTime))
                 {
-                    // Send a plain date string. The JS matches on "yyyy-MM-dd".
-                    productionDate = r.ProductionDate.ToString("yyyy-MM-dd"),
-                    r.PlanQty,
-                    r.FAOutput,
-                    r.RotorImpAssy,
-                    r.Impeller,
-                    r.SMT,
-                    r.PCB,
-                    r.Winding,
-                    r.Soldering,
-                    r.Moldinsulator,
-                    r.MoldFrame,
-                    r.AluminumFrame
-                })
-                .ToList();
+                    Response.StatusCode = 400;
+                    return Json(new { success = false, message = "Invalid production date." });
+                }
 
-            // Plain Json() returns a bare array, which is what the sheet expects.
-            // If your JsonSuccess helper wraps the payload, use Json(result, JsonRequestBehavior.AllowGet) here instead.
-            return Json(result, JsonRequestBehavior.AllowGet);
+                // Map JavaScript column keys to actual SQL column names.
+                var columnMap = new Dictionary<string, string>(
+                    StringComparer.OrdinalIgnoreCase)
+                {
+                    { "plan", "PlanQty" },
+                    { "faOutput", "FAOutput" },
+                    { "rotorImpAssy", "RotorImpAssy" },
+                    { "impeller", "Impeller" },
+                    { "smt", "SMT" },
+                    { "pcb", "PCB" },
+                    { "winding", "Winding" },
+                    { "soldering", "Soldering" },
+                    { "moldFrame", "MoldFrame" },
+                    { "moldImpeller", "MoldImpeller" },
+                    { "moldinsulator", "Moldinsulator" },
+                    { "aluminumFrame", "AluminumFrame" }
+                };
+
+                if (string.IsNullOrWhiteSpace(model.Column) ||
+                    !columnMap.TryGetValue(model.Column, out string dbColumn))
+                {
+                    Response.StatusCode = 400;
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid column: " + model.Column
+                    });
+                }
+
+                if (model.Value < 0)
+                {
+                    Response.StatusCode = 400;
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Negative values are not allowed."
+                    });
+                }
+
+                bool result = await _prod.UpdateCellAsync(
+                    model.ProductionDate.Date,
+                    dbColumn,
+                    model.Value
+                );
+
+                if (!result)
+                {
+                    Response.StatusCode = 500;
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Unable to save production record."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Record saved successfully."
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("UPDATE DAILY OUTPUT ERROR:");
+                Debug.WriteLine(ex.ToString());
+
+                Response.TrySkipIisCustomErrors = true;
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Failed to save production record."
+                });
+            }
         }
 
 
 
+        public ActionResult DailyOutputV2()
+        {
+            return View();
+        }
 
 
-
-
-
-        public async Task<ActionResult> DailyOutput()
+        public ActionResult DailyOutput()
         {
             return View();
         }

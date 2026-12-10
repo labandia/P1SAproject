@@ -65,6 +65,8 @@ export function createApiDataSource(url = '/Production/Subassembly/GetDailyOutpu
     return {
         async load(year, month) {
             const params = new URLSearchParams({ year, month });
+
+
             const res = await fetch(`${url}?${params}`, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin'

@@ -6,19 +6,19 @@
 // Defaults are copied per session (see createColumns) so edits never mutate these constants.
 const COLUMN_DEFAULTS = [
     { key: 'plan', label: 'Plan Qty', target: 90000, opening: 588844, editableTarget: false, editableOpening: true },
-    { key: 'fa', label: 'FA output', target: 90000, opening: null, editableTarget: true, editableOpening: true },
-    { key: 'rotor', label: 'Rotor imp. assy.', target: 90000, opening: 240361, editableTarget: true, editableOpening: true },
+    { key: 'FAOutput', label: 'FA output', target: 90000, opening: null, editableTarget: true, editableOpening: true },
+    { key: 'RotorImpAssy', label: 'Rotor imp. assy.', target: 90000, opening: 240361, editableTarget: true, editableOpening: true },
     { key: 'impeller', label: 'Impeller', target: 90000, opening: 122600, editableTarget: true, editableOpening: true },
     { key: 'smt', label: 'SMT', target: 90000, opening: 619086, editableTarget: true, editableOpening: true },
     { key: 'pcb', label: 'PCB', target: 90000, opening: 619086, editableTarget: true, editableOpening: true },
     { key: 'winding', label: 'Winding', target: 90000, opening: 109727, editableTarget: true, editableOpening: true },
     { key: 'soldering', label: 'Soldering', target: 90000, opening: 109727, editableTarget: true, editableOpening: true },
-    { key: 'insulator', label: 'Slot Insulator', target: 90000, opening: 159966, editableTarget: true, editableOpening: true },
     { key: 'moldFrame', label: 'Mold Frame', target: 82000, opening: 20459, editableTarget: true, editableOpening: true },
-    { key: 'aluFrame', label: 'Aluminum Frame', target: 8000, opening: 150000, editableTarget: true, editableOpening: true },
+    { key: 'moldImpeller', label: 'Mold Impeller', target: 82000, opening: 20459, editableTarget: true, editableOpening: true },
+    { key: 'moldinsulator', label: 'Mold Insulator', target: 82000, opening: 20459, editableTarget: true, editableOpening: true },
+    { key: 'aluminumFrame', label: 'Aluminum Frame', target: 8000, opening: 150000, editableTarget: true, editableOpening: true },
     { key: 'frameTotal', label: 'Frame Total', target: 90000, opening: 170459, editableTarget: false, editableOpening: false, isComputed: true }
 ];
-
 
 /** Returns a fresh, mutable copy of the column definitions. */
 export function createColumns() {
@@ -28,8 +28,8 @@ export function createColumns() {
 export const PROCESS_PRESETS = {
     all: COLUMN_DEFAULTS.map((c) => c.key),
     winding: ['plan', 'winding', 'soldering'],
-    mold: ['plan', 'impeller', 'insulator', 'moldFrame', 'aluFrame', 'frameTotal'],
-    assembly: ['plan', 'fa', 'rotor', 'smt', 'pcb']
+    mold: ['plan', 'impeller', 'moldImpeller', 'moldinsulator', 'moldFrame', 'aluminumFrame', 'frameTotal'],
+    assembly: ['plan', 'FAOutput', 'RotorImpAssy', 'smt', 'pcb']
 };
 
 export const PROCESS_LABELS = {
@@ -39,30 +39,34 @@ export const PROCESS_LABELS = {
     assembly: 'FA, Rotor & SMT/PCB'
 };
 
-
 /**
  * Maps database column names (dbo.ProductionDailyOutput) to sheet keys.
  * The left side is lowercased before lookup, so camelCase JSON from an API also works.
  */
 const SERVER_FIELD_MAP = {
     planqty: 'plan',
-    faoutput: 'fa',
-    rotorimpassy: 'rotor',
+    faoutput: 'FAOutput',
+    rotorimpassy: 'RotorImpAssy',
     impeller: 'impeller',
     smt: 'smt',
     pcb: 'pcb',
     winding: 'winding',
     soldering: 'soldering',
-    moldinsulator: 'insulator',
+    moldinsulator: 'moldinsulator',
     moldframe: 'moldFrame',
-    aluminumframe: 'aluFrame'
+    moldimpeller: 'moldImpeller',   // verify this column exists in dbo.ProductionDailyOutput
+    aluminumframe: 'aluminumFrame'
 };
 
+/** Reverse of SERVER_FIELD_MAP: sheet key -> database column name. */
+export const SHEET_TO_DB = Object.fromEntries(
+    Object.entries(SERVER_FIELD_MAP).map(([db, sheet]) => [sheet, db])
+);
 
 /**
-* Converts raw input text to a number, or null when empty.
-* Null matters: an empty cell means "no data", not zero.
-*/
+ * Converts raw input text to a number, or null when empty.
+ * Null matters: an empty cell means "no data", not zero.
+ */
 export function parseValue(raw) {
     const s = String(raw).trim();
     return s === '' ? null : Number(s);
@@ -92,27 +96,24 @@ export function applyRecords(rows, records) {
     });
 }
 
-
 /** Frame Total = Mold Frame + Aluminum Frame, the same formula as the SQL computed column. */
 export function getCellValue(row, key) {
     if (key === 'frameTotal') {
-        return (Number(row.moldFrame) || 0) + (Number(row.aluFrame) || 0);
+        return (Number(row.moldFrame) || 0) + (Number(row.aluminumFrame) || 0);
     }
     return row[key] ?? null;
 }
 
 /** Opening Frame Total uses the same formula applied to the opening inventory values. */
 export function getOpeningFrameTotal(cols) {
-    const mf = Number(cols.find((c) => c.key === 'moldFrame').opening) || 0;
-    const af = Number(cols.find((c) => c.key === 'aluFrame').opening) || 0;
-    return mf + af;
+    const opening = (key) => Number(cols.find((c) => c.key === key)?.opening) || 0;
+    return opening('moldFrame') + opening('aluminumFrame');
 }
 
 /** True when a value meets the column's daily target. */
 export function isHit(val, col) {
     return val !== null && val !== '' && Number(val) >= (Number(col.target) || 0);
 }
-
 
 /**
  * Totals, daily average, and achievement rate for each column.
@@ -134,7 +135,7 @@ export function computeStats(rows, cols, workDays) {
             if (Number.isNaN(num)) return;
 
             // Frame Total only counts days where at least one frame value was entered.
-            if (col.key === 'frameTotal' && row.moldFrame == null && row.aluFrame == null) return;
+            if (col.key === 'frameTotal' && row.moldFrame == null && row.aluminumFrame == null) return;
 
             total += num;
             if (num > 0) activeDays += 1;

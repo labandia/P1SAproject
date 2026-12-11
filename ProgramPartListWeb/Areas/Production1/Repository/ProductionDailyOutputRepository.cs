@@ -210,6 +210,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 DECLARE @Month INT = MONTH(GETDATE());
                 DECLARE @Year INT = YEAR(GETDATE());
                SELECT
+                    TOP 5
                     CAST(ProductionDate AS DATE)           AS ProductionDate,
                     SUM(ISNULL(MoldFrame, 0))              AS MoldFrame,
                     SUM(ISNULL(MoldImpeller, 0))           AS MoldImpeller,

@@ -78,82 +78,47 @@
     --dark-inverse-surface: #D3E4FE;
     --dark-inverse-on-surface: #213145;
     --dark-inverse-primary: #006A63;
-    /* Spacing */
-    --gutter-xs: 4px;
-    --gutter-sm: 8px;
-    --gutter-md: 16px;
-    --gutter-lg: 24px;
-    --gutter-xl: 32px;
-    --section: 24px;
-    --page-margin: 24px;
+    /* Fluid spacing (scales with the viewport) */
+    --pad: clamp(0.75rem, 2vmin, 3rem);
+    --gutter-xs: 0.25rem;
+    --gutter-sm: 0.5rem;
+    --gutter-md: 1rem;
+    --gutter-lg: 1.5rem;
+    --gutter-xl: 2rem;
     /* Radii */
     --radius-sm: 4px;
-    --radius-default: 8px;
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-full: 9999px;
-    /* Typography */
-    --font-display: "Space Grotesk", sans-serif;
+    /* Typography (rem, so the root font-size drives scaling) */
     --font-headline: "Space Grotesk", sans-serif;
     --font-title: "PT Sans", sans-serif;
     --font-body: "PT Sans", sans-serif;
     --font-label: "PT Sans", sans-serif;
     --font-mono: "Space Mono", monospace;
-    --fs-display-lg: 40px;
-    --lh-display-lg: 44px;
-    --ls-display-lg: -0.5px;
-    --fw-display-lg: 700;
-    --fs-display-lg-mobile: 30px;
-    --lh-display-lg-mobile: 36px;
-    --ls-display-lg-mobile: -0.25px;
-    --fw-display-lg-mobile: 700;
-    --fs-headline-lg: 28px;
-    --lh-headline-lg: 34px;
-    --ls-headline-lg: -0.25px;
-    --fw-headline-lg: 700;
-    --fs-headline-md: 22px;
-    --lh-headline-md: 28px;
-    --ls-headline-md: 0px;
-    --fw-headline-md: 600;
-    --fs-headline-sm: 18px;
-    --lh-headline-sm: 24px;
-    --ls-headline-sm: 0px;
-    --fw-headline-sm: 600;
-    --fs-title-md: 16px;
-    --lh-title-md: 22px;
-    --ls-title-md: 0px;
-    --fw-title-md: 700;
-    --fs-body-md: 14px;
-    --lh-body-md: 20px;
-    --ls-body-md: 0px;
-    --fw-body-md: 400;
-    --fs-body-sm: 12px;
-    --lh-body-sm: 16px;
-    --ls-body-sm: 0.1px;
-    --fw-body-sm: 400;
-    --fs-label-lg: 13px;
-    --lh-label-lg: 18px;
-    --ls-label-lg: 0.2px;
-    --fw-label-lg: 700;
-    --fs-label-sm: 11px;
-    --lh-label-sm: 14px;
-    --ls-label-sm: 0.4px;
-    --fw-label-sm: 700;
-    --fs-mono-lg: 24px;
-    --lh-mono-lg: 30px;
-    --ls-mono-lg: -0.3px;
-    --fw-mono-lg: 700;
-    --fs-mono-md: 14px;
-    --lh-mono-md: 20px;
-    --ls-mono-md: 0px;
-    --fw-mono-md: 700;
-    --fs-mono-sm: 12px;
-    --lh-mono-sm: 16px;
-    --ls-mono-sm: 0px;
-    --fw-mono-sm: 400;
+    --fs-display-lg: 2.5rem;
+    --lh-display-lg: 1.1;
+    --fs-headline-lg: 1.75rem;
+    --lh-headline-lg: 1.2;
+    --fs-headline-md: 1.375rem;
+    --lh-headline-md: 1.3;
+    --fs-headline-sm: 1.125rem;
+    --lh-headline-sm: 1.35;
+    --fs-body-md: 1rem;
+    --lh-body-md: 1.5;
+    --fs-body-sm: 0.875rem;
+    --lh-body-sm: 1.35;
+    --fs-label-lg: 0.9375rem;
+    --lh-label-lg: 1.35;
+    --fs-label-sm: 0.8125rem;
+    --lh-label-sm: 1.25;
+    --fs-mono-lg: 1.75rem;
+    --lh-mono-lg: 1.2;
+    --fs-mono-md: 0.9375rem;
+    --fs-mono-sm: 0.875rem;
+    --lh-mono-sm: 1.3;
     /* Transitions */
     --transition-state: 100ms ease-out;
-    --transition-surface: 250ms cubic-bezier(0.2, 0, 0, 1);
     /* Semantic (dark default) */
     --color-primary: var(--dark-primary);
     --color-on-primary: var(--dark-on-primary);
@@ -197,10 +162,6 @@
     --chart-grid-target: #D3E4FE;
     --chart-text: #D3E4FE;
     --chart-text-muted: #889391;
-    /* Animation durations */
-    --anim-count: 1.8s;
-    --anim-bar: 1.2s;
-    --anim-color: 2s;
 }
 
 /* Light theme overrides */
@@ -248,24 +209,27 @@ html:not(.dark) {
     --chart-text-muted: #6E7977;
 }
 
+/* Root font size is fluid: it grows with the smaller screen dimension
+   and the width, so every rem-based size scales with the display.
+   Clamped so phones never go below 14px and 4K panels never exceed 32px. */
 html {
-    font-size: 16px;
+    font-size: clamp(14px, 0.9vmin + 0.4vw, 32px);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
 
 body {
+    min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--color-surface);
     color: var(--color-on-surface);
     font-family: var(--font-body);
     font-size: var(--fs-body-md);
     line-height: var(--lh-body-md);
-    font-weight: var(--fw-body-md);
-    letter-spacing: var(--ls-body-md);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    min-height: 100vh;
-    padding: var(--gutter-lg) var(--gutter-xl);
+    padding: var(--pad);
+    overflow-x: hidden;
 }
 
 /* ========== UTILITY ========== */
@@ -282,7 +246,7 @@ body {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
     font-style: normal;
-    font-size: 24px;
+    font-size: 1.5rem;
     letter-spacing: normal;
     text-transform: none;
     -webkit-font-feature-settings: 'liga';
@@ -294,32 +258,33 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--gutter-lg);
-    min-height: 100vh;
-    max-width: 1920px;
+    width: 100%;
+    /* Fill the screen on TVs; on phones the page simply grows and scrolls */
+    min-height: calc(100dvh - 2 * var(--pad));
     margin: 0 auto;
-    justify-content: space-between;
 }
 
 /* Top bar */
 .tv-topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--gutter-lg);
+    gap: var(--gutter-md) var(--gutter-lg);
     padding-bottom: var(--gutter-md);
     border-bottom: 1px solid var(--color-outline-variant);
-    flex-wrap: wrap;
 }
 
 .tv-topbar__brand {
     display: flex;
     align-items: center;
     gap: var(--gutter-md);
+    min-width: 0;
 }
 
 .tv-topbar__icon {
-    width: 48px;
-    height: 48px;
+    width: clamp(2.5rem, 3vmin + 1rem, 4rem);
+    height: clamp(2.5rem, 3vmin + 1rem, 4rem);
     border-radius: var(--radius-md);
     background-color: var(--color-primary-container);
     color: var(--color-on-primary-container);
@@ -330,30 +295,29 @@ body {
 }
 
     .tv-topbar__icon .material-symbols-outlined {
-        font-size: 28px;
+        font-size: 1.75rem;
     }
 
 .tv-topbar__text {
     display: flex;
     flex-direction: column;
     gap: var(--gutter-xs);
+    min-width: 0;
 }
 
 .tv-topbar__title {
     font-family: var(--font-headline);
     font-size: var(--fs-headline-lg);
     line-height: var(--lh-headline-lg);
-    letter-spacing: var(--ls-headline-lg);
-    font-weight: var(--fw-headline-lg);
+    font-weight: 700;
     color: var(--color-on-surface);
+    overflow-wrap: anywhere;
 }
 
 .tv-topbar__subtitle {
     font-family: var(--font-body);
     font-size: var(--fs-body-md);
     line-height: var(--lh-body-md);
-    letter-spacing: var(--ls-body-md);
-    font-weight: var(--fw-body-md);
     color: var(--color-on-surface-variant);
 }
 
@@ -361,6 +325,7 @@ body {
     display: flex;
     align-items: center;
     gap: var(--gutter-md);
+    max-width: 100%;
 }
 
 .tv-topbar__stats {
@@ -369,6 +334,7 @@ body {
     border-radius: var(--radius-md);
     padding: var(--gutter-sm) var(--gutter-lg);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--gutter-md);
 }
@@ -382,8 +348,8 @@ body {
     font-family: var(--font-label);
     font-size: var(--fs-label-sm);
     line-height: var(--lh-label-sm);
-    letter-spacing: var(--ls-label-sm);
-    font-weight: var(--fw-label-sm);
+    letter-spacing: 0.4px;
+    font-weight: 700;
     color: var(--color-on-surface-variant);
 }
 
@@ -391,10 +357,10 @@ body {
     font-family: var(--font-mono);
     font-size: var(--fs-mono-lg);
     line-height: var(--lh-mono-lg);
-    letter-spacing: var(--ls-mono-lg);
-    font-weight: var(--fw-mono-lg);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--color-primary);
+    white-space: nowrap;
 }
 
 .tv-topbar__stat-value--plain {
@@ -403,35 +369,36 @@ body {
 
 .tv-topbar__divider {
     width: 1px;
-    height: 32px;
+    height: 2rem;
     background-color: var(--color-outline-variant);
 }
 
-/* Station panels grid */
+/* Station panels: as many columns as fit, never narrower than 18rem */
 .tv-stations {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: var(--gutter-lg);
     align-items: stretch;
 }
 
 /* Station card */
 .tv-card {
+    min-width: 0;
     background-color: var(--color-surface-container-lowest);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
-    padding: var(--gutter-md);
+    padding: clamp(var(--gutter-md), 2vmin, var(--gutter-xl));
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--gutter-md);
-    height: 100%;
 }
 
 .tv-card__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--gutter-sm);
 }
 
@@ -439,11 +406,12 @@ body {
     display: flex;
     align-items: center;
     gap: var(--gutter-sm);
+    min-width: 0;
 }
 
 .tv-card__dot {
-    width: 14px;
-    height: 14px;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: var(--radius-full);
     display: inline-block;
     flex-shrink: 0;
@@ -453,8 +421,7 @@ body {
     font-family: var(--font-headline);
     font-size: var(--fs-headline-sm);
     line-height: var(--lh-headline-sm);
-    letter-spacing: var(--ls-headline-sm);
-    font-weight: var(--fw-headline-sm);
+    font-weight: 600;
     color: var(--color-on-surface);
 }
 
@@ -468,8 +435,8 @@ body {
     font-family: var(--font-label);
     font-size: var(--fs-label-sm);
     line-height: var(--lh-label-sm);
-    letter-spacing: var(--ls-label-sm);
-    font-weight: var(--fw-label-sm);
+    letter-spacing: 0.4px;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -486,30 +453,27 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--gutter-md);
+    flex-wrap: wrap;
+    gap: var(--gutter-sm) var(--gutter-md);
 }
 
 .tv-card__achievement-label {
     font-family: var(--font-label);
     font-size: var(--fs-label-lg);
     line-height: var(--lh-label-lg);
-    letter-spacing: var(--ls-label-lg);
-    font-weight: var(--fw-label-lg);
+    font-weight: 700;
     color: var(--color-on-surface-variant);
 }
 
 .tv-card__achievement-value {
     font-family: var(--font-headline);
-    font-size: var(--fs-display-lg-mobile);
-    line-height: var(--lh-display-lg-mobile);
-    letter-spacing: var(--ls-display-lg-mobile);
-    font-weight: var(--fw-display-lg-mobile);
+    font-size: var(--fs-display-lg);
+    line-height: var(--lh-display-lg);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    transform-origin: right center;
     display: inline-block;
 }
 
-/* Color animations for percentages */
 .tv-card__achievement-value--frame {
     color: var(--color-primary);
 }
@@ -524,7 +488,7 @@ body {
 
 .tv-progress {
     width: 100%;
-    height: 10px;
+    height: clamp(0.5rem, 1vmin, 1rem);
     border-radius: var(--radius-sm);
     background-color: var(--color-surface-container-high);
     overflow: hidden;
@@ -534,7 +498,6 @@ body {
     height: 100%;
     border-radius: var(--radius-sm);
     width: 0%;
-    /* width and background-color are animated per frame by animateProgressBars() */
 }
 
 .tv-progress__bar--frame {
@@ -549,16 +512,18 @@ body {
     background-color: var(--color-surface-dim);
 }
 
+/* Metrics reflow from 2 columns down to 1 on very narrow cards */
 .tv-card__metrics {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     gap: var(--gutter-sm);
 }
 
 .tv-metric {
+    min-width: 0;
     background-color: var(--color-surface-container);
     border-radius: var(--radius-md);
-    padding: var(--gutter-sm);
+    padding: var(--gutter-sm) var(--gutter-md);
     display: flex;
     flex-direction: column;
     gap: var(--gutter-xs);
@@ -568,8 +533,7 @@ body {
     font-family: var(--font-label);
     font-size: var(--fs-label-sm);
     line-height: var(--lh-label-sm);
-    letter-spacing: var(--ls-label-sm);
-    font-weight: var(--fw-label-sm);
+    font-weight: 700;
     color: var(--color-on-surface-variant);
 }
 
@@ -577,10 +541,10 @@ body {
     font-family: var(--font-mono);
     font-size: var(--fs-mono-lg);
     line-height: var(--lh-mono-lg);
-    letter-spacing: var(--ls-mono-lg);
-    font-weight: var(--fw-mono-lg);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--color-on-surface);
+    overflow-wrap: anywhere;
     transition: color 0.3s ease;
 }
 
@@ -588,25 +552,25 @@ body {
     color: var(--color-primary);
 }
 
-/* Bottom split */
+/* Bottom section: stacked on portrait/phone, side by side on landscape */
 .tv-bottom {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--gutter-lg);
-    align-items: stretch;
+    flex: 1 0 auto;
+    min-height: 0;
 }
 
 /* Chart card */
 .tv-chart-card {
+    min-width: 0;
     background-color: var(--color-surface-container-lowest);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
-    padding: var(--gutter-lg);
+    padding: clamp(var(--gutter-md), 2vmin, var(--gutter-xl));
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: var(--gutter-md);
-    min-height: 0;
 }
 
 .tv-chart-card__header {
@@ -621,14 +585,14 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--gutter-xs);
+    min-width: 0;
 }
 
 .tv-chart-card__title {
     font-family: var(--font-headline);
     font-size: var(--fs-headline-md);
     line-height: var(--lh-headline-md);
-    letter-spacing: var(--ls-headline-md);
-    font-weight: var(--fw-headline-md);
+    font-weight: 600;
     color: var(--color-on-surface);
 }
 
@@ -636,8 +600,6 @@ body {
     font-family: var(--font-body);
     font-size: var(--fs-body-sm);
     line-height: var(--lh-body-sm);
-    letter-spacing: var(--ls-body-sm);
-    font-weight: var(--fw-body-sm);
     color: var(--color-on-surface-variant);
 }
 
@@ -655,8 +617,8 @@ body {
 }
 
 .tv-chart-legend__swatch {
-    width: 12px;
-    height: 12px;
+    width: 0.75rem;
+    height: 0.75rem;
     border-radius: var(--radius-sm);
     display: inline-block;
 }
@@ -665,21 +627,25 @@ body {
     font-family: var(--font-label);
     font-size: var(--fs-label-sm);
     line-height: var(--lh-label-sm);
-    letter-spacing: var(--ls-label-sm);
-    font-weight: var(--fw-label-sm);
+    font-weight: 700;
     color: var(--color-on-surface);
 }
 
+/* The chart is absolutely positioned inside this box, so its drawn size
+   never feeds back into the layout. JS reads this box's size to draw. */
 .tv-chart-container {
+    position: relative;
     width: 100%;
-    min-height: 0;
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 16rem;
 }
 
     .tv-chart-container svg {
+        position: absolute;
+        inset: 0;
         display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
     }
 
     /* Bar animation: each bar grows up from the baseline, staggered via --bar-delay */
@@ -711,14 +677,14 @@ body {
 
 /* Log table card */
 .tv-log-card {
+    min-width: 0;
     background-color: var(--color-surface-container-lowest);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--radius-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: 0;
+    min-height: 16rem;
 }
 
 .tv-log-card__header {
@@ -726,6 +692,7 @@ body {
     background-color: var(--color-surface-container);
     border-bottom: 1px solid var(--color-outline-variant);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--gutter-sm);
@@ -735,8 +702,7 @@ body {
     font-family: var(--font-headline);
     font-size: var(--fs-headline-sm);
     line-height: var(--lh-headline-sm);
-    letter-spacing: var(--ls-headline-sm);
-    font-weight: var(--fw-headline-sm);
+    font-weight: 600;
     color: var(--color-on-surface);
 }
 
@@ -744,8 +710,6 @@ body {
     font-family: var(--font-mono);
     font-size: var(--fs-mono-sm);
     line-height: var(--lh-mono-sm);
-    letter-spacing: var(--ls-mono-sm);
-    font-weight: var(--fw-mono-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-on-surface-variant);
     white-space: nowrap;
@@ -753,8 +717,9 @@ body {
 
 .tv-log-card__scroll {
     width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-x: auto;
-    flex: 1;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -762,7 +727,7 @@ body {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    min-width: 420px;
+    min-width: 22rem;
 }
 
     .tv-table thead tr {
@@ -771,12 +736,15 @@ body {
     }
 
     .tv-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background-color: var(--color-surface-container-high);
         padding: var(--gutter-sm) var(--gutter-md);
         font-family: var(--font-label);
         font-size: var(--fs-label-sm);
         line-height: var(--lh-label-sm);
-        letter-spacing: var(--ls-label-sm);
-        font-weight: var(--fw-label-sm);
+        font-weight: 700;
         white-space: nowrap;
     }
 
@@ -813,8 +781,6 @@ body {
         font-family: var(--font-body);
         font-size: var(--fs-body-sm);
         line-height: var(--lh-body-sm);
-        letter-spacing: var(--ls-body-sm);
-        font-weight: var(--fw-body-sm);
         color: var(--color-on-surface);
         white-space: nowrap;
     }
@@ -823,8 +789,6 @@ body {
             font-family: var(--font-mono);
             font-size: var(--fs-mono-sm);
             line-height: var(--lh-mono-sm);
-            letter-spacing: var(--ls-mono-sm);
-            font-weight: var(--fw-mono-sm);
             font-variant-numeric: tabular-nums;
             text-align: right;
             transition: color 0.4s ease;
@@ -844,8 +808,7 @@ body {
         font-family: var(--font-label);
         font-size: var(--fs-label-sm);
         line-height: var(--lh-label-sm);
-        letter-spacing: var(--ls-label-sm);
-        font-weight: var(--fw-label-sm);
+        font-weight: 700;
         color: var(--color-on-surface);
         white-space: nowrap;
     }
@@ -854,8 +817,6 @@ body {
             font-family: var(--font-mono);
             font-size: var(--fs-mono-sm);
             line-height: var(--lh-mono-sm);
-            letter-spacing: var(--ls-mono-sm);
-            font-weight: var(--fw-mono-sm);
             font-variant-numeric: tabular-nums;
             text-align: right;
             color: var(--color-on-surface);
@@ -865,201 +826,63 @@ body {
             color: var(--color-primary);
         }
 
-/* Number counting animation classes */
-.count-anim {
-    display: inline-block;
-    min-width: 1ch;
-}
-
 /* ========== RESPONSIVE ========== */
 
-/* Tablet: 2 columns for stations */
-@media (min-width: 768px) {
-    body {
-        padding: var(--gutter-lg) var(--gutter-xl);
-    }
-
-    .tv-stations {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .tv-card__achievement-value {
-        font-size: var(--fs-display-lg);
-        line-height: var(--lh-display-lg);
-        letter-spacing: var(--ls-display-lg);
-        font-weight: var(--fw-display-lg);
-    }
-
-    .tv-chart-card__title {
-        font-size: var(--fs-headline-md);
-    }
-}
-
-/* Desktop: 3 columns for stations, bottom split */
-@media (min-width: 1024px) {
-    .tv-stations {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
+/* Landscape displays (TVs, monitors): fill the screen with the chart and
+   log side by side. The row is bounded so the log scrolls instead of
+   pushing the page past the screen. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
     .tv-bottom {
-        grid-template-columns: 7fr 5fr;
-    }
-
-    .tv-chart-card {
-        grid-column: span 1;
-    }
-
-    .tv-log-card {
-        grid-column: span 1;
-    }
-}
-
-/* Large TV: larger typography and spacing */
-@media (min-width: 1600px) {
-    :root {
-        --fs-headline-lg: 32px;
-        --lh-headline-lg: 40px;
-        --fs-display-lg: 48px;
-        --lh-display-lg: 52px;
-        --fs-mono-lg: 28px;
-        --lh-mono-lg: 34px;
-        --fs-headline-md: 26px;
-        --lh-headline-md: 32px;
-        --fs-headline-sm: 20px;
-        --lh-headline-sm: 26px;
-        --gutter-xl: 48px;
-        --gutter-lg: 32px;
-        --gutter-md: 20px;
-        --fs-body-md: 16px;
-        --lh-body-md: 24px;
-        --fs-label-lg: 15px;
-        --lh-label-lg: 20px;
-        --fs-label-sm: 13px;
-        --lh-label-sm: 16px;
-        --fs-mono-sm: 14px;
-        --lh-mono-sm: 18px;
-        --fs-body-sm: 14px;
-        --lh-body-sm: 18px;
-    }
-
-    .tv-topbar__icon {
-        width: 56px;
-        height: 56px;
-    }
-
-        .tv-topbar__icon .material-symbols-outlined {
-            font-size: 34px;
-        }
-
-    .tv-card {
-        padding: var(--gutter-lg);
-        gap: var(--gutter-lg);
-    }
-
-    .tv-metric__value {
-        font-size: var(--fs-mono-lg);
-        line-height: var(--lh-mono-lg);
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-rows: minmax(16rem, 1fr);
     }
 
     .tv-chart-card,
     .tv-log-card {
-        min-height: 480px;
+        min-height: 0;
+        height: 100%;
     }
 
-    .tv-table {
-        min-width: 520px;
+    .tv-log-card__scroll {
+        overflow-y: auto;
     }
 }
 
-/* Very large TV / 4K */
-@media (min-width: 2200px) {
-    :root {
-        --fs-headline-lg: 40px;
-        --lh-headline-lg: 48px;
-        --fs-display-lg: 60px;
-        --lh-display-lg: 64px;
-        --fs-mono-lg: 34px;
-        --lh-mono-lg: 42px;
-        --fs-headline-md: 32px;
-        --lh-headline-md: 38px;
-        --fs-headline-sm: 24px;
-        --lh-headline-sm: 30px;
-        --gutter-xl: 64px;
-        --gutter-lg: 40px;
-        --gutter-md: 24px;
-        --fs-body-md: 18px;
-        --lh-body-md: 26px;
-        --fs-label-lg: 17px;
-        --lh-label-lg: 22px;
-        --fs-label-sm: 15px;
-        --lh-label-sm: 18px;
-        --fs-mono-sm: 16px;
-        --lh-mono-sm: 20px;
+/* Very wide displays (ultrawide): keep the chart from becoming a thin strip */
+@media (min-width: 2400px) and (min-aspect-ratio: 1/1) {
+    .tv-bottom {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
-
-    .tv-topbar__icon {
-        width: 64px;
-        height: 64px;
-    }
-
-        .tv-topbar__icon .material-symbols-outlined {
-            font-size: 40px;
-        }
 }
 
-/* Small mobile: stack everything, reduce padding */
-@media (max-width: 480px) {
-    body {
-        padding: var(--gutter-md) var(--gutter-md);
-    }
-
-    .tv-topbar {
-        flex-direction: column;
-        align-items: flex-start;
+/* Very short landscape screens: keep the table readable */
+@media (max-height: 600px) and (min-aspect-ratio: 1/1) {
+    .tv-dashboard {
         gap: var(--gutter-md);
     }
 
+    .tv-card__metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Portrait and phones: stack everything */
+@media (max-width: 600px) {
     .tv-topbar__meta {
         width: 100%;
     }
 
     .tv-topbar__stats {
         width: 100%;
-        padding: var(--gutter-sm) var(--gutter-md);
+        justify-content: space-between;
     }
 
-    .tv-topbar__stat-value {
-        font-size: 20px;
-        line-height: 26px;
+    .tv-topbar__divider {
+        display: none;
     }
 
     .tv-card__achievement-value {
-        font-size: var(--fs-display-lg-mobile);
-        line-height: var(--lh-display-lg-mobile);
-        letter-spacing: var(--ls-display-lg-mobile);
-        font-weight: var(--fw-display-lg-mobile);
-    }
-
-    .tv-card__metrics {
-        grid-template-columns: 1fr;
-    }
-
-    .tv-chart-card__header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .tv-chart-legend {
-        gap: var(--gutter-sm);
-    }
-
-    .tv-chart-card,
-    .tv-log-card {
-        padding: var(--gutter-md);
-    }
-
-    .tv-log-card__header {
-        padding: var(--gutter-sm) var(--gutter-md);
+        font-size: 2.25rem;
     }
 }
 
@@ -1073,14 +896,102 @@ body {
         transition-duration: 0.01ms !important;
     }
 
-    .tv-progress__bar {
-        width: var(--target-width) !important;
-    }
-
     .tv-chart-container .chart-bar,
     .tv-chart-container .chart-label {
         animation: none !important;
         transform: none;
         opacity: 1;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* Small landscape screens (phones turned sideways): tighten spacing
+   so the stations and chart fit without excess scrolling */
+@media (max-width: 962px) and (max-height: 542px) {
+    :root {
+        --pad: 0.5rem;
+    }
+
+    html {
+        font-size: 14px;
+    }
+
+    .tv-dashboard {
+        gap: var(--gutter-sm);
+        min-height: 0;
+    }
+
+    .tv-topbar {
+        padding-bottom: var(--gutter-sm);
+    }
+
+    .tv-topbar__title {
+        font-size: 1.125rem;
+        line-height: 1.25;
+    }
+
+    .tv-topbar__subtitle {
+        font-size: var(--fs-body-sm);
+    }
+
+    .tv-topbar__stat-value {
+        font-size: 1.125rem;
+        line-height: 1.2;
+    }
+
+    /* Keep the three stations in one row */
+    .tv-stations {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--gutter-sm);
+    }
+
+    .tv-card {
+        padding: var(--gutter-sm);
+        gap: var(--gutter-sm);
+    }
+
+    .tv-card__achievement-value {
+        font-size: 1.75rem;
+        line-height: 1.1;
+    }
+
+    .tv-metric__value {
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .tv-card__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--gutter-xs);
+    }
+
+    .tv-metric {
+        padding: var(--gutter-xs) var(--gutter-sm);
+    }
+
+    /* Chart and log side by side, since there's room for two columns */
+    .tv-bottom {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .tv-chart-container {
+        min-height: 10rem;
+    }
+
+    .tv-log-card {
+        min-height: 10rem;
+    }
+
+    .tv-log-card__scroll {
+        overflow-y: auto;
     }
 }

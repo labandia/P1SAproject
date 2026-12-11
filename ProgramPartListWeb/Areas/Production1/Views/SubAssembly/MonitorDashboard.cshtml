@@ -326,6 +326,15 @@
                 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 
+                // Redraw the chart whenever its box changes size (window resize, rotation, TV scaling)
+                let resizeFrame;
+                new ResizeObserver(() => {
+                    cancelAnimationFrame(resizeFrame);
+                    resizeFrame = requestAnimationFrame(() => {
+                        if (this.vm) this.renderChart(this.vm.DailyLog ?? []);
+                    });
+                }).observe(document.getElementById('tv-chart-container'));
+
                 // Refresh and re-render every 30 seconds
                 setInterval(() => this.load(), REFRESH_INTERVAL_MS);
             }
@@ -451,8 +460,17 @@
                     return;
                 }
 
-                const width = 1040, height = 290;
-                const padLeft = 56, padRight = 20, padTop = 28, padBottom = 38;
+                // Draw at the container's real pixel size. Text scales with width,
+                // so it stays legible on phones and 4K panels alike.
+                const width = Math.max(300, container.clientWidth);
+                const height = Math.max(200, container.clientHeight);
+                const fs = Math.min(24, Math.max(11, width / 80));   // label font size
+                const monoFs = Math.max(10, fs * 0.9);               // axis font size
+
+                const padLeft = Math.round(fs * 4);
+                const padRight = Math.round(fs * 1.2);
+                const padTop = Math.round(fs * 1.6);
+                const padBottom = Math.round(fs * 3);
                 const plotW = width - padLeft - padRight;
                 const plotH = height - padTop - padBottom;
                 const baseY = padTop + plotH;
@@ -467,19 +485,21 @@
                     const t = i * step;
                     const y = scaleY(t);
                     return `
-                        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
-                              style="stroke: var(--chart-grid)" stroke-width="1" stroke-dasharray="3 4" />
-                        <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end"
-                              style="fill: var(--chart-text-muted)" font-family="Space Mono, monospace" font-size="12">
-                            ${(t / 1000).toFixed(0)}k
-                        </text>`;
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                  style="stroke: var(--chart-grid)" stroke-width="1" stroke-dasharray="3 4" />
+            <text x="${padLeft - fs * 0.6}" y="${y + monoFs * 0.35}" text-anchor="end"
+                  style="fill: var(--chart-text-muted)" font-family="Space Mono, monospace" font-size="${monoFs}">
+                ${(t / 1000).toFixed(0)}k
+            </text>`;
                 }).join('');
 
                 const groupW = plotW / log.length;
-                const bw = Math.max(3, Math.min(24, Math.floor((groupW - 6) / 3)));
-                const gap = bw >= 10 ? 5 : 1;
+                const bw = Math.max(3, Math.min(40, Math.floor((groupW * 0.8) / 3)));
+                const gap = bw >= 10 ? Math.round(bw * 0.15) : 1;
                 const totalGroupW = bw * 3 + gap * 2;
-                const labelEvery = log.length > 16 ? 2 : 1;
+
+                // Show only as many date labels as fit without overlapping
+                const labelEvery = Math.max(1, Math.ceil((fs * 4.2) / groupW));
 
                 const barGroups = log.map((d, i) => {
                     const cx = padLeft + i * groupW + groupW / 2;
@@ -494,27 +514,27 @@
                     const rects = series.map((s, j) => {
                         const y = scaleY(d[s.key]);
                         return `<rect class="chart-bar" x="${s.x}" y="${y}" width="${bw}"
-                                      height="${Math.max(0, baseY - y)}" rx="3"
-                                      style="fill: ${s.fill}; --bar-delay: ${groupDelay + j * 120}ms" />`;
+                          height="${Math.max(0, baseY - y)}" rx="3"
+                          style="fill: ${s.fill}; --bar-delay: ${groupDelay + j * 120}ms" />`;
                     }).join('');
 
                     const label = i % labelEvery === 0
-                        ? `<text class="chart-label" x="${cx}" y="${baseY + 22}" text-anchor="middle"
-                                 font-family="PT Sans, sans-serif" font-size="13" font-weight="700"
-                                 style="fill: var(--chart-text); --label-delay: ${groupDelay + 400}ms">${shortDate(d.ProductionDate)}</text>`
+                        ? `<text class="chart-label" x="${cx}" y="${baseY + fs * 1.8}" text-anchor="middle"
+                     font-family="PT Sans, sans-serif" font-size="${fs}" font-weight="700"
+                     style="fill: var(--chart-text); --label-delay: ${groupDelay + 400}ms">${shortDate(d.ProductionDate)}</text>`
                         : '';
 
                     return `<g>${rects}${label}</g>`;
                 }).join('');
 
                 container.innerHTML = `
-                    <svg viewBox="0 0 ${width} ${height}" role="img"
-                         aria-label="Daily output chart for Mold Frame, Impeller, and Insulator">
-                        ${gridLines}
-                        <line x1="${padLeft}" y1="${baseY}" x2="${width - padRight}" y2="${baseY}"
-                              style="stroke: var(--chart-grid)" stroke-width="1.5" />
-                        <g id="chart-bars">${barGroups}</g>
-                    </svg>`;
+        <svg viewBox="0 0 ${width} ${height}" role="img"
+             aria-label="Daily output chart for Mold Frame, Impeller, and Insulator">
+            ${gridLines}
+            <line x1="${padLeft}" y1="${baseY}" x2="${width - padRight}" y2="${baseY}"
+                  style="stroke: var(--chart-grid)" stroke-width="1.5" />
+            <g id="chart-bars">${barGroups}</g>
+        </svg>`;
             }
         }
 

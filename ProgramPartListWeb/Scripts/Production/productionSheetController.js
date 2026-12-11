@@ -62,7 +62,7 @@ export class ProductionSheetController {
     /* ---------- Lifecycle ---------- */
 
     async start() {
-        this.initTheme();
+        // this.initTheme();
         this.bindEvents();
         this.el.monthPicker.value = `${this.year}-${pad2(this.month)}`;
         this.updateTabs();
@@ -87,8 +87,7 @@ export class ProductionSheetController {
             fillBtn: q('#btn-fill'),
             resetBtn: q('#btn-reset'),
             exportBtn: q('#btn-export'),
-            printBtn: q('#btn-print'),
-            themeBtn: q('#btn-theme')
+            printBtn: q('#btn-print')
         };
     }
 
@@ -129,41 +128,138 @@ export class ProductionSheetController {
         el.resetBtn.addEventListener('click', () => this.reset());
         el.exportBtn.addEventListener('click', () => this.exportCsv());
         el.printBtn.addEventListener('click', () => window.print());
-        el.themeBtn.addEventListener('click', () => this.toggleTheme());
+        // el.themeBtn.addEventListener('click', () => this.toggleTheme());
     }
 
     /* ---------- Data ---------- */
 
+
+
     async loadMonth() {
         const token = ++this.loadToken;
         const label = this.monthLabel();
+
         this.setStatus(`Loading ${label}…`);
 
         let records = [];
+        let required = null;
         let error = null;
+
         try {
-            records = await this.dataSource.load(this.year, this.month);
-            console.log(records);
+            const result = await this.dataSource.load(
+                this.year,
+                this.month
+            );
+
+            if (!result || result.success !== true) {
+                throw new Error(result?.message || 'Unable to load data.');
+            }
+
+            records = result.records || [];
+            required = result.required || null;
+
         } catch (err) {
             error = err;
         }
 
-        // A newer request has started since this one, so drop this result.
+        // Ignore outdated requests
         if (token !== this.loadToken) return;
 
-        // Blank rows for every day are always generated. A failed load still gives a usable sheet.
         this.rows = generateMonthRows(this.year, this.month);
-        applyRecords(this.rows, records);
+
+        if (!error) {
+            // Section 1: Monthly summary (ProductionDailyRequired)
+            this.applyMonthlyRequired(required);
+
+            // Section 2: Daily production records (ProductionDailyOutput)
+            console.log(records);
+            applyRecords(this.rows, records);
+        }
+
         this.render();
 
         if (error) {
             console.error(error);
-            this.setStatus(`Could not load ${label}: ${error.message}. Showing blank days.`);
+            this.setStatus(`Could not load ${label}: ${error.message}`);
         } else {
-            const withData = this.rows.filter((r) => this.hasData(r)).length;
-            this.setStatus(`${label}: ${this.rows.length} days, ${withData} with data`);
+            const withData = this.rows.filter(
+                r => this.hasData(r)
+            ).length;
+
+            this.setStatus(
+                `${label}: ${this.rows.length} days, ${withData} with data`
+            );
         }
     }
+
+
+    applyMonthlyRequired(required) {
+        if (!required) return;
+
+        const mapping = {
+            plan: {
+                target: 'DailyTargetPlanQty',
+                opening: 'OpeningInventoryPlanQty'
+            },
+            FAOutput: {
+                target: 'DailyTargetFAOutput',
+                opening: 'OpeningInventoryFAOutput'
+            },
+            RotorImpAssy: {
+                target: 'DailyTargetRotorImpAssy',
+                opening: 'OpeningInventoryRotorImpAssy'
+            },
+            impeller: {
+                target: 'DailyTargetImpeller',
+                opening: 'OpeningInventoryImpeller'
+            },
+            smt: {
+                target: 'DailyTargetSMT',
+                opening: 'OpeningInventorySMT'
+            },
+            pcb: {
+                target: 'DailyTargetPCB',
+                opening: 'OpeningInventoryPCB'
+            },
+            winding: {
+                target: 'DailyTargetWinding',
+                opening: 'OpeningInventoryWinding'
+            },
+            soldering: {
+                target: 'DailyTargetSoldering',
+                opening: 'OpeningInventorySoldering'
+            },
+            moldFrame: {
+                target: 'DailyTargetMoldFrame',
+                opening: 'OpeningInventoryMoldFrame'
+            },
+            moldImpeller: {
+                target: 'DailyTargetMoldImpeller',
+                opening: 'OpeningInventoryMoldImpeller'
+            },
+            moldInsulator: {
+                target: 'DailyTargetMoldInsulator',
+                opening: 'OpeningInventoryMoldInsulator'
+            },
+            aluminumFrame: {
+                target: 'DailyTargetAluminumFrame',
+                opening: 'OpeningInventoryAluminumFrame'
+            }
+        };
+
+        Object.entries(mapping).forEach(([key, fields]) => {
+            const col = this.colByKey(key);
+            if (!col) return;
+
+            const target = required[fields.target];
+            const opening = required[fields.opening];
+
+            col.target = target ?? 0;
+            col.opening = opening ?? 0;
+        });
+    }
+
+
 
     async onMonthChange(value) {
         const [year, month] = value.split('-').map(Number);
@@ -567,22 +663,22 @@ export class ProductionSheetController {
         this.setStatus('Exported CSV');
     }
 
-    initTheme() {
-        this.themeMq = window.matchMedia('(prefers-color-scheme: dark)');
-        this.applyTheme(this.themeMq.matches ? 'dark' : 'light');
-        this.themeMq.addEventListener('change', (e) => this.applyTheme(e.matches ? 'dark' : 'light'));
-    }
+    // initTheme() {
+    //     this.themeMq = window.matchMedia('(prefers-color-scheme: dark)');
+    //     this.applyTheme(this.themeMq.matches ? 'dark' : 'light');
+    //     this.themeMq.addEventListener('change', (e) => this.applyTheme(e.matches ? 'dark' : 'light'));
+    // }
 
-    applyTheme(theme) {
-        document.documentElement.dataset.theme = theme;
-        const dark = theme === 'dark';
-        this.el.themeBtn.querySelector('.material-symbols-outlined').textContent = dark ? 'light_mode' : 'dark_mode';
-        this.el.themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    }
+    // applyTheme(theme) {
+    //     document.documentElement.dataset.theme = theme;
+    //     const dark = theme === 'dark';
+    //     this.el.themeBtn.querySelector('.material-symbols-outlined').textContent = dark ? 'light_mode' : 'dark_mode';
+    //     this.el.themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    // }
 
-    toggleTheme() {
-        this.applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-    }
+    // toggleTheme() {
+    //     this.applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    // }
 
     monthLabel() {
         return `${MONTH_NAMES[this.month - 1]} ${this.year}`;

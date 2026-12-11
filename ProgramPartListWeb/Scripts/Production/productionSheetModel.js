@@ -72,29 +72,82 @@ export function parseValue(raw) {
     return s === '' ? null : Number(s);
 }
 
+function normalizeProductionDate(rawDate) {
+    if (!rawDate) return null;
+
+    const value = String(rawDate);
+
+    // ASP.NET MVC JSON date: /Date(1796054400000)/
+    const mvcDate = value.match(/\/Date\((-?\d+)\)\//);
+
+    if (mvcDate) {
+        const date = new Date(Number(mvcDate[1]));
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+    // ISO date: 2026-12-01 or 2026-12-01T00:00:00
+    return value.slice(0, 10);
+}
+
+
 export function applyRecords(rows, records) {
+    if (!Array.isArray(records)) {
+        console.error('Daily records must be an array:', records);
+        return;
+    }
+
     const byDate = new Map();
 
     records.forEach((rec) => {
-        // Lowercase every key so PascalCase (MVC JsonResult) and camelCase (Web API) both work.
         const normalized = {};
-        Object.keys(rec).forEach((k) => { normalized[k.toLowerCase()] = rec[k]; });
 
-        // Take only the date part. A server may send "2026-12-01T00:00:00".
-        const iso = String(normalized.productiondate || '').slice(0, 10);
-        if (iso) byDate.set(iso, normalized);
+        Object.keys(rec).forEach((key) => {
+            normalized[key.toLowerCase()] = rec[key];
+        });
+
+        const rawDate =
+            normalized.productiondate ??
+            normalized.workdate ??
+            normalized.date;
+
+        const iso = normalizeProductionDate(rawDate);
+
+        if (iso) {
+            byDate.set(iso, normalized);
+        }
     });
+
+    let matched = 0;
 
     rows.forEach((row) => {
         const rec = byDate.get(row.isoDate);
+
         if (!rec) return;
 
-        Object.keys(SERVER_FIELD_MAP).forEach((serverKey) => {
+        matched++;
+
+        Object.entries(SERVER_FIELD_MAP).forEach(([serverKey, sheetKey]) => {
             const value = rec[serverKey];
-            if (value !== undefined) row[SERVER_FIELD_MAP[serverKey]] = value;
+
+            if (value !== undefined) {
+                row[sheetKey] = value;
+            }
         });
     });
+
+    console.log(`Daily records matched: ${matched}/${records.length}`);
 }
+
+
+
+
+
+
 
 /** Frame Total = Mold Frame + Aluminum Frame, the same formula as the SQL computed column. */
 export function getCellValue(row, key) {

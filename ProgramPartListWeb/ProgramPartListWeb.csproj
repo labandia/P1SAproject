@@ -818,6 +818,7 @@
     <Content Include="Content\css\OrderDetails.css" />
     <Content Include="Content\css\Patrolforms.css" />
     <Content Include="Content\css\ProductionBoard.css" />
+    <Content Include="Content\css\productionDashboard.css" />
     <Content Include="Content\css\Programpartlist.min.css">
       <DependentUpon>Programpartlist.css</DependentUpon>
     </Content>
@@ -997,6 +998,7 @@
     <Content Include="Areas\Production1\Views\SubAssembly\DailyOutput.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\EncodeData.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\Index.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\MonitorDashboard.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />

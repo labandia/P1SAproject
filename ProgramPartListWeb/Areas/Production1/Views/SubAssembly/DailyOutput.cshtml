@@ -19,7 +19,7 @@
             </div>
             <div class="brand-text">
                 <div class="title-row">
-                    <h1>P1 Output Monitoring Data Sheet</h1>
+                    <h1>P1 Output Monitoring Data </h1>
                     <span class="badge" role="note">21 Work Days • Live Auto-Calc</span>
                 </div>
                 <p class="subtitle">
@@ -29,67 +29,86 @@
             </div>
         </div>
 
-        <div class="actions">
-            <label class="month-field">
-                Month
-                <input type="month" id="month-picker" />
-            </label>
-            <button type="button" class="btn" id="btn-fill">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <path fill="currentColor" d="M19 9h-5V3a1 1 0 0 0-.69-.95c-.41-.13-.86.01-1.12.36l-8 11a1 1 0 0 0-.08 1.04A1 1 0 0 0 5 15h5v6a1 1 0 0 0 1 1c.31 0 .62-.15.81-.41l8-11a1 1 0 0 0 .08-1.04A1 1 0 0 0 19 9m-7 8.92V14c0-.55-.45-1-1-1H6.96L12 6.08V10c0 .55.45 1 1 1h4.04z" />
-                    </svg>
-                </span>
-                Fill 09th Sample
-            </button>
-            <button type="button" class="btn" id="btn-export">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <g fill="none">
-                            <path fill="currentColor" fill-rule="evenodd" d="M1.78 12a10.22 10.22 0 1 0 20.44 0a10.22 10.22 0 0 0-20.44 0m4.72 1.6h11v1.9l-1.54 1l-8.41-.13l-1.04-.86z" clip-rule="evenodd" opacity=".2" />
-                            <circle cx="12" cy="12" r="10.22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" transform="rotate(90 12 12)" />
-                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.18v6.62m-3.56-2.15l.73.73c1.33 1.33 2 2 2.83 2s1.5-.66 2.83-2l.73-.73m-9.06 3.2c0 .95 0 1.42.21 1.77q.2.33.54.54c.35.2.83.2 1.77.2h5.96c.94 0 1.42 0 1.77-.2q.33-.2.54-.54c.2-.35.2-.82.2-1.77" />
-                        </g>
-                    </svg>
-                </span>
-                Export CSV
-            </button>
-            <button type="button" class="btn" id="btn-print">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 48 48">
-                        <path d="M0 0h48v48H0z" fill="none" />
-                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M14.517 35.415H6.403a.903.903 0 0 1-.903-.903V21.008c0-.498.404-.902.903-.902h35.194c.499 0 .903.404.903.902v13.504a.903.903 0 0 1-.903.903h-8.114" />
-                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M14.517 31.437h18.966v10.13H14.517zm0-11.331V6.433h14.966l4 4v9.673" />
-                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M29.483 6.433v4h4" />
-                        <circle cx="39.852" cy="22.898" r=".75" fill="currentColor" />
-                        <circle cx="36.835" cy="22.898" r=".75" fill="currentColor" />
-                        <circle cx="33.819" cy="22.898" r=".75" fill="currentColor" />
-                    </svg>
-                </span>
-                Print
-            </button>
-            <button type="button" class="btn btn-primary" id="btn-reset">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
-                        <path d="M0 0h32v32H0z" fill="none" />
-                        <path fill="currentColor" d="M26 18A10 10 0 1 1 16 8h6.182l-3.584 3.585L20 13l6-6l-6-6l-1.402 1.414L22.185 6H16a12 12 0 1 0 12 12Z" />
-                    </svg>
-                </span>
-                Reset
-            </button>
-            <button type="button" class="btn btn-icon" id="btn-theme" aria-label="Switch theme">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                        <path d="M0 0h24v24H0z" fill="none" />
-                        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="4.75" stroke-width="1.5" />
-                            <path stroke-width="2" d="M12 3.75h.01m5.82 2.42h.01M20.25 12h.01m-2.43 5.83h.01M12 20.25h.01m-5.84-2.42h.01M3.75 12h.01m2.41-5.83h.01" />
-                        </g>
-                    </svg>
-                </span>
-            </button>
+        <div class="actions_panel">
+            <div class="actions">
+                <label class="month-field">
+                    Month
+                    <input type="month" id="month-picker" />
+                </label>
+                <button type="button" class="btn" id="btn-fill">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="currentColor" d="M19 9h-5V3a1 1 0 0 0-.69-.95c-.41-.13-.86.01-1.12.36l-8 11a1 1 0 0 0-.08 1.04A1 1 0 0 0 5 15h5v6a1 1 0 0 0 1 1c.31 0 .62-.15.81-.41l8-11a1 1 0 0 0 .08-1.04A1 1 0 0 0 19 9m-7 8.92V14c0-.55-.45-1-1-1H6.96L12 6.08V10c0 .55.45 1 1 1h4.04z" />
+                        </svg>
+                    </span>
+                    Fill 09th Sample
+                </button>
+                <button type="button" class="btn" id="btn-export">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <g fill="none">
+                                <path fill="currentColor" fill-rule="evenodd" d="M1.78 12a10.22 10.22 0 1 0 20.44 0a10.22 10.22 0 0 0-20.44 0m4.72 1.6h11v1.9l-1.54 1l-8.41-.13l-1.04-.86z" clip-rule="evenodd" opacity=".2" />
+                                <circle cx="12" cy="12" r="10.22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" transform="rotate(90 12 12)" />
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.18v6.62m-3.56-2.15l.73.73c1.33 1.33 2 2 2.83 2s1.5-.66 2.83-2l.73-.73m-9.06 3.2c0 .95 0 1.42.21 1.77q.2.33.54.54c.35.2.83.2 1.77.2h5.96c.94 0 1.42 0 1.77-.2q.33-.2.54-.54c.2-.35.2-.82.2-1.77" />
+                            </g>
+                        </svg>
+                    </span>
+                    Export CSV
+                </button>
+                <button type="button" class="btn" id="btn-print">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 48 48">
+                            <path d="M0 0h48v48H0z" fill="none" />
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M14.517 35.415H6.403a.903.903 0 0 1-.903-.903V21.008c0-.498.404-.902.903-.902h35.194c.499 0 .903.404.903.902v13.504a.903.903 0 0 1-.903.903h-8.114" />
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M14.517 31.437h18.966v10.13H14.517zm0-11.331V6.433h14.966l4 4v9.673" />
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M29.483 6.433v4h4" />
+                            <circle cx="39.852" cy="22.898" r=".75" fill="currentColor" />
+                            <circle cx="36.835" cy="22.898" r=".75" fill="currentColor" />
+                            <circle cx="33.819" cy="22.898" r=".75" fill="currentColor" />
+                        </svg>
+                    </span>
+                    Print
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-reset" style="display: none;">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+                            <path d="M0 0h32v32H0z" fill="none" />
+                            <path fill="currentColor" d="M26 18A10 10 0 1 1 16 8h6.182l-3.584 3.585L20 13l6-6l-6-6l-1.402 1.414L22.185 6H16a12 12 0 1 0 12 12Z" />
+                        </svg>
+                    </span>
+                    Reset
+                </button>
+                <button type="button" class="btn btn-icon" id="btn-theme" aria-label="Switch theme">
+                    <span class="theme-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+
+
+            <div style="display: flex; align-items: center; gap : 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <g fill="currentColor">
+                        <path fill-opacity=".4" d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" />
+                        <path d="m9.414 10.5l1.293 1.293a.999.999 0 1 1-1.414 1.414l-2-2a.997.997 0 0 1 0-1.414l2-2a.999.999 0 1 1 1.414 1.414Zm5.293-2.707l2 2a1 1 0 0 1 0 1.414l-2 2a.999.999 0 1 1-1.414-1.414l1.293-1.293l-1.293-1.293a.999.999 0 1 1 1.414-1.414M15 19a1 1 0 0 1 0 2H9a1 1 0 0 1 0-2Z" />
+                    </g>
+                </svg>
+
+                <div class="section-select">
+                    <div class="section-select-row">
+                        <select id="section-picker" class="section-picker">
+                            <option value="all" selected>All Sections</option>
+                            <option value="Moldframe">Mold frame &amp; Mold Impeller</option>
+                            <option value="Press">Aluminum Frame</option>
+                            <option value="winding">Winding &amp; Soldering</option>
+                            <option value="Rotor">Rotor imp assy &amp; Impeller</option>
+                            <option value="monitoring">Monitoring Board</option>
+                        </select>
+
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -106,9 +125,19 @@
 
             <div class="col-filter">
                 <button id="col-filter-btn" type="button" class="btn btn-small" aria-expanded="false" aria-controls="col-filter-menu">
-                    <span class="material-symbols-outlined" aria-hidden="true">view_column</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="currentColor" d="M4.006 16.385v-8.77q0-.666.474-1.14T5.621 6h12.763q.667 0 1.141.475T20 7.615v8.77q0 .666-.475 1.14t-1.14.475H5.62q-.666 0-1.14-.475t-.475-1.14m1.61.615h3.382V7H5.616q-.231 0-.424.192T5 7.616v8.769q0 .23.192.423t.423.192m4.383 0h3.998V7H9.998zm4.998 0h3.383q.23 0 .423-.192t.192-.423v-8.77q0-.23-.192-.423T18.379 7h-3.383z" />
+                        </svg>
+                    </span>
                     <span id="col-filter-label">Columns</span>
-                    <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                            <path d="M0 0h512v512H0z" fill="none" />
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="m136 208l120-104l120 104m-240 96l120 104l120-104" />
+                        </svg>
+                    </span>
                 </button>
 
                 <div id="col-filter-menu" class="col-menu" hidden>
@@ -164,6 +193,10 @@
         SAMPLE_FILL_9TH
     } from '@Url.Content("~/Scripts/Production/dataSources.js")';
 
+
+  
+
+    /* ---------- Sheet controller ---------- */
     const root = document.querySelector('.page');
 
     if (!root) {
@@ -184,4 +217,66 @@
 
         controller.start();
     }
+</script>
+
+
+<script>
+    (function () {
+        var KEY = 'production-sheet-theme';
+        var root = document.documentElement;
+
+        var ICONS = {
+            moon: '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>',
+            sun: '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2v-2H2zm18 0h2v-2h-2zM11 2v2h2V2zm0 18v2h2v-2zM5.99 4.58l-1.41 1.41 1.41 1.41 1.41-1.41zM18.36 17.36l1.41 1.41 1.41-1.41-1.41-1.41zM4.58 18.36l-1.41 1.41 1.41 1.41 1.41-1.41zM19.42 5.99l1.41-1.41-1.41-1.41-1.41 1.41z"/></svg>'
+        };
+
+        function load() {
+            try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+        }
+
+        function save(theme) {
+            try { localStorage.setItem(KEY, theme); } catch (e) { }
+        }
+
+        function apply(theme) {
+            root.dataset.theme = theme;
+            root.style.colorScheme = theme;
+
+            var btn = document.getElementById('btn-theme');
+            if (!btn) return;
+            var dark = theme === 'dark';
+            var icon = btn.querySelector('.theme-icon');
+            if (icon) icon.innerHTML = dark ? ICONS.sun : ICONS.moon;
+            btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+            btn.setAttribute('aria-pressed', String(dark));
+        }
+
+        function toggle() {
+            var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            apply(next);
+            save(next);
+        }
+
+        apply(load());
+
+        // Delegated click: works regardless of when or how the header renders
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('#btn-theme')) toggle();
+        });
+    })();
+
+
+
+
+    //const viewPageLink = document.getElementById('btn-view-page');
+    const sectionPicker = document.getElementById('section-picker');
+
+    const monitorBaseUrl = '@Url.Action("MonitorDashboard", "SubAssembly", new { area = "Production1" })';
+
+    sectionPicker.addEventListener('change', function () {
+        const url = new URL(monitorBaseUrl, window.location.origin);
+        url.searchParams.set('section', this.value);
+        window.location.href = url.pathname + url.search;
+    });
+
 </script>

@@ -216,42 +216,35 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
         {
             try
             {
-                Debug.WriteLine("========== DAILY OUTPUT API ==========");
-                Debug.WriteLine($"Year: {year}");
-                Debug.WriteLine($"Month: {month}");
-
-                var rows = await _prod.GetByMonthAsync(year, month);
-
-                Debug.WriteLine($"Records Retrieved: {rows?.Count() ?? 0}");
-
-                var result = (rows ?? Enumerable.Empty<ProductionDailyOutput>())
-                    .Select(r => new
+                if (year < 2000 || month < 1 || month > 12)
+                    return Json(new
                     {
-                        productionDate = r.ProductionDate.ToString("yyyy-MM-dd"),
-                        r.PlanQty,
-                        r.FAOutput,
-                        r.RotorImpAssy,
-                        r.Impeller,
-                        r.SMT,
-                        r.PCB,
-                        r.Winding,
-                        r.Soldering,
-                        r.Moldinsulator,
-                        r.MoldFrame,
-                        r.AluminumFrame
-                    })
-                    .ToList();
+                        success = false,
+                        message = "Invalid year or month."
+                    }, JsonRequestBehavior.AllowGet);
 
-                Debug.WriteLine($"Records Returned: {result.Count}");
+                // Fetch daily production records
+                var records = await _prod.GetByMonthAsync(year, month);
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                // Fetch monthly targets and opening inventory
+                var required = await _prod.GetRequiredByMonthAsync(year, month);
+
+                return Json(new
+                {
+                    success = true,
+                    records = records ?? new List<ProductionDailyOutput>(),
+                    required = required
+                }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("DAILY OUTPUT ERROR:");
-                Debug.WriteLine(ex.ToString());
+                Response.StatusCode = 500;
 
-                return JsonError("Failed to load daily output data.", 500);
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                }, JsonRequestBehavior.AllowGet);
             }
         }
 
@@ -262,6 +255,9 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             try
             {
                 Response.TrySkipIisCustomErrors = true;
+
+                Debug.WriteLine($@"DateInput : {model.ProductionDate} -  column : {model.Column} - value :{model.Value}");
+
 
                 if (model == null)
                     return Json(new { success = false, message = "Invalid request." });
@@ -351,10 +347,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
 
 
-        public ActionResult DailyOutputV2()
-        {
-            return View();
-        }
+      
 
 
         public ActionResult DailyOutput()
@@ -383,5 +376,81 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
             return View();
         }
+
+
+        public ActionResult MonitorDashboard(string section)
+        {
+            ViewBag.Section = section;
+            return View();
+        }
+
+
+
+        // GET: /Molding?year=2026&month=12
+        public async Task<ActionResult> ProductionDailyDashboard(int? year, int? month)
+        {
+
+            Debug.WriteLine("HERE CALL");
+            var now = DateTime.Now;
+            int y = year ?? now.Year;
+            int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
+
+            var summary = await _prod.GetMonthlySummaryAsync(m, y);
+            var log = (await _prod.GetDailyLogAsync(m, y)).ToList();
+
+            var vm = new MoldingDashboardViewModel
+            {
+                Year = y,
+                Month = m,
+                DailyLog = log,
+                HasData = summary != null
+            };
+
+            if (summary != null)
+            {
+                vm.FrameCard = BuildCard("Mold Frame",
+                    summary.DailyTargetMoldFrame, summary.DailyMoldFrame,
+                    summary.InventoryMoldFrame, summary.TotalAvailableMoldFrame,
+                    summary.AchievementMoldFrame, summary.AverageMoldFrame);
+
+                vm.ImpellerCard = BuildCard("Mold Impeller",
+                    summary.DailyTargetMoldImpeller, summary.DailyMoldImpeller,
+                    summary.InventoryMoldImpeller, summary.TotalAvailableMoldImpeller,
+                    summary.AchievementMoldImpeller, summary.AverageMoldImpeller);
+
+                vm.InsulatorCard = BuildCard("Mold Insulator",
+                    summary.DailyTargetMoldInsulator, summary.DailyMoldInsulator,
+                    summary.InventoryMoldInsulator, summary.TotalAvailableMoldInsulator,
+                    summary.AchievementMoldInsulator, summary.AverageMoldInsulator);
+            }
+
+            return Json(vm, JsonRequestBehavior.AllowGet);
+        }
+
+        private static MoldingStationCard BuildCard(string name, int? target, int output,
+           int inventory, int available, decimal? achievement, decimal? average)
+        {
+            return new MoldingStationCard
+            {
+                Name = name,
+                DailyTarget = target,
+                DailyOutput = output,
+                Inventory = inventory,
+                TotalAvailable = available,
+                Achievement = achievement,
+                AveragePerDay = average
+            };
+        }
+
+        // Returns null unless the day count has a value greater than zero
+        private static decimal? CalculateAverage(int total, int? daysRecorded)
+        {
+            if (!daysRecorded.HasValue || daysRecorded.Value <= 0)
+                return null;
+
+            return Math.Round((decimal)total / daysRecorded.Value, 0, MidpointRounding.AwayFromZero);
+        }
+
+
     }
 }

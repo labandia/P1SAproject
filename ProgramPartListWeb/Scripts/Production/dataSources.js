@@ -61,21 +61,29 @@ export function createSampleDataSource() {
  * Loads records from the MVC action (see the server snippet below).
  * Throws on HTTP errors so the controller can show a message.
  */
-export function createApiDataSource(url = '/Production/Subassembly/GetDailyOutputData') {
+export function createApiDataSource(url) {
     return {
         async load(year, month) {
-            const params = new URLSearchParams({ year, month });
+            const response = await fetch(
+                `${url}?year=${year}&month=${month}`,
+                {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                }
+            );
 
+            const result = await response.json();
 
-            const res = await fetch(`${url}?${params}`, {
-                headers: { Accept: 'application/json' },
-                credentials: 'same-origin'
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!response.ok || result.success !== true) {
+                throw new Error(
+                    result.message || `HTTP ${response.status}`
+                );
+            }
 
-            const body = await res.json();
-            // Accept a bare array or a wrapper like { data: [...] }.
-            return Array.isArray(body) ? body : (body.data ?? []);
+            return result;
         }
     };
 }

@@ -1,0 +1,526 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html lang="en" class="dark">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>MonitorDashboard</title>
+    <link href="~/Content/css/productionDashboard.css" rel="stylesheet" />
+</head>
+<body>
+
+    <div class="tv-dashboard">
+
+        <!-- TV Top Status Bar -->
+        <header class="tv-topbar">
+            <div class="tv-topbar__brand">
+                <div class="tv-topbar__icon">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16">
+                            <path d="M0 0h16v16H0z" fill="none" />
+                            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                <path d="m14.2 7.75v3.5h-12.5v-9.5h6.5" />
+                                <path d="m4.75 14.2h6.5m-3.25-2.5v2.5" />
+                                <path d="m9.75 6.25 4.5-4.5m-3.5-0.5h4v4" />
+                            </g>
+                        </svg>
+                    </span>
+                </div>
+                <div class="tv-topbar__text">
+                    <h1 class="tv-topbar__title">Mold Frame, Impeller &amp; Insulator Monitor</h1>
+                    <p class="tv-topbar__subtitle" id="tv-subtitle">Loading…</p>
+                </div>
+            </div>
+
+            <div class="tv-topbar__meta">
+                <div class="tv-topbar__stats">
+                    <div class="tv-topbar__stat">
+                        <span class="tv-topbar__stat-label">DAILY TARGETS</span>
+                        <span class="tv-topbar__stat-value" id="daily-targets">-</span>
+                    </div>
+                    <div class="tv-topbar__divider"></div>
+                    <div class="tv-topbar__stat">
+                        <span class="tv-topbar__stat-label">LATEST SHIFT</span>
+                        <span class="tv-topbar__stat-value tv-topbar__stat-value--plain" id="latest-shift">-</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Three Side-by-Side Hero Station Panels -->
+        <section aria-label="Station comparison" class="tv-stations">
+
+            <!-- MOLD FRAME PANEL -->
+            <article class="tv-card">
+                <header class="tv-card__header">
+                    <div class="tv-card__title-group">
+                        <span class="tv-card__dot" style="background-color: var(--color-primary);" aria-hidden="true"></span>
+                        <h2 class="tv-card__title">Mold Frame</h2>
+                    </div>
+                    <span class="tv-badge" role="status" id="frame-badge">-</span>
+                </header>
+
+                <div class="tv-card__achievement">
+                    <div class="tv-card__achievement-row">
+                        <span class="tv-card__achievement-label">Achievement Rate</span>
+                        <span class="tv-card__achievement-value tv-card__achievement-value--frame" id="frame-pct">0%</span>
+                    </div>
+                    <div class="tv-progress">
+                        <div class="tv-progress__bar tv-progress__bar--frame" id="frame-progress" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="tv-card__metrics">
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Avg Output / Day</span>
+                        <span class="tv-metric__value" id="frame-avg">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Daily Target</span>
+                        <span class="tv-metric__value tv-metric__value--target" id="frame-target">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Total Output</span>
+                        <span class="tv-metric__value" id="frame-total">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Opening Inventory</span>
+                        <span class="tv-metric__value" id="frame-inventory">0</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- MOLD IMPELLER PANEL -->
+            <article class="tv-card">
+                <header class="tv-card__header">
+                    <div class="tv-card__title-group">
+                        <span class="tv-card__dot" style="background-color: var(--color-secondary-container);" aria-hidden="true"></span>
+                        <h2 class="tv-card__title">Mold Impeller</h2>
+                    </div>
+                    <span class="tv-badge" role="status" id="impeller-badge">-</span>
+                </header>
+
+                <div class="tv-card__achievement">
+                    <div class="tv-card__achievement-row">
+                        <span class="tv-card__achievement-label">Achievement Rate</span>
+                        <span class="tv-card__achievement-value tv-card__achievement-value--impeller" id="impeller-pct">0%</span>
+                    </div>
+                    <div class="tv-progress">
+                        <div class="tv-progress__bar tv-progress__bar--impeller" id="impeller-progress" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="tv-card__metrics">
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Avg Output / Day</span>
+                        <span class="tv-metric__value" id="impeller-avg">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Daily Target</span>
+                        <span class="tv-metric__value tv-metric__value--target" id="impeller-target">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Total Output</span>
+                        <span class="tv-metric__value" id="impeller-total">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Opening Inventory</span>
+                        <span class="tv-metric__value" id="impeller-inventory">0</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- MOLD INSULATOR PANEL -->
+            <article class="tv-card">
+                <header class="tv-card__header">
+                    <div class="tv-card__title-group">
+                        <span class="tv-card__dot" style="background-color: var(--color-surface-dim);" aria-hidden="true"></span>
+                        <h2 class="tv-card__title">Mold Insulator</h2>
+                    </div>
+                    <span class="tv-badge" role="status" id="insulator-badge">-</span>
+                </header>
+
+                <div class="tv-card__achievement">
+                    <div class="tv-card__achievement-row">
+                        <span class="tv-card__achievement-label">Achievement Rate</span>
+                        <span class="tv-card__achievement-value tv-card__achievement-value--insulator" id="insulator-pct">0%</span>
+                    </div>
+                    <div class="tv-progress">
+                        <div class="tv-progress__bar tv-progress__bar--insulator" id="insulator-progress" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="tv-card__metrics">
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Avg Output / Day</span>
+                        <span class="tv-metric__value" id="insulator-avg">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Daily Target</span>
+                        <span class="tv-metric__value tv-metric__value--target" id="insulator-target">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Total Output</span>
+                        <span class="tv-metric__value" id="insulator-total">0</span>
+                    </div>
+                    <div class="tv-metric">
+                        <span class="tv-metric__label">Opening Inventory</span>
+                        <span class="tv-metric__value" id="insulator-inventory">0</span>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Bottom Split: Daily Output Trend + Daily Production Log -->
+        <section aria-label="Daily output trend and production logs" class="tv-bottom">
+
+            <!-- Daily Output Trend Chart -->
+            <div class="tv-chart-card">
+                <header class="tv-chart-card__header">
+                    <div class="tv-chart-card__title-group">
+                        <h2 class="tv-chart-card__title" id="chart-title">Daily Output Trend</h2>
+                        <span class="tv-chart-card__subtitle" id="chart-subtitle"></span>
+                    </div>
+
+                    <div class="tv-chart-legend">
+                        <div class="tv-chart-legend__item">
+                            <span class="tv-chart-legend__swatch" style="background-color: var(--chart-frame);" aria-hidden="true"></span>
+                            <span class="tv-chart-legend__label">Mold Frame</span>
+                        </div>
+                        <div class="tv-chart-legend__item">
+                            <span class="tv-chart-legend__swatch" style="background-color: var(--chart-impeller);" aria-hidden="true"></span>
+                            <span class="tv-chart-legend__label">Impeller</span>
+                        </div>
+                        <div class="tv-chart-legend__item">
+                            <span class="tv-chart-legend__swatch" style="background-color: var(--chart-insulator);" aria-hidden="true"></span>
+                            <span class="tv-chart-legend__label">Insulator</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="tv-chart-container" id="tv-chart-container"></div>
+            </div>
+
+            <!-- Daily Production Log Table -->
+            <div class="tv-log-card">
+                <div class="tv-log-card__header">
+                    <h2 class="tv-log-card__title">Daily Production Log</h2>
+                    <span class="tv-log-card__date-range" id="log-range"></span>
+                </div>
+
+                <div class="tv-log-card__scroll">
+                    <table class="tv-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Mold Frame</th>
+                                <th scope="col">Impeller</th>
+                                <th scope="col">Insulator</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tv-daily-log-body"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td>Total</td>
+                                <td class="numeric" id="total-frame">0</td>
+                                <td class="numeric" id="total-impeller">0</td>
+                                <td class="numeric numeric--primary" id="total-insulator">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script type="module" asp-append-version="true">
+        import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
+
+        const DASHBOARD_URL = '@Url.Action("ProductionDailyDashboard", "SubAssembly")';
+        const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const REFRESH_INTERVAL_MS = 30000;
+
+        /* ---------- Helpers ---------- */
+        const pad2 = n => String(n).padStart(2, '0');
+
+        const setText = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        };
+
+        const fmt = n => (n === null || n === undefined) ? '-' : Number(n).toLocaleString('en-US');
+        const kFmt = n => (n === null || n === undefined) ? '-' : `${Math.round(n / 1000)}k`;
+
+        // Handles ASP.NET "/Date(ms)/" values and "yyyy-MM-dd" strings
+        function toDate(value) {
+            if (typeof value === 'string') {
+                const ms = /\/Date\((-?\d+)\)\//.exec(value);
+                if (ms) return new Date(Number(ms[1]));
+                const [y, m, d] = value.substring(0, 10).split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            return new Date(value);
+        }
+
+        function shortDate(value) {
+            const d = toDate(value);
+            return `${pad2(d.getDate())}-${d.toLocaleDateString('en-US', { month: 'short' })}`;
+        }
+
+        function dayLabel(value) {
+            const d = toDate(value);
+            return `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${shortDate(value)}`;
+        }
+
+        // Below 30 red, 30-49 orange, 50-79 yellow, 80+ green
+        function statusColor(pct) {
+            if (pct >= 80) return '#22C55E';
+            if (pct >= 50) return '#EAB308';
+            if (pct >= 30) return '#F97316';
+            return '#DC2626';
+        }
+
+        function animateNumber(el, target, suffix = '', duration = 1800) {
+            if (!el) return;
+            if (target === null || target === undefined) {
+                el.textContent = '-' + suffix;
+                return;
+            }
+            if (REDUCE_MOTION) {
+                el.textContent = fmt(target) + suffix;
+                return;
+            }
+            const start = performance.now();
+            const step = now => {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix;
+                if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        /* ---------- Controller ---------- */
+        class MonitorDashboard {
+            constructor() {
+                const today = new Date();
+                this.year = today.getFullYear();
+                this.month = today.getMonth() + 1;
+                this.vm = null;
+
+                this.loading = false;
+            }
+
+            async init() {
+                await this.load();
+
+                // Redraw the chart when the theme changes so its CSS variables update
+                new MutationObserver(() => {
+                    if (this.vm) this.renderChart(this.vm.DailyLog ?? []);
+                }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+
+                // Refresh and re-render every 30 seconds
+                setInterval(() => this.load(), REFRESH_INTERVAL_MS);
+            }
+
+            async load() {
+                if (this.loading) return; // skip if the previous refresh is still running
+                this.loading = true;
+
+                try {
+                    const vm = await getMethod(DASHBOARD_URL, { year: this.year, month: this.month });
+                    console.log('Dashboard data:', vm);
+
+                    if (!vm?.HasData) {
+                        setText('tv-subtitle', 'No required targets found for this month.');
+                        return;
+                    }
+
+                    this.vm = vm;
+                    this.render(vm);
+                } catch (error) {
+                    console.error('Error loading dashboard:', error);
+                    // Keep the last good data on screen if a refresh fails
+                    if (!this.vm) setText('tv-subtitle', 'Failed to load dashboard data.');
+                } finally {
+                    this.loading = false;
+                }
+            }
+
+            render(vm) {
+                const log = vm.DailyLog ?? [];
+
+                this.renderHeader(vm, log);
+                this.renderCard('frame', vm.FrameCard, log, 'MoldFrame');
+                this.renderCard('impeller', vm.ImpellerCard, log, 'MoldImpeller');
+                this.renderCard('insulator', vm.InsulatorCard, log, 'MoldInsulator');
+                this.renderLog(vm, log);
+                this.renderChart(log);
+            }
+
+            renderHeader(vm, log) {
+                const monthName = new Date(vm.Year, vm.Month - 1, 1)
+                    .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+                const range = log.length
+                    ? `${shortDate(log[0].ProductionDate)} – ${shortDate(log[log.length - 1].ProductionDate)}`
+                    : 'No production data';
+
+                setText('tv-subtitle', `${monthName} Production Cycle • ${log.length} Days Recorded`);
+                setText('daily-targets',
+                    `${kFmt(vm.FrameCard?.DailyTarget)} / ${kFmt(vm.ImpellerCard?.DailyTarget)}`);
+                setText('latest-shift', log.length
+                    ? dayLabel(log[log.length - 1].ProductionDate).toUpperCase()
+                    : '-');
+
+                setText('chart-title', `Daily Output Trend (${range})`);
+                setText('log-range', range);
+                setText('chart-subtitle',
+                    `Daily Targets: Mold Frame ${fmt(vm.FrameCard?.DailyTarget)} • ` +
+                    `Impeller ${fmt(vm.ImpellerCard?.DailyTarget)} • ` +
+                    `Insulator ${fmt(vm.InsulatorCard?.DailyTarget)}`);
+            }
+
+            renderCard(p, card, log, dayKey) {
+                if (!card) return;
+
+                const latest = log[log.length - 1];
+                const prev = log[log.length - 2];
+
+                if (latest) {
+                    const delta = latest[dayKey] - (prev ? prev[dayKey] : 0);
+                    setText(`${p}-badge`,
+                        `${shortDate(latest.ProductionDate)}: ${fmt(latest[dayKey])} ` +
+                        `(${delta >= 0 ? '+' : ''}${fmt(delta)})`);
+                } else {
+                    setText(`${p}-badge`, '-');
+                }
+
+                // Achievement and progress bar
+                const pct = Number(card.Achievement ?? 0);
+                animateNumber(document.getElementById(`${p}-pct`), pct, '%');
+
+                const bar = document.getElementById(`${p}-progress`);
+                if (bar) {
+                    bar.style.backgroundColor = statusColor(pct);
+                    bar.style.transition = REDUCE_MOTION ? 'none' : 'width 1.8s ease-out';
+                    requestAnimationFrame(() => {
+                        bar.style.width = Math.min(Math.max(pct, 0), 100) + '%';
+                    });
+                }
+
+                // Metrics. The average comes from SQL, so it matches the database.
+                animateNumber(document.getElementById(`${p}-avg`), card.AveragePerDay);
+                animateNumber(document.getElementById(`${p}-target`), card.DailyTarget);
+                animateNumber(document.getElementById(`${p}-total`), card.DailyOutput);
+                animateNumber(document.getElementById(`${p}-inventory`), card.Inventory);
+            }
+
+            renderLog(vm, log) {
+                const hit = (value, target) =>
+                    (target !== null && target !== undefined && value >= target) ? 'numeric--hit' : '';
+
+                const frameT = vm.FrameCard?.DailyTarget;
+                const impT = vm.ImpellerCard?.DailyTarget;
+                const insT = vm.InsulatorCard?.DailyTarget;
+
+                document.getElementById('tv-daily-log-body').innerHTML = log.map((row, idx) => `
+                    <tr style="animation-delay: ${idx * 60}ms" class="log-row-anim">
+                        <td>${dayLabel(row.ProductionDate)}</td>
+                        <td class="numeric ${hit(row.MoldFrame, frameT)}">${fmt(row.MoldFrame)}</td>
+                        <td class="numeric ${hit(row.MoldImpeller, impT)}">${fmt(row.MoldImpeller)}</td>
+                        <td class="numeric ${hit(row.MoldInsulator, insT)}">${fmt(row.MoldInsulator)}</td>
+                    </tr>`).join('');
+
+                animateNumber(document.getElementById('total-frame'), vm.FrameCard?.DailyOutput);
+                animateNumber(document.getElementById('total-impeller'), vm.ImpellerCard?.DailyOutput);
+                animateNumber(document.getElementById('total-insulator'), vm.InsulatorCard?.DailyOutput);
+            }
+
+            renderChart(log) {
+                const container = document.getElementById('tv-chart-container');
+                if (!log.length) {
+                    container.innerHTML = '<p>No production data for this month.</p>';
+                    return;
+                }
+
+                const width = 1040, height = 290;
+                const padLeft = 56, padRight = 20, padTop = 28, padBottom = 38;
+                const plotW = width - padLeft - padRight;
+                const plotH = height - padTop - padBottom;
+                const baseY = padTop + plotH;
+
+                // Scale from zero so bar heights are honest
+                const maxData = Math.max(...log.flatMap(r => [r.MoldFrame, r.MoldImpeller, r.MoldInsulator]));
+                const step = Math.max(1000, Math.ceil((maxData * 1.1) / 5 / 1000) * 1000);
+                const maxVal = step * 5;
+                const scaleY = v => padTop + plotH - (v / maxVal) * plotH;
+
+                const gridLines = [0, 1, 2, 3, 4, 5].map(i => {
+                    const t = i * step;
+                    const y = scaleY(t);
+                    return `
+                        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                              style="stroke: var(--chart-grid)" stroke-width="1" stroke-dasharray="3 4" />
+                        <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end"
+                              style="fill: var(--chart-text-muted)" font-family="Space Mono, monospace" font-size="12">
+                            ${(t / 1000).toFixed(0)}k
+                        </text>`;
+                }).join('');
+
+                const groupW = plotW / log.length;
+                const bw = Math.max(3, Math.min(24, Math.floor((groupW - 6) / 3)));
+                const gap = bw >= 10 ? 5 : 1;
+                const totalGroupW = bw * 3 + gap * 2;
+                const labelEvery = log.length > 16 ? 2 : 1;
+
+                const barGroups = log.map((d, i) => {
+                    const cx = padLeft + i * groupW + groupW / 2;
+                    const startX = cx - totalGroupW / 2;
+                    const groupDelay = Math.min(i * 60, 1500);
+                    const series = [
+                        { key: 'MoldFrame', fill: 'var(--chart-frame)', x: startX },
+                        { key: 'MoldImpeller', fill: 'var(--chart-impeller)', x: startX + bw + gap },
+                        { key: 'MoldInsulator', fill: 'var(--chart-insulator)', x: startX + (bw + gap) * 2 }
+                    ];
+
+                    const rects = series.map((s, j) => {
+                        const y = scaleY(d[s.key]);
+                        return `<rect class="chart-bar" x="${s.x}" y="${y}" width="${bw}"
+                                      height="${Math.max(0, baseY - y)}" rx="3"
+                                      style="fill: ${s.fill}; --bar-delay: ${groupDelay + j * 120}ms" />`;
+                    }).join('');
+
+                    const label = i % labelEvery === 0
+                        ? `<text class="chart-label" x="${cx}" y="${baseY + 22}" text-anchor="middle"
+                                 font-family="PT Sans, sans-serif" font-size="13" font-weight="700"
+                                 style="fill: var(--chart-text); --label-delay: ${groupDelay + 400}ms">${shortDate(d.ProductionDate)}</text>`
+                        : '';
+
+                    return `<g>${rects}${label}</g>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <svg viewBox="0 0 ${width} ${height}" role="img"
+                         aria-label="Daily output chart for Mold Frame, Impeller, and Insulator">
+                        ${gridLines}
+                        <line x1="${padLeft}" y1="${baseY}" x2="${width - padRight}" y2="${baseY}"
+                              style="stroke: var(--chart-grid)" stroke-width="1.5" />
+                        <g id="chart-bars">${barGroups}</g>
+                    </svg>`;
+            }
+        }
+
+        // Module scripts are deferred, so the DOM is ready here
+        const dashboard = new MonitorDashboard();
+        dashboard.init();
+    </script>
+</body>
+</html>

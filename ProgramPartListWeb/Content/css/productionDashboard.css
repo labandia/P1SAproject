@@ -1171,3 +1171,78 @@ html {
     font-size: var(--fs-body-md);
     color: var(--color-on-surface-variant);
 }
+
+
+
+
+
+
+
+
+/* =========================================================
+   STATION CARDS: LARGER THAN CHART AND TABLE (landscape)
+   Append at the very end of the stylesheet.
+   ========================================================= */
+@media (min-aspect-ratio: 1/1) {
+    /* Stations get more height than the bottom section */
+    .tv-dashboard {
+        grid-template-rows: auto minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    .tv-stations .tv-card {
+        gap: clamp(0.5rem, 2vh, 1.25rem);
+        padding: clamp(0.75rem, 2.4vh, 1.5rem) clamp(1rem, 1.6vw, 1.75rem);
+    }
+
+    .tv-stations .tv-card__title-group {
+        gap: clamp(0.5rem, 1.2vh, 0.75rem);
+    }
+
+    .tv-stations .tv-card__dot {
+        width: clamp(0.75rem, 1.8vh, 1.1rem);
+        height: clamp(0.75rem, 1.8vh, 1.1rem);
+    }
+
+    .tv-stations .tv-card__title {
+        font-size: clamp(1.1rem, 3.2vh, 1.9rem);
+        line-height: 1.2;
+    }
+
+    .tv-stations .tv-badge {
+        font-size: clamp(0.7rem, 1.8vh, 1rem);
+        padding: clamp(0.2rem, 0.5vh, 0.35rem) clamp(0.5rem, 1vh, 0.8rem);
+    }
+
+    .tv-stations .tv-card__achievement {
+        padding: clamp(0.6rem, 2vh, 1.1rem) clamp(0.8rem, 1.4vw, 1.5rem);
+        gap: clamp(0.35rem, 1vh, 0.6rem);
+    }
+
+    .tv-stations .tv-card__achievement-label {
+        font-size: clamp(0.9rem, 2.4vh, 1.3rem);
+    }
+
+    .tv-stations .tv-card__achievement-value {
+        font-size: clamp(2rem, 6.5vh, 4.5rem);
+        line-height: 1.05;
+    }
+
+    .tv-stations .tv-card__metrics {
+        gap: clamp(0.35rem, 1vh, 0.75rem);
+    }
+
+    .tv-stations .tv-metric {
+        padding: clamp(0.4rem, 1.4vh, 0.9rem) clamp(0.6rem, 1vw, 1rem);
+        gap: clamp(0.15rem, 0.5vh, 0.3rem);
+    }
+
+    .tv-stations .tv-metric__label {
+        font-size: clamp(0.75rem, 2vh, 1.05rem);
+        line-height: 1.2;
+    }
+
+    .tv-stations .tv-metric__value {
+        font-size: clamp(1.1rem, 3.6vh, 1.9rem);
+        line-height: 1.15;
+    }
+}

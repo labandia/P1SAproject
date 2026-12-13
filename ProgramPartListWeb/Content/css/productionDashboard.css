@@ -995,3 +995,179 @@ body {
         overflow-y: auto;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   FULL-SCREEN RESPONSIVE FIT (append at the end of the stylesheet)
+   ========================================================= */
+
+/* 1. One proportional scale for every rem value.
+      1rem = 16px on a 1920x1080 screen; it shrinks and grows with the screen. */
+html {
+    font-size: clamp(11px, min(0.8333vw, 1.4815vh), 40px);
+}
+
+/* =========================================================
+   STATION CARDS = HALF SCREEN HEIGHT (landscape)
+   Append after the existing stylesheet.
+   ========================================================= */
+@media (min-aspect-ratio: 1/1) {
+    /* Top bar auto, stations get 1 share, bottom section gets 1 share */
+    .tv-dashboard {
+        grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .tv-stations {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .tv-card {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        justify-content: flex-start;
+        gap: clamp(0.25rem, 1.2vh, 0.75rem);
+        padding: clamp(0.5rem, 1.6vh, 1rem) clamp(0.75rem, 1.2vw, 1.25rem);
+    }
+
+    /* Keep the four metrics on one row so the card stays short */
+    .tv-card__metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--gutter-xs);
+    }
+
+    .tv-metric {
+        padding: clamp(0.25rem, 0.8vh, 0.5rem) clamp(0.4rem, 0.8vw, 0.75rem);
+    }
+
+    .tv-metric__label {
+        font-size: clamp(0.6rem, 1.3vh, 0.8rem);
+        line-height: 1.2;
+    }
+
+    .tv-metric__value {
+        font-size: clamp(0.85rem, 2.4vh, 1.6rem);
+        line-height: 1.15;
+    }
+
+    .tv-card__achievement {
+        padding: clamp(0.4rem, 1.2vh, 0.75rem) clamp(0.6rem, 1vw, 1rem);
+        gap: clamp(0.25rem, 0.8vh, 0.5rem);
+    }
+
+    .tv-card__achievement-label {
+        font-size: clamp(0.75rem, 1.6vh, 0.95rem);
+    }
+
+    .tv-card__achievement-value {
+        font-size: clamp(1.5rem, 4.2vh, 3rem);
+        line-height: 1.1;
+    }
+
+    .tv-card__title {
+        font-size: clamp(0.95rem, 2.2vh, 1.25rem);
+    }
+
+    .tv-badge {
+        font-size: clamp(0.6rem, 1.3vh, 0.8rem);
+    }
+
+    /* Bottom section fills the remaining half */
+    .tv-bottom {
+        height: 100%;
+        min-height: 0;
+    }
+}
+
+/* Short landscape screens (1366x768 laptops, 1280x720) */
+@media (min-aspect-ratio: 1/1) and (max-height: 800px) {
+    html {
+        font-size: clamp(10px, 1.25vh, 14px);
+    }
+
+    .tv-card {
+        padding: var(--gutter-sm) var(--gutter-md);
+        gap: var(--gutter-sm);
+    }
+
+    .tv-card__metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Phones turned sideways */
+@media (min-aspect-ratio: 1/1) and (max-height: 542px) {
+    html {
+        font-size: clamp(9px, 2.4vh, 13px);
+    }
+
+    .tv-stations {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* 3. PORTRAIT / PHONES: stack and scroll naturally */
+@media (max-aspect-ratio: 1/1) {
+    html {
+        font-size: clamp(13px, 3.4vw, 22px);
+    }
+
+    body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .tv-dashboard {
+        height: auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tv-stations {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tv-bottom {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        flex: none;
+    }
+
+    .tv-chart-container {
+        flex: none;
+        height: 60vw;
+        min-height: 14rem;
+    }
+
+    .tv-log-card {
+        height: auto;
+        min-height: 0;
+    }
+
+    .tv-log-card__scroll {
+        max-height: 70vh;
+        overflow: auto;
+    }
+}
+
+
+.tv-chart-empty {
+    font-size: var(--fs-body-md);
+    color: var(--color-on-surface-variant);
+}

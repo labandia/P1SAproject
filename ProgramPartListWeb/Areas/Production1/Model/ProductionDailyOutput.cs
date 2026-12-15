@@ -101,57 +101,50 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public int? OpeningInventoryPlanQty { get; set; }
     }
 
-
-
-
-
-
-
-
-
- 
-
-
-
-
-    public class MoldingSummary
+    // ===================================================================
+    // ===================== ALL GROUP DASHBOARD MODEL ==================
+    // ===================================================================
+    public class ProductionAllDashboardViewModel
     {
-        public int TotalPlanQty { get; set; }
-
-        // MOLD FRAME
-        public int? DailyTargetMoldFrame { get; set; }
-        public int DailyMoldFrame { get; set; }
-        public int InventoryMoldFrame { get; set; }
-        public int TotalAvailableMoldFrame { get; set; }
-        public decimal? AchievementMoldFrame { get; set; }
-        public decimal? AverageMoldFrame { get; set; }
-
-        // MOLD IMPELLER
-        public int? DailyTargetMoldImpeller { get; set; }
-        public int DailyMoldImpeller { get; set; }
-        public int InventoryMoldImpeller { get; set; }
-        public int TotalAvailableMoldImpeller { get; set; }
-        public decimal? AchievementMoldImpeller { get; set; }
-        public decimal? AverageMoldImpeller { get; set; }
-
-        // MOLD INSULATOR
-        public int? DailyTargetMoldInsulator { get; set; }
-        public int DailyMoldInsulator { get; set; }
-        public int InventoryMoldInsulator { get; set; }
-        public int TotalAvailableMoldInsulator { get; set; }
-        public decimal? AchievementMoldInsulator { get; set; }
-        public decimal? AverageMoldInsulator { get; set; }
+        public int Year { get; set; }
+        public int Month { get; set; }
+        public List<ProductionGroupViewModel> Groups { get; set; } = new List<ProductionGroupViewModel>();
+    }
+    public class ProductionGroupViewModel
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public bool HasData { get; set; }
+        public List<ProductionStationViewModel> Stations { get; set; } = new List<ProductionStationViewModel>();
+        public List<ProductionDailyLogRow> DailyLog { get; set; } = new List<ProductionDailyLogRow>();
     }
 
-    public class MoldingDailyLog
+    public class ProductionStationViewModel
+    {
+        public string Key { get; set; }
+        public string Title { get; set; }
+        public ProductionStationCard Card { get; set; }   // null when no targets exist for the month
+    }
+
+
+
+
+    // ===================================================================
+    // ===================== PRODUCTION DASHBOARD MODEL ==================
+    // ===================================================================
+    public class ProductionStationInfo
+    {
+        public string Key { get; set; }     // e.g. "MoldFrame"
+        public string Title { get; set; }   // e.g. "Mold Frame"
+    }
+
+    public class ProductionDailyLogRow
     {
         public DateTime ProductionDate { get; set; }
-        public int MoldFrame { get; set; }
-        public int MoldImpeller { get; set; }
-        public int MoldInsulator { get; set; }
+        public Dictionary<string, int> Outputs { get; set; } = new Dictionary<string, int>();
     }
 
-    public class MoldingStationCard
+    public class ProductionStationCard
     {
         public string Name { get; set; }
         public int? DailyTarget { get; set; }
@@ -162,27 +155,21 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public decimal? AveragePerDay { get; set; }
     }
 
-    public class MoldingDashboardViewModel
+    public class ProductionDashboardViewModel
     {
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
         public int Year { get; set; }
         public int Month { get; set; }
         public bool HasData { get; set; }
 
-        public MoldingStationCard FrameCard { get; set; }
-        public MoldingStationCard ImpellerCard { get; set; }
-        public MoldingStationCard InsulatorCard { get; set; }
-
-        public List<MoldingDailyLog> DailyLog { get; set; } = new List<MoldingDailyLog>();
+        public List<ProductionStationInfo> Stations { get; set; } = new List<ProductionStationInfo>();
+        public Dictionary<string, ProductionStationCard> Cards { get; set; } = new Dictionary<string, ProductionStationCard>();
+        public List<ProductionDailyLogRow> DailyLog { get; set; } = new List<ProductionDailyLogRow>();
     }
 
-    public class StationSummary
-    {
-        public string Name { get; set; }
-        public int? DailyTarget { get; set; }
-        public int TotalOutput { get; set; }
-        public int OpeningInventory { get; set; }
-        public int TotalAvailable { get; set; }
-        public decimal? Achievement { get; set; }
-        public decimal AveragePerDay { get; set; }
-    }
+
+    
+
+  
 }

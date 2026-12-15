@@ -1,4 +1,5 @@
 ﻿using ProgramPartListWeb.Areas.Production1.Model;
+using ProgramPartListWeb.Areas.Production1.Repository;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +38,10 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
 
 
 
-        Task<MoldingSummary> GetMonthlySummaryAsync(int month, int year);
-        Task<IEnumerable<MoldingDailyLog>> GetDailyLogAsync(int month, int year);
+        //Task<ProductionSummary> GetMonthlySummaryAsync(int month, int year);
+        //Task<IEnumerable<ProductionDailyLog>> GetDailyLogAsync(int month, int year);
+
+        Task<List<Dictionary<string, object>>> GetDailyOutputAsync(DepartmentDef dept, int month, int year);
+        Task<Dictionary<string, object>> GetRequiredAsync(DepartmentDef dept, int month, int year);
     }
 }

@@ -1,0 +1,126 @@
+﻿
+@{
+    ViewBag.Title = "Main";
+    Layout = "~/Areas/Production1/Views/Shared/_ProductionDashboard.cshtml";
+
+
+
+    var moldingUrl = Url.Action("MonitorDashboard", "SubAssembly",
+        new { area = "Production1", id = 1 });
+
+    var pressUrl = Url.Action("MonitorDashboard", "SubAssembly",
+        new { area = "Production1", id = 2 });
+
+    var rotorUrl = Url.Action("MonitorDashboard", "SubAssembly",
+        new { area = "Production1", id = 3 });
+
+    var windingUrl = Url.Action("MonitorDashboard", "SubAssembly",
+        new { area = "Production1", id = 4 });
+
+    var allUrl = Url.Action("All", "SubAssembly",
+        new { area = "Production1" });
+}
+
+<iframe id="section-frame"
+        class="info-slide-frame"
+        src="@allUrl"
+        title="Production dashboard"
+        frameborder="0">
+</iframe>
+
+@section Scripts {
+    <script>
+        (function () {
+            'use strict';
+
+            var SECTIONS = [
+                {
+                    key: 'all',
+                    label: 'All',
+                    url: '@allUrl'
+                },
+                {
+                    key: 'molding',
+                    label: 'Molding',
+                    url: '@moldingUrl'
+                },
+                {
+                    key: 'press',
+                    label: 'Press',
+                    url: '@pressUrl'
+                },
+                {
+                    key: 'rotor',
+                    label: 'Rotor',
+                    url: '@rotorUrl'
+                },
+                {
+                    key: 'winding',
+                    label: 'Winding',
+                    url: '@windingUrl'
+                }
+            ];
+
+            var frame = document.getElementById('section-frame');
+            var host = document.getElementById('footer-section-filters');
+
+            // Prevent errors if the expected elements are missing.
+            if (!frame || !host) {
+                console.error('Dashboard elements not found.', {
+                    frame: frame,
+                    host: host
+                });
+                return;
+            }
+
+            var buttons = [];
+
+            function select(key) {
+                var section = SECTIONS.find(function (s) {
+                    return s.key === key;
+                });
+
+                if (!section) return;
+
+                if (frame.getAttribute('src') !== section.url) {
+                    frame.setAttribute('src', section.url);
+                }
+
+                buttons.forEach(function (button) {
+                    var active = button.dataset.key === key;
+
+                    button.classList.toggle(
+                        'tv-filter-chip--active',
+                        active
+                    );
+
+                    button.setAttribute(
+                        'aria-pressed',
+                        active ? 'true' : 'false'
+                    );
+                });
+            }
+
+            SECTIONS.forEach(function (section) {
+                var button = document.createElement('button');
+
+                button.type = 'button';
+                button.className = 'tv-filter-chip';
+                button.dataset.key = section.key;
+                button.textContent = section.label;
+                button.setAttribute('aria-pressed', 'false');
+
+                button.addEventListener('click', function () {
+                    select(section.key);
+                });
+
+                host.appendChild(button);
+                buttons.push(button);
+            });
+
+            // Initial selection
+            select('all');
+
+        })();
+    </script>
+}

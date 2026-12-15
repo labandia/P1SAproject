@@ -3,6 +3,7 @@ using ProgramPartListWeb.Areas.Production1.Model;
 using ProgramPartListWeb.Utilities.DataAccess;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -203,99 +204,241 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
 
 
-        public async Task<IEnumerable<MoldingDailyLog>> GetDailyLogAsync(int month, int year)
-        {
-            return await SqlDataAcess_Test.QueryAsync<MoldingDailyLog>(
-                @"
-                DECLARE @Month INT = MONTH(GETDATE());
-                DECLARE @Year INT = YEAR(GETDATE());
-               SELECT
-                    TOP 5
-                    CAST(ProductionDate AS DATE)           AS ProductionDate,
-                    SUM(ISNULL(MoldFrame, 0))              AS MoldFrame,
-                    SUM(ISNULL(MoldImpeller, 0))           AS MoldImpeller,
-                    SUM(ISNULL(Moldinsulator, 0))          AS MoldInsulator
-                FROM dbo.ProductionDailyOutput
-                WHERE MONTH(ProductionDate) = @Month
-                  AND YEAR(ProductionDate)  = @Year
-                GROUP BY CAST(ProductionDate AS DATE)
-                ORDER BY CAST(ProductionDate AS DATE)");
+//        public async Task<IEnumerable<ProductionDailyLog>> GetDailyLogAsync(int month, int year)
+//        {
+//            var start = new DateTime(year, month, 1);
+//            var end = start.AddMonths(1);
 
+//            return await SqlDataAcess_Test.QueryAsync<ProductionDailyLog>(@"
+//                SELECT
+//                    CAST(ProductionDate AS DATE)     AS ProductionDate,
+//                    SUM(ISNULL(PlanQty, 0))          AS PlanQty,
+//                    SUM(ISNULL(RotorImpAssy, 0))     AS RotorImpellerAssy,
+//                    SUM(ISNULL(Impeller, 0))         AS Impeller,
+//                    SUM(ISNULL(SMT, 0))              AS SMT,
+//                    SUM(ISNULL(PCB, 0))              AS PCB,
+//                    SUM(ISNULL(Winding, 0))          AS Winding,
+//                    SUM(ISNULL(Soldering, 0))        AS Soldering,
+//                    SUM(ISNULL(MoldFrame, 0))        AS MoldFrame,
+//                    SUM(ISNULL(MoldImpeller, 0))     AS MoldImpeller,
+//                    SUM(ISNULL(Moldinsulator, 0))    AS MoldInsulator,
+//                    SUM(ISNULL(AluminumFrame, 0))    AS AluminumFrame
+//                FROM dbo.ProductionDailyOutput
+//                WHERE ProductionDate >= @Start
+//                  AND ProductionDate <  @End
+//                GROUP BY CAST(ProductionDate AS DATE)
+//                ORDER BY CAST(ProductionDate AS DATE)",
+//                new { Start = start, End = end });
+//        }
+
+//        public async Task<ProductionSummary> GetMonthlySummaryAsync(int month, int year)
+//        {
+//            return await SqlDataAcess_Test.QuerySingleOrDefaultAsync<ProductionSummary>(
+//                $@"
+//DECLARE @Month INT = MONTH(GETDATE());
+//DECLARE @Year INT = YEAR(GETDATE());
+
+//WITH DailyTotals AS
+//(
+//    SELECT
+//        CAST(ProductionDate AS DATE) AS OutputDate,
+//        SUM(ISNULL(RotorImpAssy, 0)) AS DayRotorImpAssy,
+//        SUM(ISNULL(SMT, 0)) AS DaySMT,
+//        SUM(ISNULL(PCB, 0)) AS DayPCB,
+//        SUM(ISNULL(Winding, 0)) AS DayWinding,
+//        SUM(ISNULL(Soldering, 0)) AS DaySoldering,
+//        SUM(ISNULL(MoldFrame, 0)) AS DayMoldFrame,
+//        SUM(ISNULL(Impeller, 0)) AS DayImpeller,
+//        SUM(ISNULL(MoldImpeller, 0)) AS DayMoldImpeller,
+//        SUM(ISNULL(MoldInsulator, 0)) AS DayMoldInsulator,
+//        SUM(ISNULL(AluminumFrame, 0)) AS DayAluminumFrame
+//    FROM dbo.ProductionDailyOutput
+//    WHERE MONTH(ProductionDate) = @Month
+//      AND YEAR(ProductionDate) = @Year
+//    GROUP BY CAST(ProductionDate AS DATE)
+//),
+//DaysPerStation AS
+//(
+//    SELECT
+//        TOP 5
+//        SUM(CASE WHEN DayRotorImpAssy > 0 THEN 1 ELSE 0 END) AS DaysRotorImpAssy,
+//        SUM(CASE WHEN DaySMT > 0 THEN 1 ELSE 0 END) AS DaysSMT,
+//        SUM(CASE WHEN DayPCB > 0 THEN 1 ELSE 0 END) AS DaysPCB,
+//        SUM(CASE WHEN DayWinding > 0 THEN 1 ELSE 0 END) AS DaysWinding,
+//        SUM(CASE WHEN DaySoldering > 0 THEN 1 ELSE 0 END) AS DaysSoldering,
+//        SUM(CASE WHEN DayMoldFrame > 0 THEN 1 ELSE 0 END) AS DaysMoldFrame,
+//        SUM(CASE WHEN DayImpeller > 0 THEN 1 ELSE 0 END) AS DaysImpeller,
+//        SUM(CASE WHEN DayMoldImpeller > 0 THEN 1 ELSE 0 END) AS DaysMoldImpeller,
+//        SUM(CASE WHEN DayMoldInsulator > 0 THEN 1 ELSE 0 END) AS DaysMoldInsulator,
+//        SUM(CASE WHEN DayAluminumFrame > 0 THEN 1 ELSE 0 END) AS DaysAluminumFrame
+//    FROM DailyTotals
+//),
+//OutputData AS
+//(
+//    SELECT
+//        ISNULL(SUM(PlanQty), 0) AS TotalPlanQty,
+
+//        SUM(ISNULL(RotorImpAssy, 0)) AS TotalRotorImpAssy,
+//        SUM(ISNULL(SMT, 0)) AS TotalSMT,
+//        SUM(ISNULL(PCB, 0)) AS TotalPCB,
+//        SUM(ISNULL(Winding, 0)) AS TotalWinding,
+//        SUM(ISNULL(Soldering, 0)) AS TotalSoldering,
+//        SUM(ISNULL(MoldFrame, 0)) AS TotalMoldFrame,
+//        SUM(ISNULL(Impeller, 0)) AS TotalImpeller,
+//        SUM(ISNULL(MoldImpeller, 0)) AS TotalMoldImpeller,
+//        SUM(ISNULL(MoldInsulator, 0)) AS TotalMoldInsulator,
+//        SUM(ISNULL(AluminumFrame, 0)) AS TotalAluminumFrame,
+
+//        COUNT(*) AS RecordCount
+//    FROM dbo.ProductionDailyOutput
+//    WHERE MONTH(ProductionDate) = @Month
+//      AND YEAR(ProductionDate) = @Year
+//)
+//SELECT
+   
+//    @Year AS [Year],
+//    @Month AS [Month],
+//    CAST(CASE WHEN o.RecordCount > 0 THEN 1 ELSE 0 END AS BIT) AS HasData,
+//    o.TotalPlanQty,
+
+//    -- ROTOR IMPELLER ASSEMBLY
+//    r.DailyTargetRotorImpAssy,
+//    o.TotalRotorImpAssy AS DailyRotorImpAssy,
+//    ISNULL(r.OpeningInventoryRotorImpAssy, 0) AS InventoryRotorImpAssy,
+//    o.TotalRotorImpAssy + ISNULL(r.OpeningInventoryRotorImpAssy, 0) AS TotalAvailableRotorImpAssy,
+//    ROUND(o.TotalRotorImpAssy * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementRotorImpAssy,
+//    ROUND(o.TotalRotorImpAssy * 1.0 / NULLIF(d.DaysRotorImpAssy, 0), 0) AS AverageRotorImpAssy,
+
+//    -- SMT
+//    r.DailyTargetSMT,
+//    o.TotalSMT AS DailySMT,
+//    ISNULL(r.OpeningInventorySMT, 0) AS InventorySMT,
+//    o.TotalSMT + ISNULL(r.OpeningInventorySMT, 0) AS TotalAvailableSMT,
+//    ROUND(o.TotalSMT * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementSMT,
+//    ROUND(o.TotalSMT * 1.0 / NULLIF(d.DaysSMT, 0), 0) AS AverageSMT,
+
+//    -- PCB
+//    r.DailyTargetPCB,
+//    o.TotalPCB AS DailyPCB,
+//    ISNULL(r.OpeningInventoryPCB, 0) AS InventoryPCB,
+//    o.TotalPCB + ISNULL(r.OpeningInventoryPCB, 0) AS TotalAvailablePCB,
+//    ROUND(o.TotalPCB * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementPCB,
+//    ROUND(o.TotalPCB * 1.0 / NULLIF(d.DaysPCB, 0), 0) AS AveragePCB,
+
+//    -- WINDING
+//    r.DailyTargetWinding,
+//    o.TotalWinding AS DailyWinding,
+//    ISNULL(r.OpeningInventoryWinding, 0) AS InventoryWinding,
+//    o.TotalWinding + ISNULL(r.OpeningInventoryWinding, 0) AS TotalAvailableWinding,
+//    ROUND(o.TotalWinding * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementWinding,
+//    ROUND(o.TotalWinding * 1.0 / NULLIF(d.DaysWinding, 0), 0) AS AverageWinding,
+
+//    -- SOLDERING
+//    r.DailyTargetSoldering,
+//    o.TotalSoldering AS DailySoldering,
+//    ISNULL(r.OpeningInventorySoldering, 0) AS InventorySoldering,
+//    o.TotalSoldering + ISNULL(r.OpeningInventorySoldering, 0) AS TotalAvailableSoldering,
+//    ROUND(o.TotalSoldering * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementSoldering,
+//    ROUND(o.TotalSoldering * 1.0 / NULLIF(d.DaysSoldering, 0), 0) AS AverageSoldering,
+
+//    -- MOLD FRAME
+//    r.DailyTargetMoldFrame,
+//    o.TotalMoldFrame AS DailyMoldFrame,
+//    ISNULL(r.OpeningInventoryMoldFrame, 0) AS InventoryMoldFrame,
+//    o.TotalMoldFrame + ISNULL(r.OpeningInventoryMoldFrame, 0) AS TotalAvailableMoldFrame,
+//    ROUND(o.TotalMoldFrame * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldFrame,
+//    ROUND(o.TotalMoldFrame * 1.0 / NULLIF(d.DaysMoldFrame, 0), 0) AS AverageMoldFrame,
+
+//    -- IMPELLER
+//    r.DailyTargetImpeller,
+//    o.TotalImpeller AS DailyImpeller,
+//    ISNULL(r.OpeningInventoryImpeller, 0) AS InventoryImpeller,
+//    o.TotalImpeller + ISNULL(r.OpeningInventoryImpeller, 0) AS TotalAvailableImpeller,
+//    ROUND(o.TotalImpeller * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementImpeller,
+//    ROUND(o.TotalImpeller * 1.0 / NULLIF(d.DaysImpeller, 0), 0) AS AverageImpeller,
+
+//    -- MOLD IMPELLER
+//    r.DailyTargetMoldImpeller,
+//    o.TotalMoldImpeller AS DailyMoldImpeller,
+//    ISNULL(r.OpeningInventoryMoldImpeller, 0) AS InventoryMoldImpeller,
+//    o.TotalMoldImpeller + ISNULL(r.OpeningInventoryMoldImpeller, 0) AS TotalAvailableMoldImpeller,
+//    ROUND(o.TotalMoldImpeller * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldImpeller,
+//    ROUND(o.TotalMoldImpeller * 1.0 / NULLIF(d.DaysMoldImpeller, 0), 0) AS AverageMoldImpeller,
+
+//    -- MOLD INSULATOR
+//    r.DailyTargetMoldInsulator,
+//    o.TotalMoldInsulator AS DailyMoldInsulator,
+//    ISNULL(r.OpeningInventoryMoldInsulator, 0) AS InventoryMoldInsulator,
+//    o.TotalMoldInsulator + ISNULL(r.OpeningInventoryMoldInsulator, 0) AS TotalAvailableMoldInsulator,
+//    ROUND(o.TotalMoldInsulator * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldInsulator,
+//    ROUND(o.TotalMoldInsulator * 1.0 / NULLIF(d.DaysMoldInsulator, 0), 0) AS AverageMoldInsulator,
+
+//    -- ALUMINUM FRAME
+//    r.DailyTargetAluminumFrame,
+//    o.TotalAluminumFrame AS DailyAluminumFrame,
+//    ISNULL(r.OpeningInventoryAluminumFrame, 0) AS InventoryAluminumFrame,
+//    o.TotalAluminumFrame + ISNULL(r.OpeningInventoryAluminumFrame, 0) AS TotalAvailableAluminumFrame,
+//    ROUND(o.TotalAluminumFrame * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementAluminumFrame,
+//    ROUND(o.TotalAluminumFrame * 1.0 / NULLIF(d.DaysAluminumFrame, 0), 0) AS AverageAluminumFrame
+
+//FROM OutputData o
+//CROSS JOIN DaysPerStation d
+//LEFT JOIN dbo.ProductionDailyRequired r
+//    ON r.RequiredMonth = @Month
+//   AND r.RequiredYear = @Year;
+//"
+//            );
+//        }
+
+
+
+        public async Task<List<Dictionary<string, object>>> GetDailyOutputAsync(DepartmentDef dept, int month, int year)
+        {
+            var start = new DateTime(year, month, 1);
+            var end = start.AddMonths(1);
+
+            var stationColumns = string.Join(",\n    ",
+                dept.Stations.Select(s => $"SUM(ISNULL([{s.OutputColumn}], 0)) AS [{s.Key}]"));
+
+            var sql = $@"
+        SELECT
+            CAST(ProductionDate AS DATE) AS ProductionDate,
+            SUM(ISNULL(PlanQty, 0))      AS PlanQty,
+            {stationColumns}
+        FROM dbo.ProductionDailyOutput
+        WHERE ProductionDate >= @Start
+          AND ProductionDate <  @End
+        GROUP BY CAST(ProductionDate AS DATE)
+        ORDER BY CAST(ProductionDate AS DATE);";
+
+            var rows = await SqlDataAcess_Test.QueryAsync<dynamic>(sql, new { Start = start, End = end });
+
+            return rows
+                .Select(r => new Dictionary<string, object>((IDictionary<string, object>)r))
+                .ToList();
         }
 
-        public async Task<MoldingSummary> GetMonthlySummaryAsync(int month, int year)
+        public async Task<Dictionary<string, object>> GetRequiredAsync(DepartmentDef dept, int month, int year)
         {
-            return await SqlDataAcess_Test.QuerySingleOrDefaultAsync<MoldingSummary>(
-                $@"DECLARE @Month INT = MONTH(GETDATE());
-                   DECLARE @Year INT = YEAR(GETDATE());
+            var columns = string.Join(",\n    ",
+                dept.Stations.SelectMany(s => new[]
+                {
+            $"[{s.TargetColumn}] AS [{s.Key}_Target]",
+            $"[{s.InventoryColumn}] AS [{s.Key}_Inventory]"
+                }));
 
-                   WITH DailyTotals AS
-                (
-                    SELECT
-                        CAST(ProductionDate AS DATE)  AS OutputDate,
-                        SUM(ISNULL(MoldFrame, 0))     AS DayFrame,
-                        SUM(ISNULL(MoldImpeller, 0))  AS DayImpeller,
-                        SUM(ISNULL(Moldinsulator, 0)) AS DayInsulator
-                    FROM dbo.ProductionDailyOutput
-                    WHERE MONTH(ProductionDate) = @Month
-                      AND YEAR(ProductionDate)  = @Year
-                    GROUP BY CAST(ProductionDate AS DATE)
-                ),
-                DaysPerStation AS
-                (
-                    SELECT
-                        SUM(CASE WHEN DayFrame > 0 THEN 1 ELSE 0 END)     AS DaysFrame,
-                        SUM(CASE WHEN DayImpeller > 0 THEN 1 ELSE 0 END)  AS DaysImpeller,
-                        SUM(CASE WHEN DayInsulator > 0 THEN 1 ELSE 0 END) AS DaysInsulator
-                    FROM DailyTotals
-                ),
-                OutputData AS
-                (
-                    SELECT
-                        ISNULL(SUM(ISNULL(PlanQty, 0)), 0)       AS TotalPlanQty,
-                        ISNULL(SUM(ISNULL(MoldFrame, 0)), 0)     AS TotalMoldFrame,
-                        ISNULL(SUM(ISNULL(MoldImpeller, 0)), 0)  AS TotalMoldImpeller,
-                        ISNULL(SUM(ISNULL(Moldinsulator, 0)), 0) AS TotalMoldInsulator
-                    FROM dbo.ProductionDailyOutput
-                    WHERE MONTH(ProductionDate) = @Month
-                      AND YEAR(ProductionDate)  = @Year
-                )
+            var sql = $@"
                 SELECT
-                    o.TotalPlanQty,
+                    {columns}
+                FROM dbo.ProductionDailyRequired
+                WHERE RequiredMonth = @Month
+                  AND RequiredYear  = @Year;";
 
-                    -- MOLD FRAME
-                    r.DailyTargetMoldFrame,
-                    o.TotalMoldFrame AS DailyMoldFrame,
-                    ISNULL(r.OpeningInventoryMoldFrame, 0) AS InventoryMoldFrame,
-                    o.TotalMoldFrame + ISNULL(r.OpeningInventoryMoldFrame, 0) AS TotalAvailableMoldFrame,
-                    ROUND(o.TotalMoldFrame * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldFrame,
-                    ROUND(o.TotalMoldFrame * 1.0 / NULLIF(d.DaysFrame, 0), 0) AS AverageMoldFrame,
+            var row = await SqlDataAcess_Test.QuerySingleOrDefaultAsync<dynamic>(sql, new { Month = month, Year = year });
 
-                    -- MOLD IMPELLER
-                    r.DailyTargetMoldImpeller,
-                    o.TotalMoldImpeller AS DailyMoldImpeller,
-                    ISNULL(r.OpeningInventoryMoldImpeller, 0) AS InventoryMoldImpeller,
-                    o.TotalMoldImpeller + ISNULL(r.OpeningInventoryMoldImpeller, 0) AS TotalAvailableMoldImpeller,
-                    ROUND(o.TotalMoldImpeller * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldImpeller,
-                    ROUND(o.TotalMoldImpeller * 1.0 / NULLIF(d.DaysImpeller, 0), 0) AS AverageMoldImpeller,
-
-                    -- MOLD INSULATOR
-                    r.DailyTargetMoldInsulator,
-                    o.TotalMoldInsulator AS DailyMoldInsulator,
-                    ISNULL(r.OpeningInventoryMoldInsulator, 0) AS InventoryMoldInsulator,
-                    o.TotalMoldInsulator + ISNULL(r.OpeningInventoryMoldInsulator, 0) AS TotalAvailableMoldInsulator,
-                    ROUND(o.TotalMoldInsulator * 100.0 / NULLIF(o.TotalPlanQty, 0), 0) AS AchievementMoldInsulator,
-                    ROUND(o.TotalMoldInsulator * 1.0 / NULLIF(d.DaysInsulator, 0), 0) AS AverageMoldInsulator
-                FROM OutputData o
-                CROSS JOIN DaysPerStation d
-                INNER JOIN dbo.ProductionDailyRequired r
-                    ON r.RequiredMonth = @Month
-                   AND r.RequiredYear  = @Year; "
-            );
+            return row == null
+                ? null
+                : new Dictionary<string, object>((IDictionary<string, object>)row);
         }
-
-
-
-
     }
 }

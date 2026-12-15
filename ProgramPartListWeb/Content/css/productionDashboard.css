@@ -1,4 +1,21 @@
-﻿/* ========== RESET & GLOBAL ========== */
+﻿@font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('../fonts/PlusJakartaSans.ttf') format('truetype');
+    font-weight: 100 600 700 800 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    /* light values here */
+}
+
+html.dark {
+    color-scheme: dark;
+    /* dark values here */
+}
+/* ========== RESET & GLOBAL ========== */
 *,
 *::before,
 *::after {
@@ -91,11 +108,11 @@
     --radius-lg: 12px;
     --radius-full: 9999px;
     /* Typography (rem, so the root font-size drives scaling) */
-    --font-headline: "Space Grotesk", sans-serif;
-    --font-title: "PT Sans", sans-serif;
-    --font-body: "PT Sans", sans-serif;
-    --font-label: "PT Sans", sans-serif;
-    --font-mono: "Space Mono", monospace;
+    --font-headline: "Plus Jakarta Sans", sans-serif;
+    --font-title: "Plus Jakarta Sans", sans-serif;
+    --font-body: "Plus Jakarta Sans", sans-serif;
+    --font-label: "Plus Jakarta Sans", sans-serif;
+    --font-mono: "Plus Jakarta Sans", monospace;
     --fs-display-lg: 2.5rem;
     --lh-display-lg: 1.1;
     --fs-headline-lg: 1.75rem;
@@ -228,7 +245,7 @@ body {
     line-height: var(--lh-body-md);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    padding: var(--pad);
+/*    padding: var(--pad);*/
     overflow-x: hidden;
 }
 
@@ -262,6 +279,7 @@ body {
     /* Fill the screen on TVs; on phones the page simply grows and scrolls */
     min-height: calc(100dvh - 2 * var(--pad));
     margin: 0 auto;
+    padding: var(--pad);
 }
 
 /* Top bar */
@@ -914,92 +932,264 @@ body {
 
 
 
-/* Small landscape screens (phones turned sideways): tighten spacing
-   so the stations and chart fit without excess scrolling */
+/* =========================================================
+   FIXED SIZE: 962 x 542 MONITOR
+   Append at the very end of the stylesheet.
+   ========================================================= */
 @media (max-width: 962px) and (max-height: 542px) {
-    :root {
-        --pad: 0.5rem;
-    }
-
     html {
-        font-size: 14px;
+        font-size: 12px;
     }
 
+    :root {
+        --pad: 0.4rem;
+    }
+
+    body {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    /* Fixed row split: top bar, station cards (larger), bottom section */
     .tv-dashboard {
-        gap: var(--gutter-sm);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 0.4rem;
+        height: 100%;
         min-height: 0;
     }
 
+    /* Top bar */
     .tv-topbar {
-        padding-bottom: var(--gutter-sm);
+/*        padding-bottom: 0.35rem;*/
+        padding: 0.35rem 1rem;
+    }
+
+    .tv-topbar__icon {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .tv-topbar__icon .material-symbols-outlined {
+        font-size: 1.1rem;
     }
 
     .tv-topbar__title {
-        font-size: 1.125rem;
-        line-height: 1.25;
-    }
-
-    .tv-topbar__subtitle {
-        font-size: var(--fs-body-sm);
-    }
-
-    .tv-topbar__stat-value {
-        font-size: 1.125rem;
-        line-height: 1.2;
-    }
-
-    /* Keep the three stations in one row */
-    .tv-stations {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--gutter-sm);
-    }
-
-    .tv-card {
-        padding: var(--gutter-sm);
-        gap: var(--gutter-sm);
-    }
-
-    .tv-card__achievement-value {
-        font-size: 1.75rem;
-        line-height: 1.1;
-    }
-
-    .tv-metric__value {
         font-size: 1rem;
         line-height: 1.2;
     }
 
-    .tv-card__metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--gutter-xs);
+    .tv-topbar__subtitle {
+        font-size: 0.7rem;
+        line-height: 1.2;
     }
 
-    .tv-metric {
-        padding: var(--gutter-xs) var(--gutter-sm);
+    .tv-topbar__stats {
+        padding: 0.25rem 0.6rem;
+        gap: 0.4rem;
     }
 
-    /* Chart and log side by side, since there's room for two columns */
+    .tv-topbar__stat-label {
+        font-size: 0.6rem;
+    }
+
+    .tv-topbar__stat-value {
+        font-size: 0.95rem;
+        line-height: 1.2;
+    }
+
+    /* Station cards */
+    .tv-stations {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .tv-stations .tv-card {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        padding: 0.45rem 0.6rem;
+        gap: 0.35rem;
+        justify-content: center;
+    }
+
+    .tv-stations .tv-card__title {
+        font-size: 1rem;
+        line-height: 1.2;
+    }
+
+    .tv-stations .tv-card__dot {
+        width: 0.5rem;
+        height: 0.5rem;
+    }
+
+    .tv-stations .tv-badge {
+        font-size: 0.6rem;
+        padding: 0.1rem 0.4rem;
+    }
+
+    .tv-stations .tv-card__achievement {
+        padding: 0.3rem 0.5rem;
+        gap: 0.15rem;
+    }
+
+    .tv-stations .tv-card__achievement-label {
+        font-size: 0.8rem;
+    }
+
+    .tv-stations .tv-card__achievement-value {
+        font-size: 2.2rem;
+        line-height: 1;
+    }
+
+    /* Four metrics in one row, numbers never wrap */
+    .tv-stations .tv-card__metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.25rem;
+    }
+
+    .tv-stations .tv-metric {
+        padding: 0.2rem 0.3rem;
+        gap: 0.1rem;
+        min-width: 0;
+    }
+
+    .tv-stations .tv-metric__label {
+        font-size: 0.68rem;
+        line-height: 1.15;
+    }
+
+    .tv-stations .tv-metric__value {
+        font-size: 1.05rem;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+
+    /* Bottom section: chart and log */
     .tv-bottom {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 0.4rem;
+        height: 100%;
+        min-height: 0;
+        flex: none;
+    }
+
+    .tv-chart-card,
+    .tv-log-card {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .tv-chart-card {
+        padding: 1rem;
+        gap: 0.2rem;
+    }
+
+    .tv-chart-card__title {
+        font-size: 0.9rem;
+        line-height: 1.2;
+    }
+
+    .tv-chart-card__subtitle,
+    .tv-chart-legend__label {
+        font-size: 0.6rem;
     }
 
     .tv-chart-container {
-        min-height: 10rem;
+        min-height: 0;
+        flex: 1 1 auto;
     }
 
-    .tv-log-card {
-        min-height: 10rem;
+    .tv-log-card__header {
+        padding: .5rem 1rem;
+    }
+
+    .tv-log-card__title {
+        font-size: 0.85rem;
+    }
+
+    .tv-log-card__date-range {
+        font-size: 0.6rem;
     }
 
     .tv-log-card__scroll {
         overflow-y: auto;
     }
+
+    .tv-table {
+        min-width: 0;
+    }
+
+    .tv-table th {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    .tv-table td {
+        font-size: 0.65rem;
+        padding: 0.12rem 0.4rem;
+    }
+
+    .tv-table td.numeric {
+        font-size: 0.65rem;
+    }
+
+    .tv-table tfoot td {
+        font-size: 0.6rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    .tv-table tfoot td.numeric {
+        font-size: 0.65rem;
+    }
 }
 
 
+/* =========================================================
+   FIX: METRIC VALUES CLIPPING ON 962 x 542
+   Append at the very end of the stylesheet.
+   ========================================================= */
+@media (max-width: 962px) and (max-height: 542px) {
+    /* 2 x 2 grid: each tile is wide enough for "82,000" and "640,566" */
+    .tv-stations .tv-card__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.3rem;
+    }
 
+    .tv-stations .tv-metric {
+        padding: 0.25rem 0.4rem;
+        gap: 0.1rem;
+        min-width: 0;
+        overflow: hidden;
+    }
 
+    .tv-stations .tv-metric__label {
+        font-size: 0.65rem;
+        line-height: 1.15;
+        white-space: normal;
+    }
 
+    .tv-stations .tv-metric__value {
+        font-size: 1rem;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+    }
+
+    /* Give the station cards enough height for two rows of metrics */
+    .tv-dashboard {
+        grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+}
 
 
 
@@ -1245,4 +1435,345 @@ html {
         font-size: clamp(1.1rem, 3.6vh, 1.9rem);
         line-height: 1.15;
     }
+}
+
+.screenSizeBadge{
+    font-size: .7rem;
+}
+
+
+
+
+/* =========================================================
+   STATION METRICS: TWO COLUMNS
+   Append at the very end of the stylesheet.
+   ========================================================= */
+@media (max-width: 1280px) and (max-height: 720px) {
+    .tv-stations .tv-card__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-width: 1280px) and (max-height: 720px) {
+    .tv-stations .tv-card__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+
+
+
+/* =========================================================
+   BACK BUTTON
+   Append at the very end of the stylesheet.
+   ========================================================= */
+.tv-back-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(2.25rem, 2.6vmin + 1rem, 3rem);
+    height: clamp(2.25rem, 2.6vmin + 1rem, 3rem);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-outline-variant);
+    background-color: var(--color-surface-container-low);
+    color: var(--color-on-surface);
+    cursor: pointer;
+    transition: background-color var(--transition-state), border-color var(--transition-state);
+}
+
+.tv-back-btn:hover {
+    background-color: var(--color-surface-container-high);
+    border-color: var(--color-outline);
+}
+
+.tv-back-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.tv-back-btn .material-symbols-outlined {
+    font-size: 1.4rem;
+}
+
+/* Compact size for the 1280 x 720 viewport */
+@media (max-width: 1280px) and (max-height: 720px) {
+    .tv-back-btn {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .tv-back-btn .material-symbols-outlined {
+        font-size: 1.1rem;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* Footer filter bar */
+.tv-footer-bar {
+    background-color: var(--color-surface-container-low);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-lg);
+    padding: var(--gutter-sm) var(--gutter-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gutter-md);
+}
+
+.tv-footer-bar__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gutter-sm);
+}
+
+.tv-footer-bar__label {
+    display: flex;
+    align-items: center;
+    gap: var(--gutter-xs);
+    padding-right: var(--gutter-xs);
+    font-family: var(--font-label);
+    font-size: var(--fs-label-sm);
+    line-height: var(--lh-label-sm);
+    font-weight: 700;
+    color: var(--color-on-surface-variant);
+    text-transform: uppercase;
+}
+
+    .tv-footer-bar__label .material-symbols-outlined {
+        font-size: 1.125rem;
+        color: var(--color-primary);
+    }
+
+.tv-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gutter-xs);
+}
+
+.tv-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gutter-xs);
+    padding: var(--gutter-xs) var(--gutter-sm);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-outline-variant);
+    background-color: var(--color-surface-container);
+    color: var(--color-on-surface-variant);
+    font-family: var(--font-label);
+    font-size: var(--fs-label-sm);
+    line-height: var(--lh-label-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--transition-state), color var(--transition-state), border-color var(--transition-state);
+}
+
+    .tv-filter-chip:hover {
+        color: var(--color-on-surface);
+    }
+
+.tv-filter-chip--active {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+    border-color: transparent;
+}
+
+.tv-filter-chip--active-pace {
+    background-color: var(--color-secondary-container);
+    color: var(--color-on-secondary-container);
+    border-color: transparent;
+}
+
+.tv-filter-chip__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.tv-footer-bar__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gutter-sm);
+}
+
+.tv-footer-bar__divider {
+    width: 1px;
+    height: 1.25rem;
+    background-color: var(--color-outline-variant);
+}
+
+.tv-footer-bar__count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono-sm);
+    line-height: var(--lh-mono-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-surface-variant);
+}
+
+
+.tv-reset-btn {
+    padding: var(--gutter-xs) var(--gutter-sm);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-container-high);
+    border: 1px solid var(--color-outline-variant);
+    font-family: var(--font-label);
+    font-size: var(--fs-label-sm);
+    line-height: var(--lh-label-sm);
+    font-weight: 700;
+    color: var(--color-on-surface);
+    cursor: pointer;
+    transition: background-color var(--transition-state);
+}
+
+.tv-reset-btn:hover {
+    background-color: var(--color-surface-container-highest);
+}
+
+.tv-reset-btn.hidden {
+    display: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================================
+   LAYOUT FIX: outer wrapper page (_ProductionDashboard)
+   Header and footer keep their height; the iframe takes the rest.
+   ========================================================= */
+html {
+    height: 100%;
+}
+
+body {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tv-dashboard {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--gutter-sm);
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+}
+
+.tv-dashboard > iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+}
+
+/* =========================================================
+   LAYOUT FIX: inner dashboard page (inside the iframe)
+   Scoped to body.embedded so it doesn't touch the wrapper.
+   ========================================================= */
+html:has(body.embedded),
+body.embedded {
+    height: 100%;
+}
+
+body.embedded {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.embedded .monitor-dashboard {
+    display: grid;
+    grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--gutter-md);
+    height: 100%;
+    min-height: 0;
+}
+
+.embedded .monitor-dashboard > .tv-stations,
+.embedded .monitor-dashboard > .tv-bottom {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Portrait screens: let the embedded page scroll on its own */
+@media (max-aspect-ratio: 1/1) {
+    body.embedded {
+        height: 100dvh;
+        overflow-y: auto;
+    }
+
+    .embedded .monitor-dashboard {
+        grid-template-rows: auto auto;
+        height: auto;
+    }
+
+    .embedded .monitor-dashboard > .tv-stations,
+    .embedded .monitor-dashboard > .tv-bottom {
+        overflow: visible;
+    }
+}
+
+.tv-log-card__scroll {
+    max-height: 600px; /* adjust to show roughly 15-20 rows */
+    overflow-y: auto;
+}
+
+.tv-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: inherit; /* or set the card's background color explicitly */
 }

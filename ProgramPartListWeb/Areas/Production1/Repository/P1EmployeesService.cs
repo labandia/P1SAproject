@@ -662,6 +662,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             catch (Exception ex)
             {
                 // Log the exception if logging is available
+                Debug.WriteLine(ex.Message);
                 throw;
             }
         }

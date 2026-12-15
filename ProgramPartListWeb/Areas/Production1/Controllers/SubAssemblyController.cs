@@ -1,6 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using ProgramPartListWeb.Areas.Production1.Interface;
 using ProgramPartListWeb.Areas.Production1.Model;
+using ProgramPartListWeb.Areas.Production1.Repository;
 using ProgramPartListWeb.Controllers;
 using System;
 using System.Collections.Generic;
@@ -347,15 +349,214 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
 
 
-      
+        // GET: /SubAssembly/ProductionAllDashboard?year=2026&month=12
+        public async Task<ActionResult> ProductionAllDashboard(int? year, int? month)
+        {
+            try
+            {
+                var now = DateTime.Now;
+                int y = year ?? now.Year;
+                int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
+
+                var vm = new ProductionAllDashboardViewModel { Year = y, Month = m };
+
+                foreach (var dept in ProductionDepartments.All.Values.OrderBy(d => d.Id))
+                {
+                    var rows = await _prod.GetDailyOutputAsync(dept, m, y);
+                    var required = await _prod.GetRequiredAsync(dept, m, y);
+
+                    var group = new ProductionGroupViewModel
+                    {
+                        Id = dept.Id,
+                        Name = dept.Name,
+                        HasData = required != null,
+                        DailyLog = rows.Select(r => ToLogRow(r, dept)).ToList()
+                    };
+
+                    int planQty = rows.Sum(r => ToInt(r["PlanQty"]));
+
+                    foreach (var s in dept.Stations)
+                    {
+                        group.Stations.Add(new ProductionStationViewModel
+                        {
+                            Key = s.Key,
+                            Title = s.Title,
+                            Card = required == null
+                                ? null
+                                : BuildStationCard(s, group.DailyLog, required, planQty)
+                        });
+                    }
+
+                    vm.Groups.Add(group);
+                }
+
+                return Json(vm, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Error : " + ex.Message);
+                return new HttpStatusCodeResult(500, "Internal Server Error");
+            }
+        }
+
+        private static ProductionStationCard BuildStationCard(StationDef s,
+            List<ProductionDailyLogRow> log, Dictionary<string, object> required, int planQty)
+        {
+            int total = log.Sum(d => d.Outputs[s.Key]);
+            int days = log.Count(d => d.Outputs[s.Key] > 0);
+            int inventory = ToInt(required[s.Key + "_Inventory"]);
+
+            return new ProductionStationCard
+            {
+                Name = s.Title,
+                DailyTarget = ToNullableInt(required[s.Key + "_Target"]),
+                DailyOutput = total,
+                Inventory = inventory,
+                TotalAvailable = total + inventory,
+                Achievement = planQty > 0
+                    ? Math.Round(total * 100m / planQty, 0, MidpointRounding.AwayFromZero)
+                    : (decimal?)null,
+                AveragePerDay = days > 0
+                    ? Math.Round((decimal)total / days, 0, MidpointRounding.AwayFromZero)
+                    : (decimal?)null
+            };
+        }
+
+
+
+
+
+
+
+        // GET: /Molding?year=2026&month=12
+        // GET: /SubAssembly/ProductionDailyDashboard?departmentId=1&year=2026&month=12
+        public async Task<ActionResult> ProductionDailyDashboard(int? departmentId, int? year, int? month)
+        {
+            try
+            {
+                var now = DateTime.Now;
+                int y = year ?? now.Year;
+                int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
+
+                DepartmentDef dept;
+                if (departmentId == null || !ProductionDepartments.All.TryGetValue(departmentId.Value, out dept))
+                    return new HttpStatusCodeResult(400, "Unknown departmentId");
+
+                var rows = await _prod.GetDailyOutputAsync(dept, m, y);
+                var required = await _prod.GetRequiredAsync(dept, m, y);
+
+                var vm = new ProductionDashboardViewModel
+                {
+                    DepartmentId = dept.Id,
+                    DepartmentName = dept.Name,
+                    Year = y,
+                    Month = m,
+                    HasData = required != null,
+                    Stations = dept.Stations
+                        .Select(s => new ProductionStationInfo { Key = s.Key, Title = s.Title })
+                        .ToList(),
+                    DailyLog = rows.Select(r => new ProductionDailyLogRow
+                    {
+                        ProductionDate = Convert.ToDateTime(r["ProductionDate"]),
+                        Outputs = dept.Stations.ToDictionary(s => s.Key, s => ToInt(r[s.Key]))
+                    }).ToList()
+                };
+
+                if (required != null)
+                {
+                    int planQty = rows.Sum(r => ToInt(r["PlanQty"]));
+
+                    foreach (var s in dept.Stations)
+                    {
+                        int total = vm.DailyLog.Sum(d => d.Outputs[s.Key]);
+                        int days = vm.DailyLog.Count(d => d.Outputs[s.Key] > 0);
+                        int inventory = ToInt(required[s.Key + "_Inventory"]);
+
+                        vm.Cards[s.Key] = new ProductionStationCard
+                        {
+                            Name = s.Title,
+                            DailyTarget = ToNullableInt(required[s.Key + "_Target"]),
+                            DailyOutput = total,
+                            Inventory = inventory,
+                            TotalAvailable = total + inventory,
+                            Achievement = planQty > 0
+                                ? Math.Round(total * 100m / planQty, 0, MidpointRounding.AwayFromZero)
+                                : (decimal?)null,
+                            AveragePerDay = days > 0
+                                ? Math.Round((decimal)total / days, 0, MidpointRounding.AwayFromZero)
+                                : (decimal?)null
+                        };
+                    }
+                }
+
+                return Json(vm, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Error : " + ex.Message);
+                return new HttpStatusCodeResult(500, "Internal Server Error");
+            }
+        }
+
+        private static int ToInt(object value)
+            => value == null || value == DBNull.Value ? 0 : Convert.ToInt32(value);
+
+        private static int? ToNullableInt(object value)
+            => value == null || value == DBNull.Value ? (int?)null : Convert.ToInt32(value);
+
+        private static ProductionStationCard BuildCard(string name, int? target, int output,
+           int inventory, int available, decimal? achievement, decimal? average)
+        {
+            return new ProductionStationCard
+            {
+                Name = name,
+                DailyTarget = target,
+                DailyOutput = output,
+                Inventory = inventory,
+                TotalAvailable = available,
+                Achievement = achievement,
+                AveragePerDay = average
+            };
+        }
+
+        // Returns null unless the day count has a value greater than zero
+        private static decimal? CalculateAverage(int total, int? daysRecorded)
+        {
+            if (!daysRecorded.HasValue || daysRecorded.Value <= 0)
+                return null;
+
+            return Math.Round((decimal)total / daysRecorded.Value, 0, MidpointRounding.AwayFromZero);
+        }
+
+        private static ProductionDailyLogRow ToLogRow(Dictionary<string, object> r, DepartmentDef dept)
+        {
+            var outputs = new Dictionary<string, int>();
+            foreach (var s in dept.Stations)
+                outputs[s.Key] = ToInt(r[s.Key]);
+
+            return new ProductionDailyLogRow
+            {
+                ProductionDate = Convert.ToDateTime(r["ProductionDate"]),
+                Outputs = outputs
+            };
+        }
+
 
 
         public ActionResult DailyOutput()
         {
             return View();
         }
-        
-        
+
+        public ActionResult Main()
+        {
+            return View();
+        }
+        public ActionResult All()
+        {
+            return View();
+        }
+
         // GET: Production1/EncodeData/1
         public ActionResult EncodeData(int? id)
         {
@@ -378,78 +579,18 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
         }
 
 
-        public ActionResult MonitorDashboard(string section)
+        public ActionResult MonitorDashboard(int? id)
         {
-            ViewBag.Section = section;
+            ViewBag.DepartmentId = id;
+            return View();
+        }
+
+        public ActionResult AllGroup()
+        {
             return View();
         }
 
 
-
-        // GET: /Molding?year=2026&month=12
-        public async Task<ActionResult> ProductionDailyDashboard(int? year, int? month)
-        {
-
-            Debug.WriteLine("HERE CALL");
-            var now = DateTime.Now;
-            int y = year ?? now.Year;
-            int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
-
-            var summary = await _prod.GetMonthlySummaryAsync(m, y);
-            var log = (await _prod.GetDailyLogAsync(m, y)).ToList();
-
-            var vm = new MoldingDashboardViewModel
-            {
-                Year = y,
-                Month = m,
-                DailyLog = log,
-                HasData = summary != null
-            };
-
-            if (summary != null)
-            {
-                vm.FrameCard = BuildCard("Mold Frame",
-                    summary.DailyTargetMoldFrame, summary.DailyMoldFrame,
-                    summary.InventoryMoldFrame, summary.TotalAvailableMoldFrame,
-                    summary.AchievementMoldFrame, summary.AverageMoldFrame);
-
-                vm.ImpellerCard = BuildCard("Mold Impeller",
-                    summary.DailyTargetMoldImpeller, summary.DailyMoldImpeller,
-                    summary.InventoryMoldImpeller, summary.TotalAvailableMoldImpeller,
-                    summary.AchievementMoldImpeller, summary.AverageMoldImpeller);
-
-                vm.InsulatorCard = BuildCard("Mold Insulator",
-                    summary.DailyTargetMoldInsulator, summary.DailyMoldInsulator,
-                    summary.InventoryMoldInsulator, summary.TotalAvailableMoldInsulator,
-                    summary.AchievementMoldInsulator, summary.AverageMoldInsulator);
-            }
-
-            return Json(vm, JsonRequestBehavior.AllowGet);
-        }
-
-        private static MoldingStationCard BuildCard(string name, int? target, int output,
-           int inventory, int available, decimal? achievement, decimal? average)
-        {
-            return new MoldingStationCard
-            {
-                Name = name,
-                DailyTarget = target,
-                DailyOutput = output,
-                Inventory = inventory,
-                TotalAvailable = available,
-                Achievement = achievement,
-                AveragePerDay = average
-            };
-        }
-
-        // Returns null unless the day count has a value greater than zero
-        private static decimal? CalculateAverage(int total, int? daysRecorded)
-        {
-            if (!daysRecorded.HasValue || daysRecorded.Value <= 0)
-                return null;
-
-            return Math.Round((decimal)total / daysRecorded.Value, 0, MidpointRounding.AwayFromZero);
-        }
 
 
     }

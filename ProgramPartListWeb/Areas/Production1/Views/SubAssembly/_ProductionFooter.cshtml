@@ -1,0 +1,59 @@
+﻿<section aria-label="Daily output trend and production logs" class="tv-bottom">
+    <!-- Daily Output Trend Chart -->
+    <div class="tv-chart-card">
+        <header class="tv-chart-card__header">
+            <div class="tv-chart-card__title-group">
+                <h2 class="tv-chart-card__title" id="chart-title">Daily Output Trend</h2>
+                <span class="tv-chart-card__subtitle" id="chart-subtitle"></span>
+            </div>
+
+            <div class="tv-chart-legend">
+                <div class="tv-chart-legend__item">
+                    <span class="tv-chart-legend__swatch" style="background-color: var(--chart-frame);" aria-hidden="true"></span>
+                    <span class="tv-chart-legend__label">Mold Frame</span>
+                </div>
+                <div class="tv-chart-legend__item">
+                    <span class="tv-chart-legend__swatch" style="background-color: var(--chart-impeller);" aria-hidden="true"></span>
+                    <span class="tv-chart-legend__label">Impeller</span>
+                </div>
+                <div class="tv-chart-legend__item">
+                    <span class="tv-chart-legend__swatch" style="background-color: var(--chart-insulator);" aria-hidden="true"></span>
+                    <span class="tv-chart-legend__label">Insulator</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="tv-chart-container" id="tv-chart-container"></div>
+    </div>
+
+    <!-- Daily Production Log Table -->
+    <div class="tv-log-card">
+        <div class="tv-log-card__header">
+            <h2 class="tv-log-card__title">Daily Production Log</h2>
+            <span class="tv-log-card__date-range" id="log-range"></span>
+        </div>
+
+        <div class="tv-log-card__scroll">
+            <table class="tv-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Mold Frame</th>
+                        <th scope="col">Impeller</th>
+                        <th scope="col">Insulator</th>
+                    </tr>
+                </thead>
+                <tbody id="tv-daily-log-body"></tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td class="numeric" id="total-frame">0</td>
+                        <td class="numeric" id="total-impeller">0</td>
+                        <td class="numeric numeric--primary" id="total-insulator">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</section>

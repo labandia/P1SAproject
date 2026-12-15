@@ -19,7 +19,6 @@ using ProgramPartListWeb.Helper;
 using ProgramPartListWeb.Models;
 using ProgramPartListWeb.Utilities;
 using ProgramPartListWeb.Utilities.Common;
-using Spire.Xls;
 using Path = System.IO.Path;
 
 namespace ProgramPartListWeb.Areas.PC.Controllers
@@ -1503,47 +1502,47 @@ namespace ProgramPartListWeb.Areas.PC.Controllers
         {
             try
             {
-                string templatePath = Server.MapPath("~/Content/Uploads/PGFY-00031FORM_1.xlsx");
-                string exportFolder = @"\\SDP010F6C\Users\USER\Pictures\Access\Excel\";
-                string newFileName = "ExportedFile_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
-                string excelfilepath = Path.Combine(exportFolder, newFileName);
+                //string templatePath = Server.MapPath("~/Content/Uploads/PGFY-00031FORM_1.xlsx");
+                //string exportFolder = @"\\SDP010F6C\Users\USER\Pictures\Access\Excel\";
+                //string newFileName = "ExportedFile_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".xlsx";
+                //string excelfilepath = Path.Combine(exportFolder, newFileName);
 
-                string outputExcelPath = ExportFiler.ExportExcelTemplate(templatePath, exportFolder, newFileName);
-                string outputPdfPath = outputExcelPath.Replace(".xlsx", ".pdf");
+                //string outputExcelPath = ExportFiler.ExportExcelTemplate(templatePath, exportFolder, newFileName);
+                //string outputPdfPath = outputExcelPath.Replace(".xlsx", ".pdf");
 
-                // Step 1: Fill Excel with EPPlus
-                using (var package = new ExcelPackage(new FileInfo(outputExcelPath)))
-                {
-                    var worksheet = package.Workbook.Worksheets[0];
-                    worksheet.Cells["B2"].Value = "Registration No: ";
-                    worksheet.Cells["B4"].Value = "Dept. /Section Inspected: ";
-                    worksheet.Cells["C48"].Value = "ManagerComments";
-                    worksheet.Cells["C53"].Value = "Manager:";
-                    worksheet.Cells["D48"].Value = "Date Conducted: ";
-                    worksheet.Cells["D50"].Value = "PIC COMMENTS";
-                    package.Save();
-                }
+                //// Step 1: Fill Excel with EPPlus
+                //using (var package = new ExcelPackage(new FileInfo(outputExcelPath)))
+                //{
+                //    var worksheet = package.Workbook.Worksheets[0];
+                //    worksheet.Cells["B2"].Value = "Registration No: ";
+                //    worksheet.Cells["B4"].Value = "Dept. /Section Inspected: ";
+                //    worksheet.Cells["C48"].Value = "ManagerComments";
+                //    worksheet.Cells["C53"].Value = "Manager:";
+                //    worksheet.Cells["D48"].Value = "Date Conducted: ";
+                //    worksheet.Cells["D50"].Value = "PIC COMMENTS";
+                //    package.Save();
+                //}
 
-                // Force garbage collection to release file lock
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
+                //// Force garbage collection to release file lock
+                //GC.Collect();
+                //GC.WaitForPendingFinalizers();
 
-                // Step 2: Convert Excel to PDF using FreeSpire.XLS
-                Workbook workbook = new Workbook();
-                workbook.LoadFromFile(outputExcelPath); // ensure the updated file is read
-                workbook.SaveToFile(outputPdfPath, Spire.Xls.FileFormat.PDF);
+                //// Step 2: Convert Excel to PDF using FreeSpire.XLS
+                //Workbook workbook = new Workbook();
+                //workbook.LoadFromFile(outputExcelPath); // ensure the updated file is read
+                //workbook.SaveToFile(outputPdfPath, Spire.Xls.FileFormat.PDF);
 
-                // Step 3: Delete the Excel file after generating PDF
-                if (System.IO.File.Exists(excelfilepath))
-                {
-                    System.IO.File.Delete(excelfilepath);
-                }
+                //// Step 3: Delete the Excel file after generating PDF
+                //if (System.IO.File.Exists(excelfilepath))
+                //{
+                //    System.IO.File.Delete(excelfilepath);
+                //}
 
                 return Json(new
                 {
                     success = true,
                     message = "PDF generated successfully.",
-                    filePath = outputPdfPath
+                    filePath = "", //outputPdfPath
                 }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)

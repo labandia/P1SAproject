@@ -216,7 +216,7 @@ body {
     line-height: var(--lh-body-md);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    padding: var(--pad);
+    padding: 1em 0;
     overflow-x: hidden;
 }
 
@@ -1424,4 +1424,63 @@ body {
 /* Station card metrics: 2 columns */
 .tv-dashboard .tv-card__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+
+
+.tv-connection {
+    position: fixed;
+    top: 12px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(15, 23, 42, .92);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.tv-connection__dot {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.tv-connection.is-connected .tv-connection__dot {
+    background: #22C55E;
+}
+
+.tv-connection.is-disconnected .tv-connection__dot {
+    background: #EF4444;
+    animation: tv-pulse 1s infinite;
+}
+
+.tv-connection.is-reconnecting .tv-connection__dot {
+    background: #EAB308;
+    animation: tv-pulse 1s infinite;
+}
+
+.tv-connection__updated {
+    font-size: 11px;
+    font-weight: 400;
+    color: #CBD5E1;
+}
+
+@keyframes tv-pulse {
+    50% {
+        opacity: .3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tv-connection__dot {
+        animation: none !important;
+    }
 }

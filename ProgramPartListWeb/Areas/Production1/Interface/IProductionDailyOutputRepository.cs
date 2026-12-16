@@ -40,7 +40,7 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
 
         //Task<ProductionSummary> GetMonthlySummaryAsync(int month, int year);
         //Task<IEnumerable<ProductionDailyLog>> GetDailyLogAsync(int month, int year);
-
+        Task<int> GetTheLatestPlanQuantity();
         Task<List<Dictionary<string, object>>> GetDailyOutputAsync(DepartmentDef dept, int month, int year);
         Task<Dictionary<string, object>> GetRequiredAsync(DepartmentDef dept, int month, int year);
     }

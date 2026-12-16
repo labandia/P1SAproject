@@ -440,5 +440,17 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 ? null
                 : new Dictionary<string, object>((IDictionary<string, object>)row);
         }
+
+        public Task<int> GetTheLatestPlanQuantity()
+        {
+            var datenow = DateTime.Now;
+
+            return SqlDataAcess_Test.ExecuteScalarAsync<int>(@"
+                SELECT TOP 1 PlanQty
+                FROM dbo.ProductionDailyOutput
+                WHERE ProductionDate <= @Today
+                ORDER BY ProductionDate DESC;",
+                new { Today = datenow });
+        }
     }
 }

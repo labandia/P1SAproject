@@ -49,7 +49,7 @@
 
     </div>
 
-    <script type="module" asp-append-version="true">
+<script type="module" asp-append-version="true">
     import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
 
     const DASHBOARD_URL = '@Url.Action("ProductionDailyDashboard", "SubAssembly")';
@@ -172,7 +172,7 @@
     }
 
     /* ---------- Chart (pure function) ---------- */
-        function buildChartSvg(log, series, width, height, animate) {
+    function buildChartSvg(log, series, width, height, animate) {
             // Only days where at least one station has output
             const rows = log.filter(d =>
                 series.some(s => (d.Outputs[s.Key] ?? 0) !== 0)
@@ -261,18 +261,23 @@
             this.series = [];
             this.cards = [];
             this.totalEls = {};
+
             this.uiKey = '';
             this.log = [];
             this.sig = '';
             this.chartKey = '';
+
             this.chartAnimated = false;
             this.firstRender = true;
+            this.hasRendered = false;
+
             this.inFlight = false;
+            this.refreshPending = false;
             this.failures = 0;
             this.timer = null;
 
             this.els = {
-                subtitle: $('tv-subtitle'),
+                subtitle: $('chart-subtitle'),
                 chartTitle: $('chart-title'),
                 chartBox: $('tv-chart-container'),
                 logBody: $('tv-daily-log-body')
@@ -350,7 +355,10 @@
             }).observe(this.els.chartBox);
 
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) this.refresh();
+                if (!document.hidden) {
+                    clearTimeout(this.timer);
+                    this.refresh();
+                }
             });
 
             this.refresh();
@@ -363,61 +371,108 @@
             if (viewportEl) viewportEl.textContent = `${window.innerWidth} x ${window.innerHeight}`;
         }
 
-        schedule(delay) {
+        schedule(delay = REFRESH_MS) {
             clearTimeout(this.timer);
-            this.timer = setTimeout(() => this.refresh(), delay);
+
+            if (document.hidden) return;
+
+            this.timer = setTimeout(() => {
+                this.refresh();
+            }, delay);
         }
 
         async refresh() {
-            if (this.inFlight || document.hidden) return;
+
+            if (this.inFlight) return;
+
+            if (document.hidden) {
+                this.schedule(REFRESH_MS);
+                return;
+            }
+
             this.inFlight = true;
             clearTimeout(this.timer);
 
-            const now = new Date();
-
             try {
+                const now = new Date();
+
                 const vm = await withTimeout(
                     getMethod(DASHBOARD_URL, {
                         departmentId: DEPARTMENT_ID,
                         year: now.getFullYear(),
-                        month: now.getMonth() + 1
+                        month: now.getMonth() + 1,
+                        _: Date.now()          // forces a new URL each refresh
                     }),
                     REQUEST_TIMEOUT_MS
                 );
+
+                if (!vm) {
+                    throw new Error('Empty dashboard response.');
+                }
+
                 this.failures = 0;
 
-                setText(this.els.subtitle, vm.HasData ? '' : 'No required targets found for this month.');
-                setText(this.els.chartTitle, `${vm.DepartmentName} Daily Output Trend`);
+                setText(
+                    this.els.subtitle,
+                    vm.HasData ? '' : 'No required targets found for this month.'
+                );
+
+                setText(
+                    this.els.chartTitle,
+                    `${vm.DepartmentName} Daily Output Trend`
+                );
 
                 const sig = JSON.stringify(vm);
-                if (sig !== this.sig) {
-                    this.sig = sig;
+
+                if (!this.hasRendered || sig !== this.sig) {
                     this.render(vm);
+                    this.sig = sig;
+                    this.hasRendered = true;
                 }
-                this.firstRender = false;
+
             } catch (error) {
+
                 this.failures++;
-                console.error('Error loading dashboard:', error);
-                if (!this.log.length) setText(this.els.subtitle, 'Failed to load dashboard data.');
+                console.error('Dashboard refresh failed:', error);
+
             } finally {
+
                 this.inFlight = false;
-                const multiplier = Math.min(1 + this.failures, MAX_BACKOFF_MULTIPLIER);
+
+                const multiplier = Math.min(
+                    1 + this.failures,
+                    MAX_BACKOFF_MULTIPLIER
+                );
+
                 this.schedule(REFRESH_MS * multiplier);
             }
         }
 
         render(vm) {
+
             this.buildUi(vm);
 
             const log = vm.DailyLog ?? [];
             const cards = vm.Cards ?? {};
+
             this.log = log;
+
             const animate = this.firstRender;
 
             for (const c of this.cards) {
-                this.renderCard(c, log, cards[c.key], animate);
+                this.renderCard(
+                    c,
+                    log,
+                    cards[c.key],
+                    animate
+                );
             }
+
             this.renderLog(log, cards, animate);
+
+            // Force chart redraw after new data.
+            this.chartKey = '';
+
             this.drawChart();
         }
 

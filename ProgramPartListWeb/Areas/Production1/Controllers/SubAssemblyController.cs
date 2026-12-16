@@ -210,7 +210,19 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
 
 
+        [HttpGet]
+        public async Task<ActionResult> GetPlanQuantity()
+        {
+            var planQuantity = await _prod.GetTheLatestPlanQuantity();
 
+            var latestShift = DateTime.Today;
+
+            return JsonSuccess(new
+            {
+                PlanQuantity = planQuantity,
+                LatestShift = DateTime.Today.ToString("yyyy-MM-dd")
+            });
+        }
 
 
         [HttpGet]
@@ -346,6 +358,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
                 });
             }
         }
+
 
 
 

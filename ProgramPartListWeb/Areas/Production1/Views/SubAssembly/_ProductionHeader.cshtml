@@ -29,7 +29,7 @@
         <div class="tv-topbar__text">
             <h1 class="tv-topbar__title">P1 Output Monitoring Dashboard</h1>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <p class="tv-topbar__subtitle" id="tv-subtitle">Loading…</p>
+                <p class="tv-topbar__subtitle" id="tv-subtitle">Monitoring of Daily, Target and Total Output</p>
                 <div style="display: none;" id="screenSizeBadge" class="screenSizeBadge" title="Screen / Viewport size">
                     🖥️ Screen: <strong id="screenSize">-- x --</strong>
                     &nbsp;|&nbsp;
@@ -55,8 +55,82 @@
 </header>
 
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
+<script type="module" asp-append-version="true">
+    import {
+        getMethod,
+        postMethod
+    } from '@Url.Content("~/Scripts/modules/index.js")';
+
+ async function fetchPlanQuantity() {
+    try {
+        const url = '@Url.Action("GetPlanQuantity", "SubAssembly", new { area = "Production1" })';
+
+        const response = await getMethod(url);
+
+
+        if (response.Success) {
+
+            // HANDLE JSON PROPERTY CASING
+            const data = response.data ?? response.Data;
+
+            if (!data) {
+                console.error('Response data is missing:', response);
+                return;
+            }
+
+            // DAILY TARGET
+            const planQty = data.PlanQuantity ?? data.planQuantity ?? 0;
+
+            document.getElementById("daily-targets").textContent =
+                Number(planQty).toLocaleString();
+
+            // LATEST SHIFT
+            const latestShift =
+                data.LatestShift ?? data.latestShift;
+
+            const latestShiftElement =
+                document.getElementById("latest-shift");
+
+            if (latestShift) {
+
+                // Parse yyyy-MM-dd without timezone shifting
+                const datePart = String(latestShift).substring(0, 10);
+                const [year, month, day] = datePart.split('-').map(Number);
+
+                const date = new Date(year, month - 1, day);
+
+                if (!isNaN(date.getTime())) {
+                    latestShiftElement.textContent =
+                        new Intl.DateTimeFormat('en-GB', {
+                            weekday: 'short',
+                            day: '2-digit',
+                            month: 'short'
+                        }).format(date).replace(',', '');
+                } else {
+                    latestShiftElement.textContent = '-';
+                }
+
+            } else {
+                latestShiftElement.textContent = '-';
+            }
+
+        } else {
+            document.getElementById("daily-targets").textContent = '00';
+            document.getElementById("latest-shift").textContent = '-';
+        }
+
+    } catch (error) {
+        console.error('Error fetching plan quantity:', error);
+    }
+}
+
+
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        // FETCH LATEST PLAN QUANTITY
+        await fetchPlanQuantity();
+
         const backBtn = document.getElementById('tv-back-btn');
 
         if (!backBtn) return;

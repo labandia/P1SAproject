@@ -360,5 +360,14 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
             return result > 0;  
         }
+
+        public Task<List<ProductionDailyOutput>> GetSubassemblyList()
+        {
+            return SqlDataAcess_Test.QueryAsync<ProductionDailyOutput>(
+                @"
+                SELECT *
+                FROM ProductionDailyOutput
+                ORDER BY ProductionDate DESC");
+        }
     }
 }

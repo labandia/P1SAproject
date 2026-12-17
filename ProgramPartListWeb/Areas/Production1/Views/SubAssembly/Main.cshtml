@@ -3,8 +3,6 @@
     ViewBag.Title = "Main";
     Layout = "~/Areas/Production1/Views/Shared/_ProductionDashboard.cshtml";
 
-
-
     var moldingUrl = Url.Action("MonitorDashboard", "SubAssembly",
         new { area = "Production1", id = 1 });
 
@@ -21,106 +19,420 @@
         new { area = "Production1" });
 }
 
-<iframe id="section-frame"
-        class="info-slide-frame"
-        src="@allUrl"
-        title="Production dashboard"
-        frameborder="0">
-</iframe>
+<style>
+    .main-dashboard-wrapper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
 
-@section Scripts {
-    <script>
-        (function () {
-            'use strict';
+    .info-slide-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 500px;
+        border: 0;
+        background: #101820;
+    }
 
-            var SECTIONS = [
-                {
-                    key: 'all',
-                    label: 'All',
-                    url: '@allUrl'
-                },
-                {
-                    key: 'molding',
-                    label: 'Molding',
-                    url: '@moldingUrl'
-                },
-                {
-                    key: 'press',
-                    label: 'Press',
-                    url: '@pressUrl'
-                },
-                {
-                    key: 'rotor',
-                    label: 'Rotor',
-                    url: '@rotorUrl'
-                },
-                {
-                    key: 'winding',
-                    label: 'Winding',
-                    url: '@windingUrl'
+    #footer-section-filters {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 99999;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        max-width: 95%;
+        padding: 8px 12px;
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+    .tv-filter-chip {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        padding: 10px 18px;
+        background: #263449;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .tv-filter-chip--active {
+        background: #2563eb;
+        border-color: #60a5fa;
+        color: #fff;
+    }
+
+    .tv-filter-chip:focus {
+        outline: 2px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+    #dashboard-status {
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        z-index: 999999;
+        padding: 6px 10px;
+        background: rgba(0, 0, 0, 0.75);
+        color: #fff;
+        font: 12px Arial, sans-serif;
+        border-radius: 5px;
+        pointer-events: none;
+    }
+
+    @@media (max-width: 600px) {
+        #footer-section-filters {
+            bottom: 5px;
+            gap: 5px;
+            padding: 6px;
+        }
+
+        .tv-filter-chip {
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="main-dashboard-wrapper">
+
+    <iframe id="section-frame"
+            class="info-slide-frame"
+            src="@allUrl"
+            title="Production dashboard"
+            frameborder="0"
+            scrolling="no">
+    </iframe>
+
+</div>
+
+<div id="dashboard-status">Loading dashboard...</div>
+
+
+
+
+<div id="tv-browser-test"
+     style="position:fixed;top:10px;left:10px;z-index:999999;
+            background:#111;color:#fff;padding:15px;
+            font:14px Arial;max-width:90%;white-space:pre-wrap;">
+    Checking dashboard browser...
+</div>
+
+<script>
+    (function () {
+        var output = document.getElementById('tv-browser-test');
+        var results = [];
+
+        function check(name, passed) {
+            results.push(
+                (passed ? 'PASS: ' : 'FAIL: ') + name
+            );
+        }
+
+        check('JavaScript', typeof window !== 'undefined');
+        check('ES Modules', 'noModule' in document.createElement('script'));
+        check('Fetch API', typeof window.fetch === 'function');
+        check('Promise', typeof window.Promise === 'function');
+        check('ResizeObserver', typeof window.ResizeObserver === 'function');
+        check('requestAnimationFrame',
+            typeof window.requestAnimationFrame === 'function');
+        check('matchMedia', typeof window.matchMedia === 'function');
+        check('Array.find', typeof Array.prototype.find === 'function');
+
+        output.textContent =
+            'DASHBOARD BROWSER TEST\n\n' +
+            'User Agent:\n' + navigator.userAgent +
+            '\n\n' + results.join('\n');
+    })();
+</script>
+
+
+
+
+<script>
+(function () {
+    'use strict';
+
+    /* =========================================
+       CONFIGURATION
+    ========================================= */
+
+    var SECTIONS = [
+        {
+            key: 'all',
+            label: 'All',
+            url: @Html.Raw(Json.Encode(allUrl))
+        },
+        {
+            key: 'molding',
+            label: 'Molding',
+            url: @Html.Raw(Json.Encode(moldingUrl))
+        },
+        {
+            key: 'press',
+            label: 'Press',
+            url: @Html.Raw(Json.Encode(pressUrl))
+        },
+        {
+            key: 'rotor',
+            label: 'Rotor',
+            url: @Html.Raw(Json.Encode(rotorUrl))
+        },
+        {
+            key: 'winding',
+            label: 'Winding',
+            url: @Html.Raw(Json.Encode(windingUrl))
+        }
+    ];
+
+    /* =========================================
+       ELEMENTS
+    ========================================= */
+
+    var frame = document.getElementById('section-frame');
+    var host = document.getElementById('footer-section-filters');
+    var status = document.getElementById('dashboard-status');
+
+    var buttons = [];
+    var currentSection = 'all';
+
+    if (!frame) {
+        console.error('Dashboard iframe not found.');
+        return;
+    }
+
+    /* =========================================
+       CREATE FILTER CONTAINER IF MISSING
+    ========================================= */
+
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'footer-section-filters';
+        document.body.appendChild(host);
+    }
+
+    /* =========================================
+       STATUS
+    ========================================= */
+
+    function setStatus(message) {
+        if (status) {
+            status.innerHTML = message;
+        }
+    }
+
+    /* =========================================
+       CLASS HELPERS
+       Compatible with older browsers
+    ========================================= */
+
+    function addClass(element, className) {
+        if (!element) return;
+
+        if (element.classList) {
+            element.classList.add(className);
+        } else {
+            var current = element.className || '';
+
+            if ((' ' + current + ' ').indexOf(' ' + className + ' ') === -1) {
+                element.className = current
+                    ? current + ' ' + className
+                    : className;
+            }
+        }
+    }
+
+    function removeClass(element, className) {
+        if (!element) return;
+
+        if (element.classList) {
+            element.classList.remove(className);
+        } else {
+            var current = element.className || '';
+            var classes = current.split(/\s+/);
+            var result = [];
+            var i;
+
+            for (i = 0; i < classes.length; i++) {
+                if (classes[i] && classes[i] !== className) {
+                    result.push(classes[i]);
                 }
-            ];
-
-            var frame = document.getElementById('section-frame');
-            var host = document.getElementById('footer-section-filters');
-
-            // Prevent errors if the expected elements are missing.
-            if (!frame || !host) {
-                console.error('Dashboard elements not found.', {
-                    frame: frame,
-                    host: host
-                });
-                return;
             }
 
-            var buttons = [];
+            element.className = result.join(' ');
+        }
+    }
 
-            function select(key) {
-                var section = SECTIONS.find(function (s) {
-                    return s.key === key;
-                });
+    /* =========================================
+       FIND SECTION
+       No Array.find()
+    ========================================= */
 
-                if (!section) return;
+    function getSection(key) {
+        var i;
 
-                if (frame.getAttribute('src') !== section.url) {
-                    frame.setAttribute('src', section.url);
-                }
+        for (i = 0; i < SECTIONS.length; i++) {
+            if (SECTIONS[i].key === key) {
+                return SECTIONS[i];
+            }
+        }
 
-                buttons.forEach(function (button) {
-                    var active = button.dataset.key === key;
+        return null;
+    }
 
-                    button.classList.toggle(
-                        'tv-filter-chip--active',
-                        active
-                    );
+    /* =========================================
+       UPDATE BUTTON STATE
+    ========================================= */
 
-                    button.setAttribute(
-                        'aria-pressed',
-                        active ? 'true' : 'false'
-                    );
-                });
+    function updateButtons(key) {
+        var i;
+        var button;
+        var active;
+
+        for (i = 0; i < buttons.length; i++) {
+            button = buttons[i];
+            active = button.getAttribute('data-key') === key;
+
+            if (active) {
+                addClass(button, 'tv-filter-chip--active');
+            } else {
+                removeClass(button, 'tv-filter-chip--active');
             }
 
-            SECTIONS.forEach(function (section) {
-                var button = document.createElement('button');
+            button.setAttribute(
+                'aria-pressed',
+                active ? 'true' : 'false'
+            );
+        }
+    }
 
-                button.type = 'button';
-                button.className = 'tv-filter-chip';
-                button.dataset.key = section.key;
-                button.textContent = section.label;
-                button.setAttribute('aria-pressed', 'false');
+    /* =========================================
+       SELECT SECTION
+    ========================================= */
 
+    function selectSection(key) {
+        var section = getSection(key);
+
+        if (!section) {
+            return;
+        }
+
+        currentSection = key;
+
+        updateButtons(key);
+
+        if (frame.getAttribute('src') !== section.url) {
+            setStatus('Loading ' + section.label + ' dashboard...');
+            frame.setAttribute('src', section.url);
+        } else {
+            setStatus(section.label + ' dashboard');
+        }
+    }
+
+    /* =========================================
+       CREATE BUTTONS
+    ========================================= */
+
+    function createButtons() {
+        var i;
+        var section;
+        var button;
+
+        host.innerHTML = '';
+        buttons = [];
+
+        for (i = 0; i < SECTIONS.length; i++) {
+            section = SECTIONS[i];
+
+            button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'tv-filter-chip';
+            button.setAttribute('data-key', section.key);
+            button.setAttribute('aria-pressed', 'false');
+            button.appendChild(
+                document.createTextNode(section.label)
+            );
+
+            (function (key) {
                 button.addEventListener('click', function () {
-                    select(section.key);
-                });
+                    selectSection(key);
+                }, false);
+            })(section.key);
 
-                host.appendChild(button);
-                buttons.push(button);
-            });
+            host.appendChild(button);
+            buttons.push(button);
+        }
+    }
 
-            // Initial selection
-            select('all');
+    /* =========================================
+       IFRAME LOAD EVENT
+    ========================================= */
 
-        })();
-    </script>
-}
+    frame.addEventListener('load', function () {
+        var currentUrl = frame.getAttribute('src');
+
+        setStatus('Dashboard loaded');
+
+        console.log('Dashboard iframe loaded:', currentUrl);
+
+        /*
+         * Same-origin diagnostic only.
+         * Cross-origin access may be blocked by the browser.
+         */
+
+        try {
+            var iframeDocument =
+                frame.contentWindow.document;
+
+            console.log(
+                'Iframe document state:',
+                iframeDocument.readyState
+            );
+
+            console.log(
+                'Iframe title:',
+                iframeDocument.title
+            );
+
+        } catch (error) {
+            console.log(
+                'Iframe document inspection unavailable:',
+                error.message
+            );
+        }
+    }, false);
+
+    /* =========================================
+       IFRAME ERROR EVENT
+    ========================================= */
+
+    frame.addEventListener('error', function () {
+        setStatus('Dashboard loading error');
+        console.error('Dashboard iframe error.');
+    }, false);
+
+    /* =========================================
+       INITIALIZE
+    ========================================= */
+
+    createButtons();
+
+    selectSection('all');
+
+})();
+</script>

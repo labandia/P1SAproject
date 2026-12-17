@@ -49,514 +49,1161 @@
 
     </div>
 
-<script type="module" asp-append-version="true">
+
+    <script type="module" asp-append-version="true">
     import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
 
-    const DASHBOARD_URL = '@Url.Action("ProductionDailyDashboard", "SubAssembly")';
-    const REFRESH_MS = 30000;
-    const REQUEST_TIMEOUT_MS = 15000;
-    const MAX_BACKOFF_MULTIPLIER = 4;
-    const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const DEPARTMENT_ID = Number(document.getElementById('tv-dashboard').dataset.departmentId);
-
-    const PALETTE = [
-        'var(--chart-frame)', 'var(--chart-impeller)', 'var(--chart-insulator)',
-        'var(--color-primary)', 'var(--color-secondary-container)'
-    ];
-
-    /* ---------- Formatters ---------- */
-    const NUM = new Intl.NumberFormat('en-US');
-    const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
-    const MON_SHORT = new Intl.DateTimeFormat('en-US', { month: 'short' });
-
-    /* ---------- Helpers ---------- */
-    const $ = id => document.getElementById(id);
-    const pad2 = n => String(n).padStart(2, '0');
-    const fmt = n => (n == null ? '-' : NUM.format(Number(n)));
-
-    // Handles ASP.NET "/Date(ms)/" values, ISO strings, and Date objects
-    function toDate(value) {
-        if (typeof value === 'string') {
-            const ms = /\/Date\((-?\d+)\)\//.exec(value);
-            if (ms) return new Date(Number(ms[1]));
-            const [y, m, d] = value.substring(0, 10).split('-').map(Number);
-            return new Date(y, m - 1, d);
-        }
-        return new Date(value);
-    }
-
-    const shortDate = value => {
-        const d = toDate(value);
-        return `${pad2(d.getDate())}-${MON_SHORT.format(d)}`;
-    };
-
-    const dayLabel = value => `${WEEKDAY.format(toDate(value))} ${shortDate(value)}`;
-
-    // Below 30 red, 30-49 orange, 50-79 yellow, 80+ green
-    function statusColor(pct) {
-        if (pct >= 80) return '#22C55E';
-        if (pct >= 50) return '#EAB308';
-        if (pct >= 30) return '#F97316';
-        return '#DC2626';
-    }
-
-    function setText(el, text) {
-        if (el && el.textContent !== text) el.textContent = text;
-    }
-
-    // Count-up runs only on the first render, never on refresh
-    function showNumber(el, target, suffix = '', animate = false) {
-        if (!el) return;
-        if (target == null || !animate || REDUCE_MOTION) {
-            setText(el, target == null ? '-' : fmt(target) + suffix);
-            return;
-        }
-        const start = performance.now();
-        const duration = 1200;
-        const step = now => {
-            const p = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - p, 3);
-            setText(el, NUM.format(Math.round(target * eased)) + suffix);
-            if (p < 1) requestAnimationFrame(step);
+    class ProductionDashboardController {
+        // ---------------------------------------------
+        // Configuration
+        // ---------------------------------------------
+        static CONFIG = {
+            dashboardUrl: '@Url.Action("ProductionDailyDashboard", "SubAssembly")',
+            refreshInterval: 30000,
+            requestTimeout: 15000,
+            maxBackoffMultiplier: 4,
+            palette: [
+                'var(--chart-frame)',
+                'var(--chart-impeller)',
+                'var(--chart-insulator)',
+                'var(--color-primary)',
+                'var(--color-secondary-container)'
+            ]
         };
-        requestAnimationFrame(step);
-    }
 
-    const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Request timed out')), ms);
-        promise.then(
-            v => { clearTimeout(timer); resolve(v); },
-            e => { clearTimeout(timer); reject(e); }
-        );
-    });
+        constructor(root) {
+            this.root = root;
 
-    /* ---------- Card markup ---------- */
-    function cardMarkup(s) {
-        return `
-    <article class="tv-card">
-        <header class="tv-card__header">
-            <div class="tv-card__title-group">
-                <span class="tv-card__dot" style="background-color: ${s.color};" aria-hidden="true"></span>
-                <h2 class="tv-card__title">${s.Title}</h2>
-            </div>
-            <span class="tv-badge" role="status" data-role="badge">-</span>
-        </header>
-        <div class="tv-card__achievement">
-            <div class="tv-card__achievement-row">
-                <span class="tv-card__achievement-label">Achievement Rate</span>
-                <span class="tv-card__achievement-value" data-role="pct">0%</span>
-            </div>
-            <div class="tv-progress">
-                <div class="tv-progress__bar" data-role="bar" style="width: 0%;"></div>
-            </div>
-        </div>
-        <div class="tv-card__metrics">
-            <div class="tv-metric">
-                <span class="tv-metric__label">Avg Output / Day</span>
-                <span class="tv-metric__value" data-role="avg">0</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Daily Target</span>
-                <span class="tv-metric__value tv-metric__value--target" data-role="target">0</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Total Output</span>
-                <span class="tv-metric__value" data-role="total">0</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Opening Inventory</span>
-                <span class="tv-metric__value" data-role="inventory">0</span>
-            </div>
-        </div>
-    </article>`;
-    }
+            this.departmentId = Number(root.dataset.departmentId);
 
-    /* ---------- Chart (pure function) ---------- */
-    function buildChartSvg(log, series, width, height, animate) {
-            // Only days where at least one station has output
-            const rows = log.filter(d =>
-                series.some(s => (d.Outputs[s.Key] ?? 0) !== 0)
-            );
-            if (!rows.length) return '';
+            this.state = {
+                stations: [],
+                cards: [],
+                dailyLog: [],
+                totalElements: {},
 
-            const fs = Math.max(9, Math.min(width / 55, height / 18));
-            const monoFs = Math.max(8, fs * 0.85);
+                stationKey: '',
+                dataSignature: '',
+                chartKey: '',
 
-            const padLeft = Math.round(monoFs * 3.6);
-            const padRight = Math.round(fs * 0.8);
-            const padTop = Math.round(fs * 1.2);
-            const padBottom = Math.round(fs * 2.8);
-            const plotW = width - padLeft - padRight;
-            const plotH = height - padTop - padBottom;
-            if (plotW <= 0 || plotH <= 0) return '';
+                chartAnimated: false,
+                firstRender: true,
+                hasRendered: false,
 
-            const baseY = padTop + plotH;
+                inFlight: false,
+                failures: 0,
+                timer: null,
 
-            let maxData = 0;
-            for (const r of rows) {
-                for (const s of series) maxData = Math.max(maxData, r.Outputs[s.Key] ?? 0);
-            }
-            const step = Math.max(1000, Math.ceil((maxData * 1.1) / 5 / 1000) * 1000);
-            const maxVal = step * 5;
-            const scaleY = v => padTop + plotH - (v / maxVal) * plotH;
-
-            let grid = '';
-            for (let i = 0; i <= 5; i++) {
-                const t = i * step;
-                const y = scaleY(t);
-                grid += `
-        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
-              style="stroke: var(--chart-grid)" stroke-width="1" stroke-dasharray="3 4" />
-        <text x="${padLeft - monoFs * 0.5}" y="${y + monoFs * 0.35}" text-anchor="end"
-              style="fill: var(--chart-text-muted)" font-family="Space Mono, monospace"
-              font-size="${monoFs}">${(t / 1000).toFixed(0)}k</text>`;
-            }
-
-            const n = series.length;
-            const groupW = plotW / rows.length;
-            const bw = Math.max(2, Math.min(40, Math.floor((groupW * 0.8) / n)));
-            const gap = n > 1 ? (bw >= 8 ? Math.max(1, Math.round(bw * 0.15)) : 1) : 0;
-            const rx = Math.min(3, bw / 4);
-            const labelEvery = Math.max(1, Math.ceil((fs * 4) / groupW));
-
-            let bars = '';
-            rows.forEach((d, i) => {
-                const cx = padLeft + i * groupW + groupW / 2;
-                const groupDelay = Math.min(i * 60, 1500);
-
-                // Draw only the stations that have a value on this day, centered in the group
-                const active = series.filter(s => (d.Outputs[s.Key] ?? 0) !== 0);
-                const k = active.length;
-                const totalGroupW = bw * k + gap * (k - 1);
-                const startX = cx - totalGroupW / 2;
-
-                active.forEach((s, j) => {
-                    const x = startX + j * (bw + gap);
-                    const y = scaleY(d.Outputs[s.Key] ?? 0);
-                    bars += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}"
-              height="${Math.max(0, baseY - y)}" rx="${rx}"
-              style="fill: ${s.color}; --bar-delay: ${groupDelay + j * 120}ms" />`;
-                });
-
-                if (i % labelEvery === 0) {
-                    bars += `<text class="chart-label" x="${cx}" y="${baseY + fs * 1.9}" text-anchor="middle"
-              font-family="PT Sans, sans-serif" font-size="${fs}" font-weight="700"
-              style="fill: var(--chart-text); --label-delay: ${groupDelay + 400}ms">${shortDate(d.ProductionDate)}</text>`;
-                }
-            });
-
-            return `
-    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="Daily output chart" class="${animate ? '' : 'is-static'}">
-        ${grid}
-        <line x1="${padLeft}" y1="${baseY}" x2="${width - padRight}" y2="${baseY}"
-              style="stroke: var(--chart-grid)" stroke-width="1.5" />
-        <g>${bars}</g>
-    </svg>`;
-        }
-
-    /* ---------- Controller ---------- */
-    class MonitorDashboard {
-        constructor() {
-            this.series = [];
-            this.cards = [];
-            this.totalEls = {};
-
-            this.uiKey = '';
-            this.log = [];
-            this.sig = '';
-            this.chartKey = '';
-
-            this.chartAnimated = false;
-            this.firstRender = true;
-            this.hasRendered = false;
-
-            this.inFlight = false;
-            this.refreshPending = false;
-            this.failures = 0;
-            this.timer = null;
-
-            this.els = {
-                subtitle: $('chart-subtitle'),
-                chartTitle: $('chart-title'),
-                chartBox: $('tv-chart-container'),
-                logBody: $('tv-daily-log-body')
+                resizeFrame: 0
             };
-        }
 
-        // Builds cards, legend, and table columns from the server's station list.
-        // Runs only when the list of stations changes.
-        buildUi(vm) {
-            const key = vm.Stations.map(s => s.Key).join('|');
-            if (key === this.uiKey) return;
-            this.uiKey = key;
-            this.chartKey = '';
+            this.elements = {
+                stations: this.getElement('tv-stations'),
+                chartTitle: this.getElement('chart-title'),
+                chartSubtitle: this.getElement('chart-subtitle'),
+                chartLegend: this.getElement('chart-legend'),
+                chartBox: this.getElement('tv-chart-container'),
 
-            this.series = vm.Stations.map((s, i) => ({ ...s, color: PALETTE[i % PALETTE.length] }));
+                logRange: this.getElement('log-range'),
+                logHead: this.getElement('tv-log-head'),
+                logBody: this.getElement('tv-daily-log-body'),
+                logFoot: this.getElement('tv-log-foot'),
 
-            const stations = $('tv-stations');
-            stations.style.gridTemplateColumns = `repeat(${this.series.length}, minmax(0, 1fr))`;
-            stations.innerHTML = '';
-            this.cards = this.series.map(s => {
-                const wrap = document.createElement('div');
-                wrap.innerHTML = cardMarkup(s);
-                const el = wrap.firstElementChild;
-                stations.appendChild(el);
+                backButton: this.getElement('tv-back-btn')
+            };
 
-                const q = role => el.querySelector(`[data-role="${role}"]`);
-                return {
-                    key: s.Key,
-                    badge: q('badge'),
-                    pct: q('pct'),
-                    bar: q('bar'),
-                    avg: q('avg'),
-                    target: q('target'),
-                    total: q('total'),
-                    inventory: q('inventory')
-                };
+            this.numberFormat = new Intl.NumberFormat('en-US');
+
+            this.weekdayFormat = new Intl.DateTimeFormat('en-US', {
+                weekday: 'short'
             });
 
-            $('chart-legend').innerHTML = this.series.map(s => `
-                <div class="tv-chart-legend__item">
-                    <span class="tv-chart-legend__swatch" style="background-color: ${s.color};" aria-hidden="true"></span>
-                    <span class="tv-chart-legend__label">${s.Title}</span>
-                </div>`).join('');
+            this.monthFormat = new Intl.DateTimeFormat('en-US', {
+                month: 'short'
+            });
 
-            $('tv-log-head').innerHTML = `<tr>
-                <th scope="col">Date</th>
-                ${this.series.map(s => `<th scope="col">${s.Title}</th>`).join('')}
-            </tr>`;
+            this.reduceMotion =
+                window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
-            const foot = $('tv-log-foot');
-            foot.innerHTML = `<tr>
-                <td>Total</td>
-                ${this.series.map(s => `<td class="numeric" data-total="${s.Key}">0</td>`).join('')}
-            </tr>`;
+            this.resizeObserver = null;
 
-            this.totalEls = {};
-            for (const s of this.series) {
-                this.totalEls[s.Key] = foot.querySelector(`[data-total="${s.Key}"]`);
-            }
+            // Keep references to event handlers for cleanup.
+            this.handleResize = this.handleResize.bind(this);
+            this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+            this.handleBackButton = this.handleBackButton.bind(this);
         }
 
-        start() {
+        // ---------------------------------------------
+        // Initialization
+        // ---------------------------------------------
+        init() {
+            if (!this.root) return;
+
             this.updateScreenSize();
-            window.addEventListener('resize', () => this.updateScreenSize());
-
-            const backBtn = $('tv-back-btn');
-            backBtn?.addEventListener('click', () => {
-                window.location.href = backBtn.dataset.url;
-            });
-
-            let raf = 0;
-            new ResizeObserver(() => {
-                cancelAnimationFrame(raf);
-                raf = requestAnimationFrame(() => this.drawChart());
-            }).observe(this.els.chartBox);
-
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) {
-                    clearTimeout(this.timer);
-                    this.refresh();
-                }
-            });
+            this.bindEvents();
+            this.observeChart();
 
             this.refresh();
         }
 
-        updateScreenSize() {
-            const screenEl = $('screenSize');
-            const viewportEl = $('viewportSize');
-            if (screenEl) screenEl.textContent = `${window.screen.width} x ${window.screen.height}`;
-            if (viewportEl) viewportEl.textContent = `${window.innerWidth} x ${window.innerHeight}`;
+        bindEvents() {
+            window.addEventListener('resize', this.handleResize);
+
+            document.addEventListener(
+                'visibilitychange',
+                this.handleVisibilityChange
+            );
+
+            this.elements.backButton?.addEventListener(
+                'click',
+                this.handleBackButton
+            );
         }
 
-        schedule(delay = REFRESH_MS) {
-            clearTimeout(this.timer);
+        observeChart() {
+            const chartBox = this.elements.chartBox;
+
+            if (!chartBox) return;
+
+            if ('ResizeObserver' in window) {
+                this.resizeObserver = new ResizeObserver(() => {
+                    cancelAnimationFrame(this.state.resizeFrame);
+
+                    this.state.resizeFrame = requestAnimationFrame(() => {
+                        this.drawChart();
+                    });
+                });
+
+                this.resizeObserver.observe(chartBox);
+            } else {
+                window.addEventListener('resize', this.handleResize);
+            }
+        }
+
+        destroy() {
+            clearTimeout(this.state.timer);
+
+            window.removeEventListener('resize', this.handleResize);
+
+            document.removeEventListener(
+                'visibilitychange',
+                this.handleVisibilityChange
+            );
+
+            this.elements.backButton?.removeEventListener(
+                'click',
+                this.handleBackButton
+            );
+
+            this.resizeObserver?.disconnect();
+
+            cancelAnimationFrame(this.state.resizeFrame);
+        }
+
+        // ---------------------------------------------
+        // Event handlers
+        // ---------------------------------------------
+        handleResize() {
+            this.updateScreenSize();
+
+            cancelAnimationFrame(this.state.resizeFrame);
+
+            this.state.resizeFrame = requestAnimationFrame(() => {
+                this.drawChart();
+            });
+        }
+
+        handleVisibilityChange() {
+            if (document.hidden) {
+                clearTimeout(this.state.timer);
+                return;
+            }
+
+            clearTimeout(this.state.timer);
+            this.refresh();
+        }
+
+        handleBackButton() {
+            const url = this.elements.backButton?.dataset.url;
+
+            if (url) {
+                window.location.href = url;
+            }
+        }
+
+        updateScreenSize() {
+            const screenElement = document.getElementById('screenSize');
+            const viewportElement = document.getElementById('viewportSize');
+
+            if (screenElement) {
+                screenElement.textContent =
+                    `${window.screen.width} x ${window.screen.height}`;
+            }
+
+            if (viewportElement) {
+                viewportElement.textContent =
+                    `${window.innerWidth} x ${window.innerHeight}`;
+            }
+        }
+
+        // ---------------------------------------------
+        // General helpers
+        // ---------------------------------------------
+        getElement(id) {
+            return document.getElementById(id);
+        }
+
+        setText(element, value) {
+            if (!element) return;
+
+            const text = String(value ?? '');
+
+            if (element.textContent !== text) {
+                element.textContent = text;
+            }
+        }
+
+        formatNumber(value) {
+            if (value == null || Number.isNaN(Number(value))) {
+                return '-';
+            }
+
+            return this.numberFormat.format(Number(value));
+        }
+
+        pad2(value) {
+            return String(value).padStart(2, '0');
+        }
+
+        escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => {
+                const entities = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                };
+
+                return entities[character];
+            });
+        }
+
+        toDate(value) {
+            if (value instanceof Date) {
+                return value;
+            }
+
+            if (typeof value === 'string') {
+                const aspNetDate = /\/Date\((-?\d+)\)\//.exec(value);
+
+                if (aspNetDate) {
+                    return new Date(Number(aspNetDate[1]));
+                }
+
+                // Treat yyyy-MM-dd as a local calendar date.
+                const datePart = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+
+                if (datePart) {
+                    return new Date(
+                        Number(datePart[1]),
+                        Number(datePart[2]) - 1,
+                        Number(datePart[3])
+                    );
+                }
+            }
+
+            return new Date(value);
+        }
+
+        shortDate(value) {
+            const date = this.toDate(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return '-';
+            }
+
+            return `${this.pad2(date.getDate())}-${this.monthFormat.format(date)}`;
+        }
+
+        dayLabel(value) {
+            const date = this.toDate(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return '-';
+            }
+
+            return `${this.weekdayFormat.format(date)} ${this.shortDate(value)}`;
+        }
+
+        statusColor(percentage) {
+            if (percentage >= 80) return '#22C55E';
+            if (percentage >= 50) return '#EAB308';
+            if (percentage >= 30) return '#F97316';
+
+            return '#DC2626';
+        }
+
+        withTimeout(promise, milliseconds) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                    reject(new Error('Request timed out'));
+                }, milliseconds);
+
+                promise.then(
+                    result => {
+                        clearTimeout(timer);
+                        resolve(result);
+                    },
+                    error => {
+                        clearTimeout(timer);
+                        reject(error);
+                    }
+                );
+            });
+        }
+
+        // ---------------------------------------------
+        // Number animation
+        // ---------------------------------------------
+        showNumber(element, target, suffix = '', animate = false) {
+            if (!element) return;
+
+            if (
+                target == null ||
+                !Number.isFinite(Number(target)) ||
+                !animate ||
+                this.reduceMotion
+            ) {
+                this.setText(
+                    element,
+                    target == null ? '-' : this.formatNumber(target) + suffix
+                );
+
+                return;
+            }
+
+            const numericTarget = Number(target);
+            const startTime = performance.now();
+            const duration = 1200;
+
+            const step = now => {
+                const progress = Math.min(
+                    (now - startTime) / duration,
+                    1
+                );
+
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(numericTarget * eased);
+
+                this.setText(
+                    element,
+                    this.numberFormat.format(current) + suffix
+                );
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            };
+
+            requestAnimationFrame(step);
+        }
+
+        // ---------------------------------------------
+        // Auto refresh
+        // ---------------------------------------------
+        scheduleRefresh(delay = ProductionDashboardController.CONFIG.refreshInterval) {
+            clearTimeout(this.state.timer);
 
             if (document.hidden) return;
 
-            this.timer = setTimeout(() => {
+            this.state.timer = setTimeout(() => {
                 this.refresh();
             }, delay);
         }
 
         async refresh() {
-
-            if (this.inFlight) return;
+            if (this.state.inFlight) return;
 
             if (document.hidden) {
-                this.schedule(REFRESH_MS);
                 return;
             }
 
-            this.inFlight = true;
-            clearTimeout(this.timer);
+            this.state.inFlight = true;
+
+            clearTimeout(this.state.timer);
 
             try {
                 const now = new Date();
 
-                const vm = await withTimeout(
-                    getMethod(DASHBOARD_URL, {
-                        departmentId: DEPARTMENT_ID,
-                        year: now.getFullYear(),
-                        month: now.getMonth() + 1,
-                        _: Date.now()          // forces a new URL each refresh
-                    }),
-                    REQUEST_TIMEOUT_MS
+                const response = await this.withTimeout(
+                    getMethod(
+                        ProductionDashboardController.CONFIG.dashboardUrl,
+                        {
+                            departmentId: this.departmentId,
+                            year: now.getFullYear(),
+                            month: now.getMonth() + 1,
+                            _: Date.now()
+                        }
+                    ),
+                    ProductionDashboardController.CONFIG.requestTimeout
                 );
 
-                if (!vm) {
+                if (!response) {
                     throw new Error('Empty dashboard response.');
                 }
 
-                this.failures = 0;
+                if (!Array.isArray(response.Stations)) {
+                    throw new Error('Invalid dashboard response: Stations is missing.');
+                }
 
-                setText(
-                    this.els.subtitle,
-                    vm.HasData ? '' : 'No required targets found for this month.'
-                );
+                this.state.failures = 0;
 
-                setText(
-                    this.els.chartTitle,
-                    `${vm.DepartmentName} Daily Output Trend`
-                );
+                this.updateHeader(response);
 
-                const sig = JSON.stringify(vm);
+                const signature = JSON.stringify(response);
 
-                if (!this.hasRendered || sig !== this.sig) {
-                    this.render(vm);
-                    this.sig = sig;
-                    this.hasRendered = true;
+                if (
+                    !this.state.hasRendered ||
+                    signature !== this.state.dataSignature
+                ) {
+                    this.render(response);
+
+                    this.state.dataSignature = signature;
+                    this.state.hasRendered = true;
                 }
 
             } catch (error) {
+                this.state.failures++;
 
-                this.failures++;
                 console.error('Dashboard refresh failed:', error);
 
             } finally {
-
-                this.inFlight = false;
+                this.state.inFlight = false;
 
                 const multiplier = Math.min(
-                    1 + this.failures,
-                    MAX_BACKOFF_MULTIPLIER
+                    1 + this.state.failures,
+                    ProductionDashboardController.CONFIG.maxBackoffMultiplier
                 );
 
-                this.schedule(REFRESH_MS * multiplier);
+                this.scheduleRefresh(
+                    ProductionDashboardController.CONFIG.refreshInterval * multiplier
+                );
             }
         }
 
-        render(vm) {
+        updateHeader(viewModel) {
+            this.setText(
+                this.elements.chartSubtitle,
+                viewModel.HasData
+                    ? ''
+                    : 'No required targets found for this month.'
+            );
 
-            this.buildUi(vm);
+            this.setText(
+                this.elements.chartTitle,
+                `${viewModel.DepartmentName ?? ''} Daily Output Trend`
+            );
+        }
 
-            const log = vm.DailyLog ?? [];
-            const cards = vm.Cards ?? {};
+        // ---------------------------------------------
+        // Build dynamic station UI
+        // ---------------------------------------------
+        buildUI(viewModel) {
+            const stations = viewModel.Stations ?? [];
 
-            this.log = log;
+            const stationKey = stations
+                .map(station => station.Key)
+                .join('|');
 
-            const animate = this.firstRender;
+            // Rebuild only when the station list changes.
+            if (stationKey === this.state.stationKey) {
+                return;
+            }
 
-            for (const c of this.cards) {
-                this.renderCard(
-                    c,
+            this.state.stationKey = stationKey;
+            this.state.chartKey = '';
+            this.state.chartAnimated = false;
+
+            this.state.stations = stations.map((station, index) => ({
+                ...station,
+                color:
+                    ProductionDashboardController.CONFIG.palette[
+                        index % ProductionDashboardController.CONFIG.palette.length
+                    ]
+            }));
+
+            this.buildStationCards();
+            this.buildChartLegend();
+            this.buildLogHeaders();
+            this.buildLogFooter();
+        }
+
+        // ---------------------------------------------
+        // Station cards
+        // ---------------------------------------------
+        getCardMarkup(station) {
+            const title = this.escapeHTML(station.Title);
+            const color = this.escapeHTML(station.color);
+
+            return `
+                <article class="tv-card">
+                    <header class="tv-card__header">
+                        <div class="tv-card__title-group">
+                            <span
+                                class="tv-card__dot"
+                                style="background-color: ${color};"
+                                aria-hidden="true">
+                            </span>
+
+                            <h2 class="tv-card__title">${title}</h2>
+                        </div>
+
+                        <span
+                            class="tv-badge"
+                            role="status"
+                            data-role="badge">-</span>
+                    </header>
+
+                    <div class="tv-card__achievement">
+                        <div class="tv-card__achievement-row">
+                            <span class="tv-card__achievement-label">
+                                Achievement Rate
+                            </span>
+
+                            <span
+                                class="tv-card__achievement-value"
+                                data-role="pct">0%</span>
+                        </div>
+
+                        <div class="tv-progress">
+                            <div
+                                class="tv-progress__bar"
+                                data-role="bar"
+                                style="width: 0%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tv-card__metrics">
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">
+                                Avg Output / Day
+                            </span>
+
+                            <span
+                                class="tv-metric__value"
+                                data-role="avg">0</span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">
+                                Daily Target
+                            </span>
+
+                            <span
+                                class="tv-metric__value tv-metric__value--target"
+                                data-role="target">0</span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">
+                                Total Output
+                            </span>
+
+                            <span
+                                class="tv-metric__value"
+                                data-role="total">0</span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">
+                                Opening Inventory
+                            </span>
+
+                            <span
+                                class="tv-metric__value"
+                                data-role="inventory">0</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        buildStationCards() {
+            const container = this.elements.stations;
+
+            if (!container) return;
+
+            const stations = this.state.stations;
+
+            container.style.gridTemplateColumns =
+                `repeat(${stations.length}, minmax(0, 1fr))`;
+
+            container.innerHTML = '';
+
+            this.state.cards = stations.map(station => {
+                const wrapper = document.createElement('div');
+
+                wrapper.innerHTML = this.getCardMarkup(station);
+
+                const element = wrapper.firstElementChild;
+
+                container.appendChild(element);
+
+                const getRole = role =>
+                    element.querySelector(`[data-role="${role}"]`);
+
+                return {
+                    key: station.Key,
+                    badge: getRole('badge'),
+                    pct: getRole('pct'),
+                    bar: getRole('bar'),
+                    avg: getRole('avg'),
+                    target: getRole('target'),
+                    total: getRole('total'),
+                    inventory: getRole('inventory')
+                };
+            });
+        }
+
+        // ---------------------------------------------
+        // Chart legend
+        // ---------------------------------------------
+        buildChartLegend() {
+            const legend = this.elements.chartLegend;
+
+            if (!legend) return;
+
+            legend.innerHTML = this.state.stations.map(station => `
+                <div class="tv-chart-legend__item">
+                    <span
+                        class="tv-chart-legend__swatch"
+                        style="background-color: ${this.escapeHTML(station.color)};"
+                        aria-hidden="true">
+                    </span>
+
+                    <span class="tv-chart-legend__label">
+                        ${this.escapeHTML(station.Title)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ---------------------------------------------
+        // Dynamic log table
+        // ---------------------------------------------
+        buildLogHeaders() {
+            const head = this.elements.logHead;
+
+            if (!head) return;
+
+            head.innerHTML = `
+                <tr>
+                    <th scope="col">Date</th>
+
+                    ${this.state.stations.map(station => `
+                        <th scope="col">
+                            ${this.escapeHTML(station.Title)}
+                        </th>
+                    `).join('')}
+                </tr>
+            `;
+        }
+
+        buildLogFooter() {
+            const foot = this.elements.logFoot;
+
+            if (!foot) return;
+
+            foot.innerHTML = `
+                <tr>
+                    <td>Total</td>
+
+                    ${this.state.stations.map(station => `
+                        <td
+                            class="numeric"
+                            data-total="${this.escapeHTML(station.Key)}">
+                            0
+                        </td>
+                    `).join('')}
+                </tr>
+            `;
+
+            this.state.totalElements = {};
+
+            // Map footer cells without constructing selectors from station keys.
+            foot.querySelectorAll('[data-total]').forEach(element => {
+                this.state.totalElements[element.dataset.total] = element;
+            });
+        }
+
+        // ---------------------------------------------
+        // Main render
+        // ---------------------------------------------
+        render(viewModel) {
+            this.buildUI(viewModel);
+
+            const log = viewModel.DailyLog ?? [];
+            const cards = viewModel.Cards ?? {};
+
+            this.state.dailyLog = log;
+
+            const animate = this.state.firstRender;
+
+            this.renderStationCards(log, cards, animate);
+            this.renderDailyLog(log, cards, animate);
+
+            // Redraw chart using the latest data.
+            this.state.chartKey = '';
+
+            this.drawChart();
+
+            // Count-up and chart entrance animations only happen once.
+            this.state.firstRender = false;
+        }
+
+        // ---------------------------------------------
+        // Render station card values
+        // ---------------------------------------------
+        renderStationCards(log, cards, animate) {
+            for (const cardElement of this.state.cards) {
+                const cardData = cards[cardElement.key];
+
+                if (!cardData) continue;
+
+                this.renderStationCard(
+                    cardElement,
                     log,
-                    cards[c.key],
+                    cardData,
                     animate
                 );
             }
-
-            this.renderLog(log, cards, animate);
-
-            // Force chart redraw after new data.
-            this.chartKey = '';
-
-            this.drawChart();
         }
 
-        renderCard(c, log, card, animate) {
-            if (!card) return;
-
+        renderStationCard(element, log, card, animate) {
             const latest = log[log.length - 1];
-            const prev = log[log.length - 2];
+            const previous = log[log.length - 2];
 
             if (latest) {
-                const value = latest.Outputs[c.key] ?? 0;
-                const delta = value - (prev ? (prev.Outputs[c.key] ?? 0) : 0);
-                setText(c.badge, `${fmt(value)} (${delta >= 0 ? '+' : ''}${fmt(delta)})`);
+                const currentValue =
+                    latest.Outputs?.[element.key] ?? 0;
+
+                const previousValue = previous
+                    ? previous.Outputs?.[element.key] ?? 0
+                    : 0;
+
+                const delta = currentValue - previousValue;
+
+                this.setText(
+                    element.badge,
+                    `${this.formatNumber(currentValue)} (${delta >= 0 ? '+' : ''}${this.formatNumber(delta)})`
+                );
             } else {
-                setText(c.badge, '-');
+                this.setText(element.badge, '-');
             }
 
-            const pct = Number(card.Achievement ?? 0);
-            showNumber(c.pct, pct, '%', animate);
+            const percentage = Number(card.Achievement ?? 0);
 
-            c.bar.style.backgroundColor = statusColor(pct);
-            c.bar.style.width = Math.min(Math.max(pct, 0), 100) + '%';
-
-            showNumber(c.avg, card.AveragePerDay, '', animate);
-            showNumber(c.target, card.DailyTarget, '', animate);
-            showNumber(c.total, card.DailyOutput, '', animate);
-            showNumber(c.inventory, card.Inventory, '', animate);
-        }
-
-        renderLog(log, cards, animate) {
-            const hit = (value, target) =>
-                (target != null && value >= target) ? 'numeric--hit' : '';
-
-            // Skip days where no station has a value (null or 0)
-            const visibleRows = log.filter(row =>
-                this.series.some(s => (row.Outputs[s.Key] ?? 0) !== 0)
+            this.showNumber(
+                element.pct,
+                percentage,
+                '%',
+                animate
             );
 
-            this.els.logBody.innerHTML = visibleRows.map((row, idx) => `
-        <tr${animate ? ` class="log-row-anim" style="animation-delay: ${Math.min(idx * 60, 1500)}ms"` : ''}>
-            <td>${dayLabel(row.ProductionDate)}</td>
-            ${this.series.map(s => {
-                const value = row.Outputs[s.Key] ?? 0;
-                const target = cards[s.Key]?.DailyTarget;
+            if (element.bar) {
+                element.bar.style.backgroundColor =
+                    this.statusColor(percentage);
 
-                if (!value) {
-                    return `<td class="numeric"></td>`;
-                }
+                element.bar.style.width =
+                    `${Math.min(Math.max(percentage, 0), 100)}%`;
+            }
 
-                return `<td class="numeric ${hit(value, target)}">${fmt(value)}</td>`;
-            }).join('')}
-        </tr>`).join('');
+            this.showNumber(
+                element.avg,
+                card.AveragePerDay,
+                '',
+                animate
+            );
 
-            for (const s of this.series) {
-                showNumber(this.totalEls[s.Key], cards[s.Key]?.DailyOutput, '', animate);
+            this.showNumber(
+                element.target,
+                card.DailyTarget,
+                '',
+                animate
+            );
+
+            this.showNumber(
+                element.total,
+                card.DailyOutput,
+                '',
+                animate
+            );
+
+            this.showNumber(
+                element.inventory,
+                card.Inventory,
+                '',
+                animate
+            );
+        }
+
+        // ---------------------------------------------
+        // Render daily production log
+        // ---------------------------------------------
+        renderDailyLog(log, cards, animate) {
+            const body = this.elements.logBody;
+
+            if (!body) return;
+
+            const hitClass = (value, target) => {
+                return target != null && value >= target
+                    ? 'numeric--hit'
+                    : '';
+            };
+
+            // Skip days where every station has zero or null output.
+            const visibleRows = log.filter(row =>
+                this.state.stations.some(station =>
+                    (row.Outputs?.[station.Key] ?? 0) !== 0
+                )
+            );
+
+            body.innerHTML = visibleRows.map((row, index) => {
+                const animationClass = animate
+                    ? ' class="log-row-anim"'
+                    : '';
+
+                const animationStyle = animate
+                    ? ` style="animation-delay: ${Math.min(index * 60, 1500)}ms"`
+                    : '';
+
+                const columns = this.state.stations.map(station => {
+                    const value =
+                        row.Outputs?.[station.Key] ?? 0;
+
+                    const target =
+                        cards[station.Key]?.DailyTarget;
+
+                    if (!value) {
+                        return '<td class="numeric"></td>';
+                    }
+
+                    return `
+                        <td class="numeric ${hitClass(value, target)}">
+                            ${this.formatNumber(value)}
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr${animationClass}${animationStyle}>
+                        <td>${this.escapeHTML(this.dayLabel(row.ProductionDate))}</td>
+                        ${columns}
+                    </tr>
+                `;
+            }).join('');
+
+            // Update footer totals.
+            for (const station of this.state.stations) {
+                const totalElement =
+                    this.state.totalElements[station.Key];
+
+                this.showNumber(
+                    totalElement,
+                    cards[station.Key]?.DailyOutput,
+                    '',
+                    animate
+                );
             }
         }
 
+        // ---------------------------------------------
+        // Chart rendering
+        // ---------------------------------------------
         drawChart() {
-            const box = this.els.chartBox;
-            const log = this.log;
+            const box = this.elements.chartBox;
+
+            if (!box) return;
+
+            const log = this.state.dailyLog;
 
             if (!log.length) {
-                if (this.chartKey !== 'empty') {
-                    box.innerHTML = '<p class="tv-chart-empty">No production data for this month.</p>';
-                    this.chartKey = 'empty';
+                if (this.state.chartKey !== 'empty') {
+                    box.innerHTML = `
+                        <p class="tv-chart-empty">
+                            No production data for this month.
+                        </p>
+                    `;
+
+                    this.state.chartKey = 'empty';
                 }
+
                 return;
             }
 
             const width = box.clientWidth;
             const height = box.clientHeight;
-            if (width < 40 || height < 40) return;
 
-            const key = `${width}x${height}|${this.uiKey}|${this.sig}`;
-            if (key === this.chartKey) return;
-            this.chartKey = key;
+            if (width < 40 || height < 40) {
+                return;
+            }
 
-            box.innerHTML = buildChartSvg(log, this.series, width, height, !this.chartAnimated);
-            this.chartAnimated = true;
+            const key =
+                `${width}x${height}|${this.state.stationKey}|${this.state.dataSignature}`;
+
+            if (key === this.state.chartKey) {
+                return;
+            }
+
+            const svg = this.buildChartSvg(
+                log,
+                this.state.stations,
+                width,
+                height,
+                !this.state.chartAnimated
+            );
+
+            box.innerHTML = svg || `
+                <p class="tv-chart-empty">
+                    No production data for this month.
+                </p>
+            `;
+
+            this.state.chartKey = key;
+            this.state.chartAnimated = true;
+        }
+
+        // ---------------------------------------------
+        // Build chart SVG
+        // ---------------------------------------------
+        buildChartSvg(log, stations, width, height, animate) {
+            // Only include days where at least one station has output.
+            const rows = log.filter(day =>
+                stations.some(station =>
+                    (day.Outputs?.[station.Key] ?? 0) !== 0
+                )
+            );
+
+            if (!rows.length) return '';
+
+            const fontSize = Math.max(
+                9,
+                Math.min(width / 55, height / 18)
+            );
+
+            const monoFontSize = Math.max(8, fontSize * 0.85);
+
+            const paddingLeft = Math.round(monoFontSize * 3.6);
+            const paddingRight = Math.round(fontSize * 0.8);
+            const paddingTop = Math.round(fontSize * 1.2);
+            const paddingBottom = Math.round(fontSize * 2.8);
+
+            const plotWidth =
+                width - paddingLeft - paddingRight;
+
+            const plotHeight =
+                height - paddingTop - paddingBottom;
+
+            if (plotWidth <= 0 || plotHeight <= 0) {
+                return '';
+            }
+
+            const baseY = paddingTop + plotHeight;
+
+            // Find the maximum output.
+            let maxData = 0;
+
+            for (const row of rows) {
+                for (const station of stations) {
+                    maxData = Math.max(
+                        maxData,
+                        row.Outputs?.[station.Key] ?? 0
+                    );
+                }
+            }
+
+            const step = Math.max(
+                1000,
+                Math.ceil((maxData * 1.1) / 5 / 1000) * 1000
+            );
+
+            const maxValue = step * 5;
+
+            const scaleY = value =>
+                paddingTop + plotHeight - (value / maxValue) * plotHeight;
+
+            // -----------------------------------------
+            // Horizontal grid lines
+            // -----------------------------------------
+            let grid = '';
+
+            for (let index = 0; index <= 5; index++) {
+                const value = index * step;
+                const y = scaleY(value);
+
+                grid += `
+                    <line
+                        x1="${paddingLeft}"
+                        y1="${y}"
+                        x2="${width - paddingRight}"
+                        y2="${y}"
+                        style="stroke: var(--chart-grid)"
+                        stroke-width="1"
+                        stroke-dasharray="3 4">
+                    </line>
+
+                    <text
+                        x="${paddingLeft - monoFontSize * 0.5}"
+                        y="${y + monoFontSize * 0.35}"
+                        text-anchor="end"
+                        style="fill: var(--chart-text-muted)"
+                        font-family="Space Mono, monospace"
+                        font-size="${monoFontSize}">
+                        ${(value / 1000).toFixed(0)}k
+                    </text>
+                `;
+            }
+
+            // -----------------------------------------
+            // Bar dimensions
+            // -----------------------------------------
+            const stationCount = stations.length;
+            const groupWidth = plotWidth / rows.length;
+
+            const barWidth = Math.max(
+                2,
+                Math.min(
+                    40,
+                    Math.floor((groupWidth * 0.8) / stationCount)
+                )
+            );
+
+            const gap = stationCount > 1
+                ? (barWidth >= 8
+                    ? Math.max(1, Math.round(barWidth * 0.15))
+                    : 1)
+                : 0;
+
+            const radius = Math.min(3, barWidth / 4);
+
+            const labelEvery = Math.max(
+                1,
+                Math.ceil((fontSize * 4) / groupWidth)
+            );
+
+            // -----------------------------------------
+            // Bars and date labels
+            // -----------------------------------------
+            let bars = '';
+
+            rows.forEach((day, index) => {
+                const centerX =
+                    paddingLeft + index * groupWidth + groupWidth / 2;
+
+                const groupDelay = Math.min(index * 60, 1500);
+
+                const activeStations = stations.filter(station =>
+                    (day.Outputs?.[station.Key] ?? 0) !== 0
+                );
+
+                const activeCount = activeStations.length;
+
+                const totalGroupWidth =
+                    barWidth * activeCount + gap * (activeCount - 1);
+
+                const startX =
+                    centerX - totalGroupWidth / 2;
+
+                activeStations.forEach((station, stationIndex) => {
+                    const value =
+                        day.Outputs?.[station.Key] ?? 0;
+
+                    const x =
+                        startX + stationIndex * (barWidth + gap);
+
+                    const y = scaleY(value);
+
+                    bars += `
+                        <rect
+                            class="chart-bar"
+                            x="${x}"
+                            y="${y}"
+                            width="${barWidth}"
+                            height="${Math.max(0, baseY - y)}"
+                            rx="${radius}"
+                            style="
+                                fill: ${station.color};
+                                --bar-delay: ${groupDelay + stationIndex * 120}ms;
+                            ">
+                        </rect>
+                    `;
+                });
+
+                if (index % labelEvery === 0) {
+                    bars += `
+                        <text
+                            class="chart-label"
+                            x="${centerX}"
+                            y="${baseY + fontSize * 1.9}"
+                            text-anchor="middle"
+                            font-family="PT Sans, sans-serif"
+                            font-size="${fontSize}"
+                            font-weight="700"
+                            style="
+                                fill: var(--chart-text);
+                                --label-delay: ${groupDelay + 400}ms;
+                            ">
+                            ${this.escapeHTML(this.shortDate(day.ProductionDate))}
+                        </text>
+                    `;
+                }
+            });
+
+            // -----------------------------------------
+            // Final SVG
+            // -----------------------------------------
+            return `
+                <svg
+                    viewBox="0 0 ${width} ${height}"
+                    preserveAspectRatio="xMidYMid meet"
+                    role="img"
+                    aria-label="Daily output chart"
+                    class="${animate ? '' : 'is-static'}">
+
+                    ${grid}
+
+                    <line
+                        x1="${paddingLeft}"
+                        y1="${baseY}"
+                        x2="${width - paddingRight}"
+                        y2="${baseY}"
+                        style="stroke: var(--chart-grid)"
+                        stroke-width="1.5">
+                    </line>
+
+                    <g>${bars}</g>
+                </svg>
+            `;
         }
     }
 
-    new MonitorDashboard().start();
+    // ---------------------------------------------
+    // Start controller
+    // ---------------------------------------------
+    const dashboardElement = document.getElementById('tv-dashboard');
+
+    if (dashboardElement) {
+        const dashboardController =
+            new ProductionDashboardController(dashboardElement);
+
+        dashboardController.init();
+
+        // Optional: available for manual cleanup if needed.
+        window.productionDashboardController = dashboardController;
+    }
     </script>
+
 </body>
 </html>

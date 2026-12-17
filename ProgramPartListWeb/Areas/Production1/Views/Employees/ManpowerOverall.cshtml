@@ -1,7 +1,8 @@
 ﻿
 @{
     ViewBag.Title = "ManpowerOverall";
-    Layout = "~/Areas/Production1/Views/Shared/_EmployListLayout.cshtml";
+    Layout = "~/Areas/Production1/Views/Shared/_EmployeesLayout.cshtml";
+}
 }
 
 <div class="report-container">
@@ -130,7 +131,7 @@
                      <td>${r.company}</td>
                      <td>${r.Boys}</td>
                      <td>${r.Girls}</td>
-                     <td>${r.Total}</td>          
+                     <td>${r.Total}</td>
                  </tr>
              `).join('');
 
@@ -154,7 +155,7 @@
                       <td>${r.PlacesName}</td>
                       <td>${r.Boys}</td>
                       <td>${r.Girls}</td>
-                      <td>${r.Total}</td>          
+                      <td>${r.Total}</td>
                   </tr>
               `).join('');
         }

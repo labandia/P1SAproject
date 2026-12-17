@@ -423,8 +423,8 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             var columns = string.Join(",\n    ",
                 dept.Stations.SelectMany(s => new[]
                 {
-            $"[{s.TargetColumn}] AS [{s.Key}_Target]",
-            $"[{s.InventoryColumn}] AS [{s.Key}_Inventory]"
+                    $"[{s.TargetColumn}] AS [{s.Key}_Target]",
+                    $"[{s.InventoryColumn}] AS [{s.Key}_Inventory]"
                 }));
 
             var sql = $@"

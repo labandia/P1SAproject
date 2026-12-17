@@ -638,18 +638,11 @@
     <Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
     <Compile Include="Areas\Circuit\CircuitAreaRegistration.cs" />
     <Compile Include="Areas\Circuit\Controllers\MetalMaskController.cs" />
-    <Compile Include="Areas\Circuit\Controllers\ProgramPartListController.cs" />
-    <Compile Include="Areas\Circuit\Interface\IComponents.cs" />
     <Compile Include="Areas\Circuit\Interface\IMaskMasterlist.cs" />
     <Compile Include="Areas\Circuit\Interface\IMetalMast_Transaction.cs" />
-    <Compile Include="Areas\Circuit\Interface\IPlanSchedule.cs" />
-    <Compile Include="Areas\Circuit\Interface\IReelIDSummary.cs" />
-    <Compile Include="Areas\Circuit\Interface\ISupplier.cs" />
     <Compile Include="Areas\Circuit\Models\MertalMaskModel.cs" />
-    <Compile Include="Areas\Circuit\Models\PartlistModels.cs" />
     <Compile Include="Areas\Circuit\Repository\MetalMaskServices.cs" />
     <Compile Include="Areas\Circuit\Repository\MetalMaskTransactionServices.cs" />
-    <Compile Include="Areas\Circuit\Repository\PlanScheduleRepository.cs" />
     <Compile Include="Areas\Final\Controllers\AssemblyController.cs" />
     <Compile Include="Areas\Final\Controllers\DownTimeController.cs" />
     <Compile Include="Areas\Final\FinalAreaRegistration.cs" />
@@ -873,7 +866,6 @@
     <Content Include="Content\font-awesome\css\fontawesome.min.css" />
     <Content Include="Content\font-awesome\js\all.js" />
     <Content Include="Scripts\all.min.js" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\PDAView.cshtml" />
     <Content Include="Areas\Hydroponics\Views\web.config" />
     <Content Include="Areas\Hydroponics\Views\Shared\HydroPartsLayout.cshtml" />
     <Content Include="Areas\Hydroponics\Views\Hydro\Inventorylist.cshtml" />
@@ -899,7 +891,6 @@
     <Content Include="Areas\PC\Views\Patrol\CompleteRegistration.cshtml" />
     <Content Include="Areas\PC\Views\Patrol\DivisionApproval.cshtml" />
     <Content Include="Areas\Hydroponics\Views\Hydro\InventSummary.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\Dashboard.cshtml" />
     <Content Include="Areas\Circuit\Views\Shared\_MaskLayout.cshtml" />
     <Content Include="Areas\Circuit\Views\MetalMask\Index.cshtml" />
     <Content Include="Areas\Circuit\Views\MetalMask\SMTLine.cshtml" />
@@ -1006,6 +997,7 @@
     <Content Include="Areas\Production1\Views\Shared\_ProductionDashboard.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\Main.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\All.cshtml" />
+    <Content Include="Areas\Production1\Views\SubAssembly\AllGroup.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />
@@ -1112,10 +1104,6 @@
     <Content Include="Content\fonts\Poppins-Light.ttf" />
     <Content Include="Content\fonts\Poppins-Medium.ttf" />
     <Content Include="Content\fonts\Poppins-Regular.ttf" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\ComponentsOut.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\HistoryTransaction.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\LogMainpage.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\RegisterSupplier.cshtml" />
     <Content Include="Areas\PC\Views\web.config" />
     <Content Include="Areas\PC\Views\Shared\_PatrolLayout.cshtml" />
     <Content Include="Areas\PC\Views\Patrol\index.cshtml" />
@@ -1128,12 +1116,6 @@
     <Content Include="Areas\PC\Views\Patrol\PatrolSchedule.cshtml" />
     <Content Include="Areas\PC\Views\Patrol\Dashboard.cshtml" />
     <Content Include="Areas\Circuit\Views\Shared\_LayoutPartlist.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\PlanSchedule.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\PlanScheduleDetails.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\ManagePlanSchedule.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\PlanDetails.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\ManageWarehouse.cshtml" />
-    <Content Include="Areas\Circuit\Views\ProgramPartList\FeederType.cshtml" />
     <Content Include="Content\Uploads\PGFY-00031FORM_1.xlsx" />
     <Content Include="Areas\PC\Views\Patrol\CheckSheet.cshtml" />
     <None Include="bundleconfig.json" />

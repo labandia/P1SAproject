@@ -9,6 +9,8 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
 {
     public interface ISubassemblyRepository
     {
+        Task<List<ProductionDailyOutput>> GetSubassemblyList();
+
         // ==================================================
         // =======  Scheduled Production Output Target =======
         // ===================================================

@@ -56,8 +56,14 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             Debug.WriteLine($@"SearchText {search} - Code : {code} - Department ID : {DepartmentId} - Status :{status}");
 
             var res = await _emp.GetEmployeeList(search, code, DepartmentId, status);
-            if (res == null || !res.Any())
-                return JsonNotFound("No Active Lines found");
+
+            //foreach (var item in res)
+            //{
+            //    Debug.WriteLine($@"EmployeeCode : {item.EmployeeCode} - Fullname : {item.FullName} ");
+            //}
+
+            //if (res == null || !res.Any())
+            //    return JsonNotFound("No Active Lines found");
             return JsonSuccess(res);
         }
         // ─────────────────────────────────────────────────────────────────

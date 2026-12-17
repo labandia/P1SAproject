@@ -1,0 +1,217 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>AllGroup</title>
+    <style>
+        body {
+            font-family: Segoe UI, Tahoma, Arial, sans-serif;
+            font-size: 13px;
+            margin: 16px;
+            color: #222;
+        }
+
+        h2 {
+            margin: 0 0 12px 0;
+            font-size: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 10px;
+            text-align: center;
+        }
+
+        thead th {
+            background: #2c3e50;
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f7f9fb;
+        }
+
+        tbody tr:hover {
+            background: #eaf2fb;
+        }
+
+        td.empty {
+            text-align: center;
+            color: #888;
+            padding: 16px;
+        }
+
+        td.num {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Production Daily Output</h2>
+
+        <div class="table-wrapper">
+            <table id="dailyOutputTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Production Date</th>
+                        <th>Plan Qty</th>
+                        <th>FA Output</th>
+                        <th>Rotor Imp. Assy</th>
+                        <th>Impeller</th>
+                        <th>SMT</th>
+                        <th>PCB</th>
+                        <th>Winding</th>
+                        <th>Soldering</th>
+                        <th>Mold Frame</th>
+                        <th>Mold Impeller</th>
+                        <th>Mold Insulator</th>
+                        <th>Aluminum Frame</th>
+                        <th>Frame Total</th>
+                    </tr>
+                </thead>
+                <tbody id="dailyOutputBody">
+                    <tr>
+                        <td colspan="15" class="empty">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module" asp-append-version="true">
+        import {
+            getMethod,
+            postMethod
+        } from '@Url.Content("~/Scripts/modules/index.js")';
+
+        // Column definitions match the ProductionDailyOutput model, in table order.
+        const COLUMNS = [
+            { key: 'DayName',          type: 'text' },
+            { key: 'ProductionDate',   type: 'date' },
+            { key: 'PlanQty',          type: 'number' },
+            { key: 'FAOutput',         type: 'number' },
+            { key: 'RotorImpAssy',     type: 'number' },
+            { key: 'Impeller',         type: 'number' },
+            { key: 'SMT',              type: 'number' },
+            { key: 'PCB',              type: 'number' },
+            { key: 'Winding',          type: 'number' },
+            { key: 'Soldering',        type: 'number' },
+            { key: 'MoldFrame',        type: 'number' },
+            { key: 'MoldImpeller',     type: 'number' },
+            { key: 'Moldinsulator',    type: 'number' },
+            { key: 'AluminumFrame',    type: 'number' },
+            { key: 'FrameTotalOutput', type: 'number' }
+        ];
+
+        class GroupDashboardController {
+            constructor() {
+                this.tbody = document.getElementById('dailyOutputBody');
+            }
+
+            async init() {
+                await this.fetchGroupListData();
+                console.clear();
+            }
+
+            async fetchGroupListData() {
+                try {
+                    const res = await getMethod('@Url.Action("GetSubAssemblyData", "SubAssembly")', {});
+                    if (!res?.Success) {
+                        console.log('No data found in 4M');
+                        this.renderEmpty('No data found.');
+                        return;
+                    }
+
+                    const rows = res.Data ?? res.data ?? [];
+                    this.renderdata(rows);
+                } catch (error) {
+                    console.error('Error fetching 4M data:', error);
+                    this.renderEmpty('Failed to load data.');
+                }
+            }
+
+            // Reads a property whether the server sent PascalCase or camelCase keys.
+            getValue(row, key) {
+                if (row[key] !== undefined) return row[key];
+                const camel = key.charAt(0).toLowerCase() + key.slice(1);
+                return row[camel];
+            }
+
+            formatCell(value, type) {
+                if (value === null || value === undefined || value === '') return '';
+
+                if (type === 'date') {
+                    const d = new Date(value);
+                    return isNaN(d) ? this.escape(value) : d.toLocaleDateString();
+                }
+
+                if (type === 'number') {
+                    const n = Number(value);
+                    return isNaN(n) ? this.escape(value) : n.toLocaleString();
+                }
+
+                return this.escape(value);
+            }
+
+            escape(value) {
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            renderEmpty(message) {
+                this.tbody.innerHTML =
+                    `<tr><td colspan="${COLUMNS.length}" class="empty">${this.escape(message)}</td></tr>`;
+            }
+
+            renderdata(data) {
+                if (!Array.isArray(data) || data.length === 0) {
+                    this.renderEmpty('No records found.');
+                    return;
+                }
+
+                const html = data.map(row => {
+                    const cells = COLUMNS.map(col => {
+                        const value = this.getValue(row, col.key);
+                        const cls = col.type === 'number' ? ' class="num"' : '';
+                        return `<td${cls}>${this.formatCell(value, col.type)}</td>`;
+                    }).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+
+                this.tbody.innerHTML = html;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const controller = new GroupDashboardController();
+            controller.init();
+        });
+    </script>
+</body>
+</html>

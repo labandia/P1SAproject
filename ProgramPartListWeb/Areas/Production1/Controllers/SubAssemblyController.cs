@@ -26,6 +26,22 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
         }
 
         //======================================================
+        //============== SAMPLE GET DATA  ===========
+        //====================================================
+        [HttpGet]
+        public async Task<ActionResult> GetSubAssemblyData()
+        {
+            var res = await _manu.GetSubassemblyList();
+            if (res == null)
+                return JsonNotFound("No Active Lines found");
+            return JsonSuccess(res);
+        }
+        public ActionResult AllGroup()
+        {
+            return View();
+        }
+
+        //======================================================
         //============== ENCODE PAGE DATA  ===========
         //====================================================
         [HttpGet]
@@ -598,10 +614,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             return View();
         }
 
-        public ActionResult AllGroup()
-        {
-            return View();
-        }
+       
 
 
 

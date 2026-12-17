@@ -61,313 +61,715 @@
     </div>
 
 
-    <script type="module" asp-append-version="true">
-import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
+    
+   
 
-const DASHBOARD_URL = '@Url.Action("ProductionAllDashboard", "SubAssembly")';
-const REFRESH_MS = 30000;
-const REQUEST_TIMEOUT_MS = 15000;
-const MAX_BACKOFF_MULTIPLIER = 4;
-const CHART_MAX = 180;
 
-// Department IDs shown in the first row (Molding and Press); the rest share the second row
-const FIRST_ROW_IDS = [1, 2];
 
-// Group colours, keyed by department ID
-const GROUP_COLORS = { 1: '#F472B6', 2: '#60A5FA', 3: '#FBBF24', 4: '#F8FAFC', 5: '#34D399' };
-const DEFAULT_COLOR = '#94A3B8';
 
-const NUM = new Intl.NumberFormat('en-US');
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
-const MON_SHORT = new Intl.DateTimeFormat('en-US', { month: 'short' });
+    <script type="module">
+    import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
 
-const $ = id => document.getElementById(id);
-const pad2 = n => String(n).padStart(2, '0');
-const fmt = n => (n == null ? '—' : NUM.format(Number(n)));
-const pctOf = s => Number(s.Card?.Achievement ?? 0);
-const colorOf = id => GROUP_COLORS[id] ?? DEFAULT_COLOR;
+    /* =========================================
+       PRODUCTION ALL BOARD CONTROLLER
+    ========================================= */
 
-// Handles ASP.NET "/Date(ms)/" values, "yyyy-MM-dd" strings, and Date objects
-function toDate(value) {
-    if (typeof value === 'string') {
-        const ms = /\/Date\((-?\d+)\)\//.exec(value);
-        if (ms) return new Date(Number(ms[1]));
-        const [y, m, d] = value.substring(0, 10).split('-').map(Number);
-        return new Date(y, m - 1, d);
-    }
-    return new Date(value);
-}
+    class ProductionAllBoardController {
 
-const dateKey = v => {
-    const d = toDate(v);
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-};
-const shortDate = v => {
-    const d = toDate(v);
-    return `${pad2(d.getDate())}-${MON_SHORT.format(d)}`;
-};
-const dayLabel = v => `${WEEKDAY.format(toDate(v))} ${shortDate(v)}`;
+        constructor() {
+            this.config = {
+                dashboardUrl: '@Url.Action("ProductionAllDashboard", "SubAssembly")',
+                refreshMs: 30000,
+                timeoutMs: 15000,
+                maxBackoff: 4,
+                chartMax: 180,
+                firstRowIds: [1, 2]
+            };
 
-function setText(el, text) {
-    if (el && el.textContent !== text) el.textContent = text;
-}
+            this.colors = {
+                1: '#F472B6',
+                2: '#60A5FA',
+                3: '#FBBF24',
+                4: '#F8FAFC',
+                5: '#34D399'
+            };
 
-const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Request timed out')), ms);
-    promise.then(
-        v => { clearTimeout(timer); resolve(v); },
-        e => { clearTimeout(timer); reject(e); }
-    );
-});
+            this.defaultColor = '#94A3B8';
 
-let data = null;
+            this.formatters = {
+                number: new Intl.NumberFormat('en-US'),
+                weekday: new Intl.DateTimeFormat('en-US', {
+                    weekday: 'short'
+                }),
+                month: new Intl.DateTimeFormat('en-US', {
+                    month: 'short'
+                })
+            };
 
-/* ---------- Groups with colours attached ---------- */
-function groupsWithColor() {
-    if (!data) return [];
-    return data.Groups.map(g => ({
-        ...g,
-        Color: colorOf(g.Id),
-        Stations: g.Stations.map(s => ({ ...s, Color: colorOf(g.Id) }))
-    }));
-}
+            this.state = {
+                data: null,
+                timer: null,
+                inFlight: false,
+                failures: 0,
+                lastSignature: ''
+            };
 
-/* ---------- Cards ---------- */
-function renderCard(s) {
-    const c = s.Card ?? {};
-    const pct = Number(c.Achievement ?? 0);
-    const barW = Math.min(Math.max(pct, 0), 100);
+            this.dom = {
+                grouped: document.getElementById('grouped-sections-container'),
+                chart: document.getElementById('all-sections-chart'),
+                legend: document.getElementById('chart-group-legend'),
+                subtitle: document.getElementById('chart-subtitle'),
+                logHead: document.getElementById('tv-recent-log-head'),
+                logBody: document.getElementById('tv-recent-log-body'),
+                logRange: document.getElementById('log-range'),
+                connection: document.getElementById('tv-connection')
+            };
 
-    return `
-    <article class="tv-card">
-        <header class="tv-card__header">
-            <div class="tv-card__title-group">
-                <span class="tv-card__dot" style="background-color: ${s.Color};" aria-hidden="true"></span>
-                <h3 class="tv-card__title">${s.Title}</h3>
-            </div>
-            <span class="tv-badge" style="background-color: ${s.Color}; color: #031427;">${s.Card ? pct + '%' : '-'}</span>
-        </header>
-        <div class="tv-progress">
-            <div class="tv-progress__bar" style="width: ${barW}%; background-color: ${s.Color};"></div>
-        </div>
-        <div class="tv-card__metrics">
-            <div class="tv-metric">
-                <span class="tv-metric__label">Ave / Day</span>
-                <span class="tv-metric__value">${fmt(c.AveragePerDay)}</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Daily Target</span>
-                <span class="tv-metric__value tv-metric__value--target">${fmt(c.DailyTarget)}</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Total Output</span>
-                <span class="tv-metric__value">${fmt(c.DailyOutput)}</span>
-            </div>
-            <div class="tv-metric">
-                <span class="tv-metric__label">Opening Inv.</span>
-                <span class="tv-metric__value">${fmt(c.Inventory)}</span>
-            </div>
-        </div>
-    </article>`;
-}
+            this.onVisibilityChange = this.onVisibilityChange.bind(this);
+        }
 
-function renderGroupBox(g) {
-    const n = g.Stations.length;
-    const cols = n >= 3 ? 'repeat(3, minmax(0,1fr))'
-               : n === 2 ? 'repeat(2, minmax(0,1fr))'
-               : 'repeat(1, minmax(0,1fr))';
+        /* =====================================
+           INITIALIZE
+        ===================================== */
 
-    return `
-    <div class="tv-group-box" style="border-top-color: ${g.Color};">
-        <div class="tv-group-box__grid" style="grid-template-columns: ${cols};">
-            ${g.Stations.map(renderCard).join('')}
-        </div>
-    </div>`;
-}
+        init() {
+            document.addEventListener(
+                'visibilitychange',
+                this.onVisibilityChange
+            );
 
-function renderGrouped(groups) {
-    const container = $('grouped-sections-container');
-    if (!groups.length) {
-        container.innerHTML = `<div class="tv-group-box"><p>No production groups found.</p></div>`;
-        return;
-    }
+            this.refresh();
+        }
 
-    const row1 = groups.filter(g => FIRST_ROW_IDS.includes(g.Id));
-    const row2 = groups.filter(g => !FIRST_ROW_IDS.includes(g.Id));
-    const rows = [];
+        destroy() {
+            clearTimeout(this.state.timer);
 
-    if (row1.length) {
-        const cols = row1.length === 2 ? 'minmax(0,3fr) minmax(0,1fr)' : 'minmax(0,1fr)';
-        rows.push(`<div class="tv-group-row" style="grid-template-columns: ${cols};">${row1.map(renderGroupBox).join('')}</div>`);
-    }
-    if (row2.length) {
-        rows.push(`<div class="tv-group-row" style="grid-template-columns: repeat(${row2.length}, minmax(0,1fr));">${row2.map(renderGroupBox).join('')}</div>`);
-    }
+            document.removeEventListener(
+                'visibilitychange',
+                this.onVisibilityChange
+            );
+        }
 
-    container.style.gridTemplateRows = `repeat(${rows.length}, minmax(0, 1fr))`;
-    container.innerHTML = rows.join('');
-}
+        onVisibilityChange() {
+            if (!document.hidden) {
+                this.refresh();
+            } else {
+                clearTimeout(this.state.timer);
+            }
+        }
 
-/* ---------- Chart ---------- */
-function renderChart(groups) {
-    const all = groups.flatMap(g => g.Stations);
+        /* =====================================
+           HELPERS
+        ===================================== */
 
-    $('chart-group-legend').innerHTML = groups.map(g => `
-        <div class="tv-chart-legend__item">
-            <span class="tv-chart-legend__swatch" style="background-color: ${g.Color};" aria-hidden="true"></span>
-            <span class="tv-chart-legend__label">${g.Name}</span>
-        </div>`).join('');
+        format(value) {
+            return value == null
+                ? '—'
+                : this.formatters.number.format(Number(value));
+        }
 
-    setText($('chart-subtitle'),
-        `Cumulative output progress against full-cycle target across all ${all.length} grouped sections`);
+        colorOf(id) {
+            return this.colors[id] ?? this.defaultColor;
+        }
 
-    const container = $('all-sections-chart');
-    if (!all.length) {
-        container.innerHTML = '<p>No sections to chart.</p>';
-        return;
-    }
+        achievement(station) {
+            return Number(station.Card?.Achievement ?? 0);
+        }
 
-    const width = 1040, height = 215;
-    const padLeft = 46, padRight = 16, padTop = 22, padBottom = 34;
-    const plotW = width - padLeft - padRight;
-    const plotH = height - padTop - padBottom;
-    const baseY = padTop + plotH;
-    const scaleY = v => padTop + plotH - (Math.min(v, CHART_MAX) / CHART_MAX) * plotH;
+        escape(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
 
-    const gridLines = [0, 50, 100, 150].map(t => {
-        const y = scaleY(t);
-        const isTarget = t === 100;
-        return `
-        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
-            stroke="${isTarget ? 'var(--chart-grid-target)' : 'var(--chart-grid)'}"
-            stroke-width="${isTarget ? '1.5' : '1'}"
-            stroke-dasharray="${isTarget ? '6 5' : '3 4'}" />
-        <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
-            fill="${isTarget ? 'var(--chart-text)' : 'var(--chart-text-muted)'}"
-            font-family="Space Mono, monospace" font-size="11" font-weight="${isTarget ? '700' : '400'}">${t}%</text>`;
-    }).join('');
+        setText(element, value) {
+            if (element && element.textContent !== String(value)) {
+                element.textContent = String(value);
+            }
+        }
 
-    const groupW = plotW / all.length;
-    const bw = Math.min(54, Math.max(30, Math.floor(groupW * 0.55)));
+        pad(value) {
+            return String(value).padStart(2, '0');
+        }
 
-    const bars = all.map((s, i) => {
-        const pct = pctOf(s);
-        const cx = padLeft + i * groupW + groupW / 2;
-        const x = cx - bw / 2;
-        const y = scaleY(pct);
-        const barH = Math.max(baseY - y, 3);
-        return `
-        <g>
-            <rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${barH}" rx="4"
-                fill="${s.Color}" style="--bar-delay: ${i * 40}ms;" />
-            <text class="chart-label" x="${cx}" y="${y - 6}" text-anchor="middle"
-                fill="var(--chart-text)" font-family="Space Mono, monospace" font-size="11" font-weight="700"
-                style="--label-delay: ${i * 40 + 400}ms;">${pct}%</text>
-            <text class="chart-label" x="${cx}" y="${baseY + 20}" text-anchor="middle"
-                fill="var(--chart-text-muted)" font-family="PT Sans, sans-serif" font-size="11" font-weight="700"
-                style="--label-delay: ${i * 40 + 400}ms;">${s.Title}</text>
-        </g>`;
-    }).join('');
+        toDate(value) {
+            if (typeof value === 'string') {
+                const ms = /\/Date\((-?\d+)\)\//.exec(value);
 
-    container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto" role="img"
-         aria-label="Achievement rate comparison across production sections">
-        ${gridLines}
-        <line x1="${padLeft}" y1="${baseY}" x2="${width - padRight}" y2="${baseY}"
-              stroke="var(--chart-grid)" stroke-width="1.5" />
-        ${bars}
-    </svg>`;
-}
+                if (ms) return new Date(Number(ms[1]));
 
-/* ---------- Shift log ---------- */
-function renderLog(groups) {
-    const cols = groups.flatMap(g => g.Stations);
+                const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
 
-    $('tv-recent-log-head').innerHTML = `<tr>
-        <th scope="col">Date</th>
-        ${cols.map(s => `<th scope="col">${s.Title}</th>`).join('')}
-    </tr>`;
+                if (match) {
+                    return new Date(
+                        Number(match[1]),
+                        Number(match[2]) - 1,
+                        Number(match[3])
+                    );
+                }
+            }
 
-    // Merge every group's daily rows by date
-    const byDate = new Map();
-    for (const g of groups) {
-        for (const r of g.DailyLog) {
-            const k = dateKey(r.ProductionDate);
-            if (!byDate.has(k)) byDate.set(k, { date: r.ProductionDate, values: {} });
-            Object.assign(byDate.get(k).values, r.Outputs);
+            return new Date(value);
+        }
+
+        dateKey(value) {
+            const date = this.toDate(value);
+
+            return `${date.getFullYear()}-${this.pad(date.getMonth() + 1)}-${this.pad(date.getDate())}`;
+        }
+
+        shortDate(value) {
+            const date = this.toDate(value);
+
+            return `${this.pad(date.getDate())}-${this.formatters.month.format(date)}`;
+        }
+
+        dayLabel(value) {
+            return `${this.formatters.weekday.format(this.toDate(value))} ${this.shortDate(value)}`;
+        }
+
+        withTimeout(promise, ms) {
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(
+                    () => reject(new Error('Request timed out')),
+                    ms
+                );
+
+                promise.then(
+                    result => {
+                        clearTimeout(timer);
+                        resolve(result);
+                    },
+                    error => {
+                        clearTimeout(timer);
+                        reject(error);
+                    }
+                );
+            });
+        }
+
+        /* =====================================
+           CONNECTION STATUS
+        ===================================== */
+
+        updateConnection(connected, message = '') {
+            const element = this.dom.connection;
+
+            if (!element) return;
+
+            const text = element.querySelector('.tv-connection__text');
+            const updated = element.querySelector('.tv-connection__updated');
+
+            element.classList.toggle('is-connected', connected);
+            element.classList.toggle('is-reconnecting', !connected);
+
+            this.setText(
+                text,
+                connected ? 'CONNECTED' : 'RECONNECTING'
+            );
+
+            this.setText(
+                updated,
+                connected
+                    ? `Last updated: ${new Date().toLocaleTimeString()}`
+                    : message || 'Waiting for server...'
+            );
+        }
+
+        /* =====================================
+           GROUP DATA
+        ===================================== */
+
+        getGroups() {
+            if (!this.state.data?.Groups) return [];
+
+            return this.state.data.Groups.map(group => ({
+                ...group,
+                Color: this.colorOf(group.Id),
+
+                Stations: (group.Stations ?? []).map(station => ({
+                    ...station,
+                    Color: this.colorOf(group.Id)
+                }))
+            }));
+        }
+
+        /* =====================================
+           CARD RENDER
+        ===================================== */
+
+        renderCard(station) {
+            const card = station.Card ?? {};
+            const pct = Number(card.Achievement ?? 0);
+            const barWidth = Math.min(Math.max(pct, 0), 100);
+
+            return `
+                <article class="tv-card">
+
+                    <header class="tv-card__header">
+
+                        <div class="tv-card__title-group">
+                            <span class="tv-card__dot"
+                                  style="background-color:${station.Color};"
+                                  aria-hidden="true"></span>
+
+                            <h3 class="tv-card__title">
+                                ${this.escape(station.Title)}
+                            </h3>
+                        </div>
+
+                        <span class="tv-badge"
+                              style="background-color:${station.Color};color:#031427;">
+                            ${station.Card ? pct + '%' : '-'}
+                        </span>
+
+                    </header>
+
+                    <div class="tv-progress">
+                        <div class="tv-progress__bar"
+                             style="width:${barWidth}%;background-color:${station.Color};">
+                        </div>
+                    </div>
+
+                    <div class="tv-card__metrics">
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">Ave / Day</span>
+                            <span class="tv-metric__value">
+                                ${this.format(card.AveragePerDay)}
+                            </span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">Daily Target</span>
+                            <span class="tv-metric__value tv-metric__value--target">
+                                ${this.format(card.DailyTarget)}
+                            </span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">Total Output</span>
+                            <span class="tv-metric__value">
+                                ${this.format(card.DailyOutput)}
+                            </span>
+                        </div>
+
+                        <div class="tv-metric">
+                            <span class="tv-metric__label">Opening Inv.</span>
+                            <span class="tv-metric__value">
+                                ${this.format(card.Inventory)}
+                            </span>
+                        </div>
+
+                    </div>
+                </article>
+            `;
+        }
+
+        /* =====================================
+           GROUP BOX
+        ===================================== */
+
+        renderGroupBox(group) {
+            const count = group.Stations.length;
+
+            const columns = count >= 3
+                ? 'repeat(3,minmax(0,1fr))'
+                : count === 2
+                    ? 'repeat(2,minmax(0,1fr))'
+                    : 'repeat(1,minmax(0,1fr))';
+
+            return `
+                <div class="tv-group-box"
+                     style="border-top-color:${group.Color};">
+
+                    <div class="tv-group-box__grid"
+                         style="grid-template-columns:${columns};">
+
+                        ${group.Stations.map(station =>
+                            this.renderCard(station)
+                        ).join('')}
+
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================
+           GROUPED SECTIONS
+        ===================================== */
+
+        renderGrouped(groups) {
+            const container = this.dom.grouped;
+
+            if (!groups.length) {
+                container.innerHTML = `
+                    <div class="tv-group-box">
+                        <p>No production groups found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const firstRow = groups.filter(group =>
+                this.config.firstRowIds.includes(group.Id)
+            );
+
+            const secondRow = groups.filter(group =>
+                !this.config.firstRowIds.includes(group.Id)
+            );
+
+            const rows = [];
+
+            if (firstRow.length) {
+                const columns = firstRow.length === 2
+                    ? 'minmax(0,3fr) minmax(0,1fr)'
+                    : 'minmax(0,1fr)';
+
+                rows.push(`
+                    <div class="tv-group-row"
+                         style="grid-template-columns:${columns};">
+
+                        ${firstRow.map(group =>
+                            this.renderGroupBox(group)
+                        ).join('')}
+
+                    </div>
+                `);
+            }
+
+            if (secondRow.length) {
+                rows.push(`
+                    <div class="tv-group-row"
+                         style="grid-template-columns:repeat(${secondRow.length},minmax(0,1fr));">
+
+                        ${secondRow.map(group =>
+                            this.renderGroupBox(group)
+                        ).join('')}
+
+                    </div>
+                `);
+            }
+
+            container.style.gridTemplateRows =
+                `repeat(${rows.length},minmax(0,1fr))`;
+
+            container.innerHTML = rows.join('');
+        }
+
+        /* =====================================
+           CHART
+        ===================================== */
+
+        renderChart(groups) {
+            const stations = groups.flatMap(group => group.Stations);
+
+            this.dom.legend.innerHTML = groups.map(group => `
+                <div class="tv-chart-legend__item">
+                    <span class="tv-chart-legend__swatch"
+                          style="background-color:${group.Color};"
+                          aria-hidden="true"></span>
+
+                    <span class="tv-chart-legend__label">
+                        ${this.escape(group.Name)}
+                    </span>
+                </div>
+            `).join('');
+
+            this.setText(
+                this.dom.subtitle,
+                `Cumulative output progress against full-cycle target across all ${stations.length} grouped sections`
+            );
+
+            const container = this.dom.chart;
+
+            if (!stations.length) {
+                container.innerHTML = '<p>No sections to chart.</p>';
+                return;
+            }
+
+            const width = 1040;
+            const height = 215;
+
+            const padLeft = 46;
+            const padRight = 16;
+            const padTop = 22;
+            const padBottom = 34;
+
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const baseY = padTop + plotH;
+
+            const scaleY = value =>
+                padTop + plotH -
+                (Math.min(value, this.config.chartMax) / this.config.chartMax) * plotH;
+
+            const gridLines = [0, 50, 100, 150].map(value => {
+                const y = scaleY(value);
+                const target = value === 100;
+
+                return `
+                    <line x1="${padLeft}" y1="${y}"
+                          x2="${width - padRight}" y2="${y}"
+                          stroke="${target ? 'var(--chart-grid-target)' : 'var(--chart-grid)'}"
+                          stroke-width="${target ? '1.5' : '1'}"
+                          stroke-dasharray="${target ? '6 5' : '3 4'}" />
+
+                    <text x="${padLeft - 8}" y="${y + 4}"
+                          text-anchor="end"
+                          fill="${target ? 'var(--chart-text)' : 'var(--chart-text-muted)'}"
+                          font-family="Space Mono,monospace"
+                          font-size="11"
+                          font-weight="${target ? '700' : '400'}">
+                        ${value}%
+                    </text>
+                `;
+            }).join('');
+
+            const groupW = plotW / stations.length;
+
+            const barWidth = Math.min(
+                54,
+                Math.max(30, Math.floor(groupW * 0.55))
+            );
+
+            const bars = stations.map((station, index) => {
+                const pct = this.achievement(station);
+
+                const cx = padLeft + index * groupW + groupW / 2;
+                const x = cx - barWidth / 2;
+
+                const y = scaleY(pct);
+                const barH = Math.max(baseY - y, 3);
+
+                return `
+                    <g>
+                        <rect class="chart-bar"
+                              x="${x}" y="${y}"
+                              width="${barWidth}" height="${barH}"
+                              rx="4"
+                              fill="${station.Color}"
+                              style="--bar-delay:${index * 40}ms;" />
+
+                        <text class="chart-label"
+                              x="${cx}" y="${y - 6}"
+                              text-anchor="middle"
+                              fill="var(--chart-text)"
+                              font-family="Space Mono,monospace"
+                              font-size="11"
+                              font-weight="700"
+                              style="--label-delay:${index * 40 + 400}ms;">
+                            ${pct}%
+                        </text>
+
+                        <text class="chart-label"
+                              x="${cx}" y="${baseY + 20}"
+                              text-anchor="middle"
+                              fill="var(--chart-text-muted)"
+                              font-family="PT Sans,sans-serif"
+                              font-size="11"
+                              font-weight="700"
+                              style="--label-delay:${index * 40 + 400}ms;">
+                            ${this.escape(station.Title)}
+                        </text>
+                    </g>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}"
+                     class="w-full h-auto"
+                     role="img"
+                     aria-label="Achievement rate comparison across production sections">
+
+                    ${gridLines}
+
+                    <line x1="${padLeft}" y1="${baseY}"
+                          x2="${width - padRight}" y2="${baseY}"
+                          stroke="var(--chart-grid)"
+                          stroke-width="1.5" />
+
+                    ${bars}
+
+                </svg>
+            `;
+        }
+
+        /* =====================================
+           DAILY PRODUCTION LOG
+        ===================================== */
+
+        renderLog(groups) {
+            const columns = groups.flatMap(group => group.Stations);
+
+            this.dom.logHead.innerHTML = `
+                <tr>
+                    <th scope="col">Date</th>
+
+                    ${columns.map(station => `
+                        <th scope="col">
+                            ${this.escape(station.Title)}
+                        </th>
+                    `).join('')}
+
+                </tr>
+            `;
+
+            const byDate = new Map();
+
+            for (const group of groups) {
+                for (const row of (group.DailyLog ?? [])) {
+                    const key = this.dateKey(row.ProductionDate);
+
+                    if (!byDate.has(key)) {
+                        byDate.set(key, {
+                            date: row.ProductionDate,
+                            values: {}
+                        });
+                    }
+
+                    Object.assign(
+                        byDate.get(key).values,
+                        row.Outputs ?? {}
+                    );
+                }
+            }
+
+            const keys = [...byDate.keys()].sort().slice(-7);
+
+            this.setText(
+                this.dom.logRange,
+                keys.length
+                    ? `${this.shortDate(byDate.get(keys[0]).date)} – ${this.shortDate(byDate.get(keys[keys.length - 1]).date)}`
+                    : ''
+            );
+
+            this.dom.logBody.innerHTML = keys.map(key => {
+                const row = byDate.get(key);
+
+                return `
+                    <tr>
+                        <td>${this.dayLabel(row.date)}</td>
+
+                        ${columns.map(station => {
+                            const value = row.values[station.Key] ?? 0;
+                            const target = station.Card?.DailyTarget ?? null;
+
+                            const hit = target != null && value >= target
+                                ? 'numeric--hit'
+                                : '';
+
+                            return `
+                                <td class="numeric ${hit}">
+                                    ${this.format(value)}
+                                </td>
+                            `;
+                        }).join('')}
+
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* =====================================
+           RENDER ALL
+        ===================================== */
+
+        render() {
+            if (!this.state.data) return;
+
+            const groups = this.getGroups();
+
+            this.renderGrouped(groups);
+            this.renderChart(groups);
+            this.renderLog(groups);
+        }
+
+        /* =====================================
+           FETCH DATA / AUTO REFRESH
+        ===================================== */
+
+        async refresh() {
+            if (this.state.inFlight || document.hidden) return;
+
+            this.state.inFlight = true;
+
+            clearTimeout(this.state.timer);
+
+            const now = new Date();
+
+            try {
+                const vm = await this.withTimeout(
+                    getMethod(this.config.dashboardUrl, {
+                        year: now.getFullYear(),
+                        month: now.getMonth() + 1
+                    }),
+                    this.config.timeoutMs
+                );
+
+                if (!vm || !Array.isArray(vm.Groups)) {
+                    throw new Error('Invalid dashboard response.');
+                }
+
+                this.state.failures = 0;
+
+                const signature = JSON.stringify(vm);
+
+                if (signature !== this.state.lastSignature) {
+                    this.state.lastSignature = signature;
+                    this.state.data = vm;
+
+                    this.render();
+                }
+
+                this.updateConnection(true);
+
+            } catch (error) {
+                this.state.failures++;
+
+                console.error(
+                    'Error loading production dashboard:',
+                    error
+                );
+
+                this.updateConnection(
+                    false,
+                    error.message || 'Server unavailable'
+                );
+
+            } finally {
+                this.state.inFlight = false;
+
+                const multiplier = Math.min(
+                    1 + this.state.failures,
+                    this.config.maxBackoff
+                );
+
+                this.state.timer = setTimeout(
+                    () => this.refresh(),
+                    this.config.refreshMs * multiplier
+                );
+            }
         }
     }
 
-    const keys = [...byDate.keys()].sort().slice(-7);
-    setText($('log-range'), keys.length
-        ? `${shortDate(byDate.get(keys[0]).date)} – ${shortDate(byDate.get(keys[keys.length - 1]).date)}`
-        : '');
+    /* =========================================
+       BOOTSTRAP
+    ========================================= */
 
-    $('tv-recent-log-body').innerHTML = keys.map(k => {
-        const row = byDate.get(k);
-        return `<tr>
-            <td>${dayLabel(row.date)}</td>
-            ${cols.map(s => {
-                const v = row.values[s.Key] ?? 0;
-                const t = s.Card?.DailyTarget ?? null;
-                const hit = t != null && v >= t ? 'numeric--hit' : '';
-                return `<td class="numeric ${hit}">${fmt(v)}</td>`;
-            }).join('')}
-        </tr>`;
-    }).join('');
-}
+    const ProductionAllBoard = new ProductionAllBoardController();
 
-/* ---------- Render ---------- */
-function render() {
-    if (!data) return;
-    const groups = groupsWithColor();
-    renderGrouped(groups);
-    renderChart(groups);
-    renderLog(groups);
-}
+    ProductionAllBoard.init();
 
-/* ---------- Refresh ---------- */
-let timer = null, inFlight = false, failures = 0, lastSig = '';
+    // Available in browser console for debugging
+    window.ProductionAllBoard = ProductionAllBoard;
 
-async function refresh() {
-    if (inFlight || document.hidden) return;
-    inFlight = true;
-    clearTimeout(timer);
-
-    const now = new Date();
-    try {
-        const vm = await withTimeout(
-            getMethod(DASHBOARD_URL, { year: now.getFullYear(), month: now.getMonth() + 1 }),
-            REQUEST_TIMEOUT_MS
-        );
-        failures = 0;
-
-        // Re-render only when the data changed
-        const sig = JSON.stringify(vm);
-        if (sig !== lastSig) {
-            lastSig = sig;
-            data = vm;
-            render();
-        }
-    } catch (err) {
-        failures++;
-        console.error('Error loading dashboard:', err);
-    } finally {
-        inFlight = false;
-        timer = setTimeout(refresh, REFRESH_MS * Math.min(1 + failures, MAX_BACKOFF_MULTIPLIER));
-    }
-}
-
-document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refresh();
-});
-
-
-
-
-
-refresh();
-    </script>
+    </script>>
 
 </body>
 </html>

@@ -47,52 +47,196 @@
             </div>
             <!-- Right Status & User Meta -->
             <div class="header-actions">
-                <!-- Autosave Notification -->
-                <div class="autosave">
-                    <span class="autosave-dot"></span>
-                    <span class="material-symbols-outlined icon-16 autosave-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
-                            <path d="M0 0h512v512H0z" fill="none" />
-                            <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32" d="M400 240c-8.89-89.54-71-144-144-144c-69 0-113.44 48.2-128 96c-60 6-112 43.59-112 112c0 66 54 112 120 112h260c55 0 100-27.44 100-88c0-59.82-53-85.76-96-88Z" />
-                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M317 208L209.2 336L163 284.8" />
-                        </svg>
-                    </span>
-                    <span>Draft autosaved <strong class="autosave-time">38s ago</strong></span>
-                </div>
+
                 <div class="header-divider"></div>
                 <!-- Encoder profile -->
-                <div class="profile">
-                    <div class="avatar">EM</div>
-                    <div class="profile-text">
-                        <p class="profile-name">E. Mendoza</p>
-                        <p class="profile-role">Lead HR Specialist</p>
-                    </div>
-                    <button class="icon-btn" title="Close / Exit Form">
-                        <span class="material-symbols-outlined icon-20">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" viewBox="0 0 1024 1024">
-                                <path d="M0 0h1024v1024H0z" fill="none" />
-                                <path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448s448-200.6 448-448S759.4 64 512 64m0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372s372 166.6 372 372s-166.6 372-372 372" />
-                                <path fill="currentColor" fill-opacity=".15" d="M512 140c-205.4 0-372 166.6-372 372s166.6 372 372 372s372-166.6 372-372s-166.6-372-372-372m171.8 527.1c1.2 1.5 1.9 3.3 1.9 5.2c0 4.5-3.6 8-8 8l-66-.3l-99.3-118.4l-99.3 118.5l-66.1.3c-4.4 0-8-3.6-8-8c0-1.9.7-3.7 1.9-5.2L471 512.3l-130.1-155a8.32 8.32 0 0 1-1.9-5.2c0-4.5 3.6-8 8-8l66.1.3l99.3 118.4l99.4-118.5l66-.3c4.4 0 8 3.6 8 8c0 1.9-.6 3.8-1.8 5.2l-130.1 155z" />
-                                <path fill="currentColor" d="M685.8 352c0-4.4-3.6-8-8-8l-66 .3l-99.4 118.5l-99.3-118.4l-66.1-.3c-4.4 0-8 3.5-8 8c0 1.9.7 3.7 1.9 5.2l130.1 155l-130.1 154.9a8.32 8.32 0 0 0-1.9 5.2c0 4.4 3.6 8 8 8l66.1-.3l99.3-118.5L611.7 680l66 .3c4.4 0 8-3.5 8-8c0-1.9-.7-3.7-1.9-5.2L553.9 512.2l130.1-155c1.2-1.4 1.8-3.3 1.8-5.2" />
+                <!-- Navigation menu -->
+                @{
+                    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+                    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+                    // Pass the action name to require an exact match, or null to match any action in the controller
+                    Func<string, string, bool> isActive = (ctrl, act) =>
+                        string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase) &&
+                        (act == null || string.Equals(currentAction, act, StringComparison.OrdinalIgnoreCase));
+                }
+
+                <nav class="d-none d-lg-flex align-items-center gap-1" aria-label="Main navigation">
+                    <a class="top-nav-link @(isActive("Employees", "EmployeeList") ? "active" : "")"
+                       href="@Url.Action("EmployeeList", "Employees")">
+                        <span class="material-symbols-outlined">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 36 36">
+                                <path d="M0 0h36v36H0z" fill="none" />
+                                <path fill="currentColor" d="M18.42 16.31a5.7 5.7 0 1 1 5.76-5.7a5.74 5.74 0 0 1-5.76 5.7m0-9.4a3.7 3.7 0 1 0 3.76 3.7a3.74 3.74 0 0 0-3.76-3.7" />
+                                <path fill="currentColor" d="M18.42 16.31a5.7 5.7 0 1 1 5.76-5.7a5.74 5.74 0 0 1-5.76 5.7m0-9.4a3.7 3.7 0 1 0 3.76 3.7a3.74 3.74 0 0 0-3.76-3.7m3.49 10.74a20.6 20.6 0 0 0-13 2a1.77 1.77 0 0 0-.91 1.6v3.56a1 1 0 0 0 2 0v-3.43a18.92 18.92 0 0 1 12-1.68Z" />
+                                <path fill="currentColor" d="M33 22h-6.7v-1.48a1 1 0 0 0-2 0V22H17a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V23a1 1 0 0 0-1-1m-1 10H18v-8h6.3v.41a1 1 0 0 0 2 0V24H32Z" />
+                                <path fill="currentColor" d="M21.81 27.42h5.96v1.4h-5.96zM10.84 12.24a18 18 0 0 0-7.95 2A1.67 1.67 0 0 0 2 15.71v3.1a1 1 0 0 0 2 0v-2.9a16 16 0 0 1 7.58-1.67a7.3 7.3 0 0 1-.74-2m22.27 1.99a17.8 17.8 0 0 0-7.12-2a7.5 7.5 0 0 1-.73 2A15.9 15.9 0 0 1 32 15.91v2.9a1 1 0 1 0 2 0v-3.1a1.67 1.67 0 0 0-.89-1.48m-22.45-3.62v-.67a3.07 3.07 0 0 1 .54-6.11a3.15 3.15 0 0 1 2.2.89a8.2 8.2 0 0 1 1.7-1.08a5.13 5.13 0 0 0-9 3.27a5.1 5.1 0 0 0 4.7 5a7.4 7.4 0 0 1-.14-1.3m14.11-8.78a5.17 5.17 0 0 0-3.69 1.55a8 8 0 0 1 1.9 1a3.14 3.14 0 0 1 4.93 2.52a3.09 3.09 0 0 1-1.79 2.77a7 7 0 0 1 .06.93a8 8 0 0 1-.1 1.2a5.1 5.1 0 0 0 3.83-4.9a5.12 5.12 0 0 0-5.14-5.07" />
                             </svg>
-                        </span>
+                        </span> Employee Records
+                    </a>
+                    <a class="top-nav-link @(isActive("Employees", "ManpowerOverall") ? "active" : "")"
+                       href="@Url.Action("ManpowerOverall", "Employees")">
+                        <span class="material-symbols-outlined">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+                                <path d="M0 0h32v32H0z" fill="none" />
+                                <path fill="currentColor" d="M27 2H5c-1.1 0-2 .9-2 2v24c0 1.1.9 2 2 2h22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 10h-6V6h6zm0 8h-6v-6h6zM5 6h6v6H5zm14 0v6h-6V6zM5 14h6v6H5zm8 0h6v6h-6zm-8 8h6v6H5zm8 0h6v6h-6zm14 6h-6v-6h6z" />
+                            </svg>
+                        </span> Company Summary
+                    </a>
+                    <a class="top-nav-link @(isActive("Employees", "ManpowerOverall") ? "active" : "")"
+                       href="@Url.Action("ManpowerOverall", "Employees")">
+                        <span class="material-symbols-outlined">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+                                <path d="M0 0h32v32H0z" fill="none" />
+                                <path fill="currentColor" d="M27 2H5c-1.1 0-2 .9-2 2v24c0 1.1.9 2 2 2h22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 10h-6V6h6zm0 8h-6v-6h6zM5 6h6v6H5zm14 0v6h-6V6zM5 14h6v6H5zm8 0h6v6h-6zm-8 8h6v6H5zm8 0h6v6h-6zm14 6h-6v-6h6z" />
+                            </svg>
+                        </span> Address Summary
+                    </a>
+
+                    <a class="top-nav-link @(isActive("Employees", "EmployeesForm") ? "active" : "")"
+                       href="@Url.Action("EmployeesForm", "Employees")">
+                        <span class="material-symbols-outlined">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 36 36">
+                                <path d="M0 0h36v36H0z" fill="none" />
+                                <path fill="currentColor" d="M16.43 16.69a7 7 0 1 1 7-7a7 7 0 0 1-7 7m0-11.92a5 5 0 1 0 5 5a5 5 0 0 0-5-5M22 17.9a25.4 25.4 0 0 0-16.12 1.67a4.06 4.06 0 0 0-2.31 3.68v5.95a1 1 0 1 0 2 0v-5.95a2 2 0 0 1 1.16-1.86a22.9 22.9 0 0 1 9.7-2.11a23.6 23.6 0 0 1 5.57.66Zm.14 9.51h6.14v1.4h-6.14z" />
+                                <path fill="currentColor" d="M33.17 21.47H28v2h4.17v8.37H18v-8.37h6.3v.42a1 1 0 0 0 2 0V20a1 1 0 0 0-2 0v1.47H17a1 1 0 0 0-1 1v10.37a1 1 0 0 0 1 1h16.17a1 1 0 0 0 1-1V22.47a1 1 0 0 0-1-1" />
+                            </svg>
+                        </span> Hire Employee
+                    </a>
+                </nav>
+
+                <!-- Navigation menu -->
+                <div class="dropdown d-lg-none" id="navDropdown">
+                    <button class="icon-btn dropdown-toggle-nocaret"
+                            type="button"
+                            id="navMenuButton"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Navigation menu"
+                            title="Navigation menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+                        </svg>
                     </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end nav-menu" aria-labelledby="navMenuButton">
+                        <li><h6 class="dropdown-header">Navigation</h6></li>
+
+                        <li>
+                            <a class="top-nav-link @(isActive("Employees", "EmployeeList") ? "active" : "")"
+                               href="@Url.Action("EmployeeList", "Employees")">
+                                <span class="material-symbols-outlined">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 36 36">
+                                        <path d="M0 0h36v36H0z" fill="none" />
+                                        <path fill="currentColor" d="M18.42 16.31a5.7 5.7 0 1 1 5.76-5.7a5.74 5.74 0 0 1-5.76 5.7m0-9.4a3.7 3.7 0 1 0 3.76 3.7a3.74 3.74 0 0 0-3.76-3.7" />
+                                        <path fill="currentColor" d="M18.42 16.31a5.7 5.7 0 1 1 5.76-5.7a5.74 5.74 0 0 1-5.76 5.7m0-9.4a3.7 3.7 0 1 0 3.76 3.7a3.74 3.74 0 0 0-3.76-3.7m3.49 10.74a20.6 20.6 0 0 0-13 2a1.77 1.77 0 0 0-.91 1.6v3.56a1 1 0 0 0 2 0v-3.43a18.92 18.92 0 0 1 12-1.68Z" />
+                                        <path fill="currentColor" d="M33 22h-6.7v-1.48a1 1 0 0 0-2 0V22H17a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V23a1 1 0 0 0-1-1m-1 10H18v-8h6.3v.41a1 1 0 0 0 2 0V24H32Z" />
+                                        <path fill="currentColor" d="M21.81 27.42h5.96v1.4h-5.96zM10.84 12.24a18 18 0 0 0-7.95 2A1.67 1.67 0 0 0 2 15.71v3.1a1 1 0 0 0 2 0v-2.9a16 16 0 0 1 7.58-1.67a7.3 7.3 0 0 1-.74-2m22.27 1.99a17.8 17.8 0 0 0-7.12-2a7.5 7.5 0 0 1-.73 2A15.9 15.9 0 0 1 32 15.91v2.9a1 1 0 1 0 2 0v-3.1a1.67 1.67 0 0 0-.89-1.48m-22.45-3.62v-.67a3.07 3.07 0 0 1 .54-6.11a3.15 3.15 0 0 1 2.2.89a8.2 8.2 0 0 1 1.7-1.08a5.13 5.13 0 0 0-9 3.27a5.1 5.1 0 0 0 4.7 5a7.4 7.4 0 0 1-.14-1.3m14.11-8.78a5.17 5.17 0 0 0-3.69 1.55a8 8 0 0 1 1.9 1a3.14 3.14 0 0 1 4.93 2.52a3.09 3.09 0 0 1-1.79 2.77a7 7 0 0 1 .06.93a8 8 0 0 1-.1 1.2a5.1 5.1 0 0 0 3.83-4.9a5.12 5.12 0 0 0-5.14-5.07" />
+                                    </svg>
+                                </span>
+                                Employee Records
+                            </a>
+                        </li>
+                        <li>
+                            <a class="top-nav-link @(isActive("Employees", "ManpowerOverall") ? "active" : "")"
+                               href="@Url.Action("ManpowerOverall", "Employees")">
+                                <span class="material-symbols-outlined">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+                                        <path d="M0 0h32v32H0z" fill="none" />
+                                        <path fill="currentColor" d="M27 2H5c-1.1 0-2 .9-2 2v24c0 1.1.9 2 2 2h22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 10h-6V6h6zm0 8h-6v-6h6zM5 6h6v6H5zm14 0v6h-6V6zM5 14h6v6H5zm8 0h6v6h-6zm-8 8h6v6H5zm8 0h6v6h-6zm14 6h-6v-6h6z" />
+                                    </svg>
+                                </span> Company Summary
+                            </a>
+                        </li>
+                        <li>
+                            <a class="top-nav-link @(isActive("Employees", "ManpowerOverall") ? "active" : "")"
+                               href="@Url.Action("ManpowerOverall", "Employees")">
+                                <span class="material-symbols-outlined">dashboard</span>
+                                <span class="material-symbols-outlined">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">
+                                        <path d="M0 0h32v32H0z" fill="none" />
+                                        <path fill="currentColor" d="M27 2H5c-1.1 0-2 .9-2 2v24c0 1.1.9 2 2 2h22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 10h-6V6h6zm0 8h-6v-6h6zM5 6h6v6H5zm14 0v6h-6V6zM5 14h6v6H5zm8 0h6v6h-6zm-8 8h6v6H5zm8 0h6v6h-6zm14 6h-6v-6h6z" />
+                                    </svg>
+                                </span> Address Summary
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="top-nav-link @(isActive("Employees", "EmployeesForm") ? "active" : "")"
+                               href="@Url.Action("EmployeesForm", "Employees")">
+                                <span class="material-symbols-outlined">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 36 36">
+                                        <path d="M0 0h36v36H0z" fill="none" />
+                                        <path fill="currentColor" d="M16.43 16.69a7 7 0 1 1 7-7a7 7 0 0 1-7 7m0-11.92a5 5 0 1 0 5 5a5 5 0 0 0-5-5M22 17.9a25.4 25.4 0 0 0-16.12 1.67a4.06 4.06 0 0 0-2.31 3.68v5.95a1 1 0 1 0 2 0v-5.95a2 2 0 0 1 1.16-1.86a22.9 22.9 0 0 1 9.7-2.11a23.6 23.6 0 0 1 5.57.66Zm.14 9.51h6.14v1.4h-6.14z" />
+                                        <path fill="currentColor" d="M33.17 21.47H28v2h4.17v8.37H18v-8.37h6.3v.42a1 1 0 0 0 2 0V20a1 1 0 0 0-2 0v1.47H17a1 1 0 0 0-1 1v10.37a1 1 0 0 0 1 1h16.17a1 1 0 0 0 1-1V22.47a1 1 0 0 0-1-1" />
+                                    </svg>
+                                </span>
+                                New Hire Employee
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item @(currentController == "Reports" ? "active" : "")"
+                               href="@Url.Action("Index", "Reports")">
+                                <span class="material-symbols-outlined">dashboard</span>
+                                Reports
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item @(currentController == "Settings" ? "active" : "")"
+                               href="@Url.Action("Index", "Settings")">
+                                <span class="material-symbols-outlined">dashboard</span>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+
+                <!-- Close / Exit -->
+
+
             </div>
         </div>
     </header>
 
-
+   
 
     <div>
         @RenderBody()
     </div>
 
 
-    <script src="~/Scripts/bootstrap.min.js"></script>
-    <script src="~/Scripts/Popper.min.js"></script>
 
+    <script>
+        (function () {
+            var menuBtn = document.getElementById('navMenuButton');
+            var menu = document.getElementById('navMenu');
 
+            function openMenu(open) {
+                menu.classList.toggle('show', open);
+                menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            if (menuBtn && menu) {
+                menuBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openMenu(!menu.classList.contains('show'));
+                });
+
+                // Close when clicking anywhere else or pressing Escape
+                document.addEventListener('click', function (e) {
+                    if (!menu.contains(e.target) && e.target !== menuBtn) openMenu(false);
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') openMenu(false);
+                });
+            }
+
+           
+        })();
+    </script>
 
 </body>
 </html>

@@ -132,7 +132,6 @@ namespace ProgramPartListWeb
             container.RegisterType<IInspector, InpectorRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<IHyrdoParts, HydroPartsRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<IRegistration, RegistrationRepository>(new ContainerControlledLifetimeManager());
-            container.RegisterType<IPlanSchedule, PlanScheduleRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<IChambers, ChamberRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<IPartsList, PartsMasterlistRepository>(new ContainerControlledLifetimeManager());
             container.RegisterType<IStocksparts, StockpartsRepository>(new ContainerControlledLifetimeManager());

@@ -155,6 +155,7 @@ namespace ProgramPartListWeb.Areas.Final.Services
 
                 foreach (var item in getApproveData)
                 {
+                    // Check if  FinalShopOrder  and  Line is Exist to the FanTraceabilityManufacturingOrder
                     int isCount = await SqlDataAcess_Test.ExecuteScalarAsync<int>(
                               @"SELECT COUNT(1) FROM FanTraceabilityManufacturingOrder 
                             WHERE FinalShopOrder = @FinalShopOrder AND Line =@Line", new { item.FinalShopOrder, item.Line});

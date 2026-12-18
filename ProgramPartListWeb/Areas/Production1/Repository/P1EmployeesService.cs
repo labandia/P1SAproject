@@ -695,16 +695,22 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 // Get manpower totals grouped by company / agency
                 var getAgencySummary =
                     await SqlDataAcess_Test.QueryAsync<CompanyManpower>(@"
-                    SELECT
-                        a.Name AS company,
+                     SELECT
+                        a.AgencyId,
+                        a.Name AS Company,
                         SUM(CASE WHEN i.Gender = 0 THEN 1 ELSE 0 END) AS Boys,
                         SUM(CASE WHEN i.Gender = 1 THEN 1 ELSE 0 END) AS Girls,
-                        COUNT(*) AS Totals
-                    FROM P1SA_Employees_TempV2 e
-                    INNER JOIN P1SA_EmployeesInformation i ON i.EmployeeId = e.EmployeeId
-                    INNER JOIN P1SA_Agencies a ON a.AgencyId = e.AgencyId
-                    GROUP BY e.AgencyId, a.Name
-                    ORDER BY e.AgencyId;
+                        COUNT(i.EmployeeId) AS Totals
+                    FROM P1SA_Agencies a
+                    LEFT JOIN P1SA_Employees e
+                        ON e.AgencyId = a.AgencyId
+                    LEFT JOIN P1SA_EmployeesInformation i
+                        ON i.EmployeeId = e.EmployeeId
+                    GROUP BY
+                        a.AgencyId,
+                        a.Name
+                    ORDER BY
+                        a.AgencyId;
                 ");
 
                 // Get manpower totals grouped by pickup point / address
@@ -715,7 +721,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                     SUM(CASE WHEN i.Gender = 0 THEN 1 ELSE 0 END) AS Boys,
                     SUM(CASE WHEN i.Gender = 1 THEN 1 ELSE 0 END) AS Girls,
                     COUNT(*) AS Total
-                FROM P1SA_Employees_TempV2 e
+                FROM P1SA_Employees e
                 INNER JOIN P1SA_EmployeesInformation i
                     ON i.EmployeeId = e.EmployeeId
                 GROUP BY i.PickUpPoint

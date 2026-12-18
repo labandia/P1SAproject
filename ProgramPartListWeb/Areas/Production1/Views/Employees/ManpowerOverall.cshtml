@@ -3,59 +3,273 @@
     ViewBag.Title = "ManpowerOverall";
     Layout = "~/Areas/Production1/Views/Shared/_EmployeesLayout.cshtml";
 }
-}
 
-<div class="report-container">
 
-    <!-- HEADER -->
-    <header class="report-header">
-        <div class="logo-block">
-            <h1>SANYO DENKI<sup>&reg;</sup></h1>
-            <p>SANYO DENKI PHILIPPINES INC.</p>
+<!-- Main Workspace -->
+<main class="max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg" style="max-width: 1400px; margin-left: auto; margin-right: auto; padding: 0; display: flex; flex-direction: column; gap: 24px; flex: 1; width: 100%;">
+
+    <!-- Report Title & Actions -->
+    <section style="background-color: var(--light-surface-container-lowest); border-radius: 12px; border: 1px solid var(--light-outline-variant); padding: 24px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-family: var(--font-headline); font-size: 16px; line-height: 22px; font-weight: 600; color: var(--light-primary); text-transform: uppercase; letter-spacing: 0.025em;">SANYO DENKI®</span>
+                <span style="font-family: var(--font-body); font-size: 12px; line-height: 16px; color: var(--light-on-surface-variant);">•</span>
+                <span style="font-family: var(--font-label); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--light-on-surface-variant); text-transform: uppercase;">Sanyo Denki Philippines Inc.</span>
+            </div>
+            <h1 class="page-title">Employee Summary Report</h1>
+            <p style="font-family: var(--font-body); font-size: 14px; line-height: 20px; font-weight: 400; color: var(--light-on-surface-variant);">Consolidated headcount summary by partner agency company and employee address location.</p>
         </div>
-    </header>
 
-    <!-- TITLE -->
-    <h2 class="report-title">EMPLOYEE SUMMARY REPORT</h2>
-
-    <!-- COMPANY SECTION -->
-    <section class="section-block">
-        <h3 class="section-heading">COMPANY</h3>
-        <table class="data-table" id="companyTable">
-            <thead>
-                <tr>
-                    <th>COMPANY</th>
-                    <th>BOYS</th>
-                    <th>GIRLS</th>
-                    <th>TOTAL</th>
-                </tr>
-            </thead>
-            <tbody id="companyTableBody">
-                <!-- Rows injected by JS -->
-            </tbody>
-        </table>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="btn-secondary">
+                <span class="material-symbols-outlined btn-icon" aria-hidden="true">download</span>
+                <span>Export CSV</span>
+            </button>
+            <button type="button" class="btn-primary">
+                <span class="material-symbols-outlined btn-icon" aria-hidden="true">print</span>
+                <span>Print Report</span>
+            </button>
+        </div>
     </section>
 
-    <!-- ADDRESS LOCATION SECTION -->
-    <section class="section-block">
-        <h3 class="section-heading">ADDRESS LOCATION</h3>
-        <table class="data-table" id="addressTable">
-            <thead>
-                <tr>
-                    <th>ADDRESS LOCATION</th>
-                    <th>BOYS</th>
-                    <th>GIRLS</th>
-                    <th>TOTAL</th>
-                </tr>
-            </thead>
-            <tbody id="addressTableBody">
-                <!-- Rows injected by JS -->
-            </tbody>
-        </table>
+    <!-- Summary KPI Strip -->
+    <section aria-label="Summary totals" class="kpi-grid" style="display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch;">
+        <!-- Total Boys -->
+        <article class="kpi-card">
+            <span class="kpi-label">Total Boys</span>
+            <div class="kpi-value-row">
+                <span class="kpi-value">1</span>
+                <span class="kpi-badge badge-info">Male</span>
+            </div>
+            <span class="kpi-sub">Across reported locations</span>
+        </article>
+
+        <!-- Total Girls -->
+        <article class="kpi-card">
+            <span class="kpi-label">Total Girls</span>
+            <div class="kpi-value-row">
+                <span class="kpi-value secondary">3</span>
+                <span class="kpi-badge badge-secondary">Female</span>
+            </div>
+            <span class="kpi-sub">Across reported locations</span>
+        </article>
+
+        <!-- Partner Companies -->
+        <article class="kpi-card">
+            <span class="kpi-label">Partner Companies</span>
+            <div class="kpi-value-row">
+                <span class="kpi-value neutral">2</span>
+                <span class="kpi-badge badge-success">Active</span>
+            </div>
+            <span class="kpi-sub">TMS &amp; OneSource</span>
+        </article>
+
+        <!-- Address Locations -->
+        <article class="kpi-card">
+            <span class="kpi-label">Address Locations</span>
+            <div class="kpi-value-row">
+                <span class="kpi-value neutral">3</span>
+                <span class="kpi-badge badge-neutral">Zambales / Bataan</span>
+            </div>
+            <span class="kpi-sub">Morong, Bataan, Olongapo</span>
+        </article>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="report-footer">
+    <!-- Two-Column Report Tables -->
+    <div class="tables-grid" style="display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start;">
+
+        <!-- Company Summary Table -->
+        <section style="background-color: var(--light-surface-container-lowest); border-radius: 12px; border: 1px solid var(--light-outline-variant); overflow: hidden; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); display: flex; flex-direction: column;">
+            <header style="padding: 16px 24px; border-bottom: 1px solid var(--light-outline-variant); display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 32px; height: 32px; border-radius: 8px; background-color: var(--info-container); color: var(--on-info-container); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="material-symbols-outlined" style="font-size: 16px; line-height: 22px; font-weight: 600;" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                                    <path stroke-opacity=".4" d="M10 21v-2a2 2 0 1 1 4 0v2M7 11H5a2 2 0 0 0-2 2v8m14-10h2a2 2 0 0 1 2 2v8" />
+                                    <path d="M3 21h18M7 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M10 8h.01M14 8h.01M10 12h.01M14 12h.01" />
+                                </g>
+                            </svg>
+                        </span>
+                    </span>
+                    <div style="display: flex; flex-direction: column;">
+                        <h2 style="font-family: var(--font-headline); font-size: 18px; line-height: 24px; font-weight: 600; color: var(--light-on-surface);">Company Summary</h2>
+                        <span style="font-family: var(--font-body); font-size: 12px; line-height: 16px; font-weight: 400; color: var(--light-on-surface-variant);">Headcount grouped by staffing company</span>
+                    </div>
+                </div>
+                <span style="padding: 4px 8px; border-radius: var(--radius-full); background-color: var(--light-surface-container-low); color: var(--light-on-surface-variant); font-family: var(--font-label); font-size: 11px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums;">2 Companies</span>
+            </header>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Company</th>
+                            <th scope="col" class="text-right">Boys</th>
+                            <th scope="col" class="text-right">Girls</th>
+                            <th scope="col" class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="cell-label">TMS</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">2</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-primary">2</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="cell-label">OneSource</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><span class="cell-total">Company Total</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total">0</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total">3</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total-primary">3</span></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Address Location Summary Table -->
+        <section style="background-color: var(--light-surface-container-lowest); border-radius: 12px; border: 1px solid var(--light-outline-variant); overflow: hidden; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); display: flex; flex-direction: column;">
+            <header style="padding: 16px 24px; border-bottom: 1px solid var(--light-outline-variant); display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 32px; height: 32px; border-radius: 8px; background-color: var(--info-container); color: var(--on-info-container); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="material-symbols-outlined" style="font-size: 16px; line-height: 22px; font-weight: 600;" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                <path d="M0 0h24v24H0z" fill="none" />
+                                <path fill="currentColor" d="M12 21.933a1.72 1.72 0 0 1-1.384-.691L5.555 14.5a7.894 7.894 0 1 1 12.885-.009l-5.055 6.749a1.72 1.72 0 0 1-1.385.693m-.008-18.867a6.8 6.8 0 0 0-4.578 1.749a6.89 6.89 0 0 0-1.05 9.1l5.051 6.727a.73.73 0 0 0 .584.292a.73.73 0 0 0 .586-.292l5.044-6.734A6.874 6.874 0 0 0 12.81 3.113a7 7 0 0 0-.818-.047" />
+                                <path fill="currentColor" d="M12 12.5a2.5 2.5 0 1 1 2.5-2.5a2.5 2.5 0 0 1-2.5 2.5m0-4a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 12 8.5" />
+                            </svg>
+                        </span>
+                    </span>
+                    <div style="display: flex; flex-direction: column;">
+                        <h2 style="font-family: var(--font-headline); font-size: 18px; line-height: 24px; font-weight: 600; color: var(--light-on-surface);">Address Location</h2>
+                        <span style="font-family: var(--font-body); font-size: 12px; line-height: 16px; font-weight: 400; color: var(--light-on-surface-variant);">Headcount grouped by municipality</span>
+                    </div>
+                </div>
+                <span style="padding: 4px 8px; border-radius: var(--radius-full); background-color: var(--light-surface-container-low); color: var(--light-on-surface-variant); font-family: var(--font-label); font-size: 11px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums;">3 Locations</span>
+            </header>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Address Location</th>
+                            <th scope="col" class="text-right">Boys</th>
+                            <th scope="col" class="text-right">Girls</th>
+                            <th scope="col" class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="cell-label">MORONG</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="cell-label">BATAAN</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-primary">2</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="cell-label">OLONGAPO</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><span class="cell-total">Location Total</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total">1</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total">3</span></td>
+                            <td class="text-right tabular-nums"><span class="cell-total-primary">4</span></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Report Sign-Off & Print Metadata -->
+    <footer class="signoff-footer" style="background-color: var(--light-surface-container-lowest); border-radius: 12px; border: 1px solid var(--light-outline-variant); padding: 24px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); display: grid; grid-template-columns: 1fr; gap: 16px;">
+        <div class="signoff-card">
+            <span class="signoff-label">Prepared by</span>
+            <span class="signoff-value">HR Operations Desk</span>
+        </div>
+        <div class="signoff-card">
+            <span class="signoff-label">Department</span>
+            <span class="signoff-value">Human Resources — Subic Plant 2</span>
+        </div>
+        <div class="signoff-card">
+            <span class="signoff-label">Date Printed</span>
+            <span class="signoff-value tabular-nums">18/12/2026</span>
+        </div>
+    </footer>
+
+</main>
+
+
+
+
+
+<!--<div class="report-container">-->
+<!-- HEADER -->
+<!--<header class="report-header">
+    <div class="logo-block">
+        <h1>SANYO DENKI<sup>&reg;</sup></h1>
+        <p>SANYO DENKI PHILIPPINES INC.</p>
+    </div>
+</header>-->
+<!-- TITLE -->
+<!--<h2 class="report-title">EMPLOYEE SUMMARY REPORT</h2>-->
+<!-- COMPANY SECTION -->
+<!--<section class="section-block">
+    <h3 class="section-heading">COMPANY</h3>
+    <table class="data-table" id="companyTable">
+        <thead>
+            <tr>
+                <th>COMPANY</th>
+                <th>BOYS</th>
+                <th>GIRLS</th>
+                <th>TOTAL</th>
+            </tr>
+        </thead>
+        <tbody id="companyTableBody">-->
+<!-- Rows injected by JS -->
+<!--</tbody>
+    </table>
+</section>-->
+<!-- ADDRESS LOCATION SECTION -->
+<!--<section class="section-block">
+    <h3 class="section-heading">ADDRESS LOCATION</h3>
+    <table class="data-table" id="addressTable">
+        <thead>
+            <tr>
+                <th>ADDRESS LOCATION</th>
+                <th>BOYS</th>
+                <th>GIRLS</th>
+                <th>TOTAL</th>
+            </tr>
+        </thead>
+        <tbody id="addressTableBody">-->
+<!-- Rows injected by JS -->
+<!--</tbody>
+    </table>
+</section>-->
+<!-- FOOTER -->
+<!--<footer class="report-footer">
         <div class="footer-item">
             <span>Prepared by: <strong id="preparedBy">—</strong></span>
         </div>
@@ -69,103 +283,100 @@
         </div>
     </footer>
 
-</div>
+</div>-->
+@*<script type="module" asp-append-version="true">
+        import {
+            getMethod,
+            postMethod,
+            getDepartmentName,
+            formatDate
+        } from '@Url.Content("~/Scripts/modules/index.js")';
+
+        class ManpowerOverallController {
+            constructor() {
+                this.CompanyList = document.getElementById('companyTableBody');
+                this.AddressList = document.getElementById('addressTableBody');
+            }
+
+            async init() {
+                await this.LoadManpowerOverllList();
+                // this.BindEvents();
+            }
+
+
+            async LoadManpowerOverllList() {
+               try {
+                    const res = await getMethod('@Url.Action("GetOverallManpower", "Employees")',{});
+                    console.log(res);
+                    if (!res?.Success) {
+                       console.log('No data found in Group Data');
+                       return;
+                    }
+
+                   this.RenderCompanyList(res.data.company);
+                   this.RenderAddressList(res.data.address);
+
+               } catch (error) {
+                    console.error('Error fetching attendance summary:', error);
+               }
+            }
 
 
 
-<script type="module" asp-append-version="true">
-    import {
-        getMethod,
-        postMethod,
-        getDepartmentName,
-        formatDate
-    } from '@Url.Content("~/Scripts/modules/index.js")';
 
-    class ManpowerOverallController {
-        constructor() {
-            this.CompanyList = document.getElementById('companyTableBody');
-            this.AddressList = document.getElementById('addressTableBody');
-        }
+            RenderCompanyList(employees) {
 
-        async init() {
-            await this.LoadManpowerOverllList();
-            // this.BindEvents();
-        }
-
-
-        async LoadManpowerOverllList() {
-           try {
-                const res = await getMethod('@Url.Action("GetOverallManpower", "Employees")',{});
-                console.log(res);
-                if (!res?.Success) {
-                   console.log('No data found in Group Data');
-                   return;
+                if (!employees.length) {
+                    this.CompanyList.innerHTML = `
+                         <tr>
+                            <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
+                                No data available.
+                            </td>
+                        </tr>`;
+                    return;
                 }
 
-               this.RenderCompanyList(res.data.company);
-               this.RenderAddressList(res.data.address);
 
-           } catch (error) {
-                console.error('Error fetching attendance summary:', error);
-           }
-        }
-
-
-
-
-        RenderCompanyList(employees) {
-
-            if (!employees.length) {
-                this.CompanyList.innerHTML = `
+                this.CompanyList.innerHTML = employees.map(r => `
                      <tr>
-                        <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
-                            No data available.
-                        </td>
-                    </tr>`;
-                return;
+                         <td>${r.company}</td>
+                         <td>${r.Boys}</td>
+                         <td>${r.Girls}</td>
+                         <td>${r.Total}</td>
+                     </tr>
+                 `).join('');
+
             }
 
 
-            this.CompanyList.innerHTML = employees.map(r => `
-                 <tr>
-                     <td>${r.company}</td>
-                     <td>${r.Boys}</td>
-                     <td>${r.Girls}</td>
-                     <td>${r.Total}</td>
-                 </tr>
-             `).join('');
+            RenderAddressList(employees) {
+                if (!employees.length) {
+                    this.AddressList.innerHTML = `
+                          <tr>
+                             <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
+                                 No data available.
+                             </td>
+                         </tr>`;
+                    return;
+                }
 
-        }
 
-
-        RenderAddressList(employees) {
-            if (!employees.length) {
-                this.AddressList.innerHTML = `
+                this.AddressList.innerHTML = employees.map(r => `
                       <tr>
-                         <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
-                             No data available.
-                         </td>
-                     </tr>`;
-                return;
+                          <td>${r.PlacesName}</td>
+                          <td>${r.Boys}</td>
+                          <td>${r.Girls}</td>
+                          <td>${r.Total}</td>
+                      </tr>
+                  `).join('');
             }
 
 
-            this.AddressList.innerHTML = employees.map(r => `
-                  <tr>
-                      <td>${r.PlacesName}</td>
-                      <td>${r.Boys}</td>
-                      <td>${r.Girls}</td>
-                      <td>${r.Total}</td>
-                  </tr>
-              `).join('');
         }
 
 
-    }
-
-
-    document.addEventListener('DOMContentLoaded', function () {
-        const controller = new ManpowerOverallController();
-        controller.init();
-    });
-</script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const controller = new ManpowerOverallController();
+            controller.init();
+        });
+    </script>*@

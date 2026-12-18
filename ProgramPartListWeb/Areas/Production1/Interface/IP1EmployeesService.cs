@@ -7,15 +7,20 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
     public interface IP1EmployeesService
     {
         //====================================
-        //===GET EMPLOYEES INFORMATION ====
+        //=== GET EMPLOYEES INFORMATION ======
         //====================================
-        Task<List<EmployeeProfile>> GetEmployeeList(string search,
+        Task<List<EmployeeProfile>> GetEmployeeList(
+           string search,
            string code,
+           int agencyId,
+           bool? Gender,
            int DepartmentId,
-           int status);
+           int status, 
+           int getType);
 
         Task<EmployeeProfile> GetEmployeeDetails(int empid);
-
+        Task<ImageEmployee> GetEmployeeImage(int empid);
+        Task<EmployeeAttendanceOverview> GetEmployeeAttendanceOverview(int employeeId);
         //====================================
         //===SAVING EMPLOYEES INFORMATION ====
         //====================================
@@ -41,5 +46,6 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
         //=========== EMPLOYEE SUMMARY REPORT ===========
         //===============================================
         Task<OverAllManpower> GetEmployeeSummaryReport();
+        
     }
 }

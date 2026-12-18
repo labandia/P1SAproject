@@ -19,15 +19,52 @@
             </div>
 
             <div class="filter-group">
+
+                <div class="filter-select">
+                    <i class="fas fa-venus-mars"></i>
+                    <select id="genderFilter">
+                        <option value="-1">Filter: Genders</option>
+                        <option value="0">Filter: Male</option>
+                        <option value="1">Filter: Female</option>
+                    </select>
+                </div>
+
+                <div class="filter-select">
+                    <i class="fas fa-toggle-on"></i>
+                    <select id="statusFilter">
+                        <option value="1">Filter: Active</option>
+                        <option value="2">Filter: AWOL</option>
+                        <option value="3">Filter: Resigned</option>
+                    </select>
+                </div>
+
                 <div class="filter-select">
                     <i class="fas fa-building"></i>
-                    Agency: All Agency
+                    <select id="agencyFilter">
+                        <option value="">Filter:  Agencies</option>
+                        <option value="1">Filter: SDP</option>
+                        <option value="2">Filter: TMS</option>
+                        <option value="3">Filter: OneSource</option>
+                        <option value="4">Filter: SynergyOne</option>
+                        <option value="5">Filter: Golden Hand</option>
+
+                    </select>
                 </div>
 
                 <div class="filter-select">
                     <i class="fas fa-sitemap"></i>
-                    Department: All Departments
+                    <select id="departmentFilter">
+                        <option value="">Filter: Departments</option>
+                        <option value="1">Filter: Molding</option>
+                        <option value="2">Filter: Press</option>
+                        <option value="3">Filter: Rotor</option>
+                        <option value="4">Filter: Winding</option>
+                        <option value="5">Filter: Circuit</option>
+                        <option value="6">Filter: PC</option>
+                        <option value="7">Filter: Final Assembly</option>
+                    </select>
                 </div>
+
             </div>
 
         </div>
@@ -99,6 +136,11 @@
     class EmployeeController {
 
         constructor() {
+            this.genderFilter = document.getElementById('genderFilter');
+            this.statusFilter = document.getElementById('statusFilter');
+            this.agencyFilter = document.getElementById('agencyFilter');
+            this.departmentFilter = document.getElementById('departmentFilter');
+            
 
             this.rosterList = document.getElementById('rosterList');
             this.searchText = document.getElementById('mainSearch');
@@ -169,6 +211,11 @@
 
             });
 
+
+            [this.genderFilter, this.statusFilter, this.agencyFilter, this.departmentFilter]
+                .forEach(select => {
+                    select.addEventListener('change', () => this.LoadEmployeesList());
+                });
         }
 
 
@@ -180,6 +227,8 @@
 
             const currentRequest = ++this.requestId;
 
+
+
             try {
 
                 this.RenderLoading();
@@ -189,8 +238,13 @@
                     {
                         search: this.searchText.value.trim(),
                         code: '',
-                        DepartmentId: 3,
-                        status: 0
+                        agencyId: Number(this.agencyFilter.value) || 0,
+                        Gender: this.genderFilter.value === '-1'
+                            ? null
+                            : this.genderFilter.value === '1',    // -1 = all
+                        DepartmentId: Number(this.departmentFilter.value) || 0,
+                        status: Number(this.statusFilter.value) || 0,
+                        displayType: 0
                     }
                 );
 
@@ -217,7 +271,7 @@
 
                 if (currentRequest !== this.requestId) return;
 
-                console.error('Error loading employees:', error);
+                console.error('Error loading employees:', error.message, error.stack);
 
                 this.RenderError();
 

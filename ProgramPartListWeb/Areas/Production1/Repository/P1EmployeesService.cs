@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Bibliography;
+﻿using Dapper;
+using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.EMMA;
 using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using ProgramPartListWeb.Areas.PC.Models;
@@ -20,28 +21,17 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
     {
         public async Task<List<EmployeeProfile>> GetEmployeeList(
             string search, 
-            string code, 
+            string code,
+            int agencyId,
+            bool? Gender,
             int DepartmentId, 
-            int status)
+            int status, 
+            int getTypes // 0 = for table display only, 1 = with related data
+         )
         {
             try
             {
-                string filter = @"
-                    WHERE
-                        (@Search IS NULL OR @Search = ''
-                            OR e.FullName LIKE '%' + @Search + '%'
-                            OR e.EmployeeCode LIKE '%' + @Search + '%')
-                        AND (@Code IS NULL OR @Code = ''
-                            OR e.EmployeeCode LIKE '%' + @Code + '%') AND e.StatusId = 1 ";
-
-                var parameters = new
-                {
-                    Search = search,
-                    Code = code,
-                    DepartmentId = DepartmentId,
-                    Status = status
-                };
-
+                
                 // 1. Main employee details
                 string employeeQuery = @"
                         SELECT
@@ -58,149 +48,192 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                             e.StatusId,
                             a.Name as AgencyName
                         FROM P1SA_Employees e
-                        INNER JOIN P1SA_Agencies a ON a.AgencyId = e.AgencyId
-                        " + filter + @"
-                        ORDER BY e.FullName;";
-                Debug.WriteLine(employeeQuery);
+                        INNER JOIN P1SA_Agencies a ON a.AgencyId = e.AgencyId 
+                        WHERE 1 = 1 ";
+
+                var employeeParameters = new DynamicParameters();
+
+                // General search: FullName or EmployeeCode
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    employeeQuery += @"
+                        AND (
+                            e.FullName LIKE @Search
+                            OR e.EmployeeCode LIKE @Search
+                        )";
+
+                    employeeParameters.Add("@Search", "%" + search.Trim() + "%");
+                }
+
+                if (agencyId != 0)
+                {
+                    employeeQuery += $@" AND e.AgencyId = @AgencyId ";
+                    employeeParameters.Add("@AgencyId ", agencyId);
+
+                }
+
+                if (Gender.HasValue)
+                {
+                    employeeQuery += $@" AND e.Gender = @Gender ";  
+                    employeeParameters.Add("@Gender ", Gender.Value);
+                }
+
+                if (status != 0)
+                {
+                    employeeQuery += $@" AND e.StatusId = @Status ";
+                    employeeParameters.Add("@Status", status);
+                }
+
+                if(DepartmentId != 0)
+                {
+                    employeeQuery += $@" AND e.DepartmentId = @DepartmentId ";
+                    employeeParameters.Add("@DepartmentId", DepartmentId);
+                }
+     
+                employeeQuery += " ORDER BY e.FullName";
+
                 var employees = await SqlDataAcess_Test
                       .QueryAsync<EmployeeProfile>(
-                          employeeQuery, parameters);
-                Debug.WriteLine($@"Employee Count: {employees.Count}");
+                          employeeQuery, employeeParameters);
+                //Debug.WriteLine($@"Employee Count: {employees.Count}");
 
 
-                //foreach(var item in employees)
-                //{
-                //    Debug.WriteLine($@"EmployeeCode : {item.EmployeeCode} - Fullname : {item.FullName} ");
-                //}
-                //if (employees.Count == 0)
-                //    return employees;
+
+                if (employees.Count == 0)
+                    return employees;
 
                 //// Build the employee ID list for related queries
-                //var employeeIds = employees
-                //    .Select(e => e.EmployeeId)
-                //    .ToList();
+                var employeeIds = employees
+                    .Select(e => e.EmployeeId)
+                    .ToList();
 
-                //// 2. Employee information (1:1)
-                //string informationQuery = @"
-                //       SELECT  i.RecordID
-                //              ,i.EmployeeId
-                //              ,i.Gender
-                //              ,i.DateOfBirth
-                //              ,i.DateHired
-                //              ,i.DateResigned
-                //              ,i.ContactNumber
-                //              ,i.SocialMedia
-                //              ,i.PickUpPoint
-                //              ,i.DirectedBy
-                //              ,i.Category
-                //              ,i.WIthVech
-                //        FROM P1SA_EmployeesInformation i
-                //        WHERE i.EmployeeId IN @EmployeeIds;";
+                // For Table Display 
+                if(getTypes == 0) // 0 means fetch only employee list without related data
+                {
+                    return employees;
+                }
 
-                //var information = await SqlDataAcess_Test
-                //         .QueryAsync<EmployeeInformation>(
-                //             informationQuery,
-                //             new { EmployeeIds = employeeIds });
+                // 2. Employee information (1:1)
+                string informationQuery = @"
+                       SELECT  i.RecordID
+                              ,i.EmployeeId
+                              ,i.Gender
+                              ,i.DateOfBirth
+                              ,i.DateHired
+                              ,i.DateResigned
+                              ,i.ContactNumber
+                              ,i.SocialMedia
+                              ,i.PickUpPoint
+                              ,i.DirectedBy
+                              ,i.Category
+                              ,i.WIthVech
+                        FROM P1SA_EmployeesInformation i
+                        WHERE i.EmployeeId IN @EmployeeIds;";
+
+                var information = await SqlDataAcess_Test
+                         .QueryAsync<EmployeeInformation>(
+                             informationQuery,
+                             new { EmployeeIds = employeeIds });
 
 
-                //// 3. Education (1:many)
-                //string educationQuery = @"
-                //     SELECT
-                //           ed.EducationId
-                //          ,ed.EmployeeId
-                //          ,ed.SchoolLevel
-                //          ,ed.SchoolName
-                //          ,ed.Course
-                //          ,ed.YearGraduated
-                //    FROM P1SA_EmployeesEducation ed
-                //    WHERE EmployeeId IN @EmployeeIds;";
+                // 3. Education (1:many)
+                string educationQuery = @"
+                     SELECT
+                           ed.EducationId
+                          ,ed.EmployeeId
+                          ,ed.SchoolLevel
+                          ,ed.SchoolName
+                          ,ed.Course
+                          ,ed.YearGraduated
+                    FROM P1SA_EmployeesEducation ed
+                    WHERE EmployeeId IN @EmployeeIds;";
 
-                //var education = await SqlDataAcess_Test
-                //    .QueryAsync<EmployeeEducation>(
-                //        educationQuery,
-                //        new { EmployeeIds = employeeIds });
+                var education = await SqlDataAcess_Test
+                    .QueryAsync<EmployeeEducation>(
+                        educationQuery,
+                        new { EmployeeIds = employeeIds });
 
-                //// 4. Addresses (1:many)
-                //string addressQuery = @"
-                //    SELECT a.AddressId
-                //          ,a.EmployeeId
-                //          ,a.FullAddress
-                //          ,a.IsPermanent
-                //      FROM P1SA_EmployeesAddress a
-                //    WHERE a.EmployeeId IN @EmployeeIds;";
+                // 4. Addresses (1:many)
+                string addressQuery = @"
+                    SELECT a.AddressId
+                          ,a.EmployeeId
+                          ,a.FullAddress
+                          ,a.IsPermanent
+                      FROM P1SA_EmployeesAddress a
+                    WHERE a.EmployeeId IN @EmployeeIds;";
 
-                //var addresses = await SqlDataAcess_Test
-                //    .QueryAsync<EmployeeAddress>(
-                //        addressQuery,
-                //        new { EmployeeIds = employeeIds });
+                var addresses = await SqlDataAcess_Test
+                    .QueryAsync<EmployeeAddress>(
+                        addressQuery,
+                        new { EmployeeIds = employeeIds });
 
-                // 5. Skills (1:many)
-                //    string skilledQuery = @"
-                //SELECT
-                //    SkillsCardId,
-                //    EmployeeId,
-                //    ProcessId,
-                //    TaskName,
-                //    SkilledName,
-                //    DepartmentId,
-                //    IsPersonal,
-                //    IsCrossed
-                //FROM P1SA_EmployeesSkilled
-                //WHERE EmployeeId IN @EmployeeIds;";
+                //5.Skills(1:many)
+                    string skilledQuery = @"
+                SELECT
+                    SkillsCardId,
+                    EmployeeId,
+                    ProcessId,
+                    TaskName,
+                    SkilledName,
+                    DepartmentId,
+                    IsPersonal,
+                    IsCrossed
+                FROM P1SA_EmployeesSkilled
+                WHERE EmployeeId IN @EmployeeIds;";
 
-                //    var skilled = await SqlDataAcess_Test
-                //        .QueryAsync<EmployeeSkilled>(
-                //            skilledQuery,
-                //            new { EmployeeIds = employeeIds });
+                var skilled = await SqlDataAcess_Test
+                    .QueryAsync<EmployeeSkilled>(
+                        skilledQuery,
+                        new { EmployeeIds = employeeIds });
 
-                // Map information by EmployeeId
-                //var informationLookup = information
-                //    .GroupBy(x => x.EmployeeId)
-                //    .ToDictionary(g => g.Key, g => g.First());
+                //Map information by EmployeeId
+                var informationLookup = information
+                    .GroupBy(x => x.EmployeeId)
+                    .ToDictionary(g => g.Key, g => g.First());
 
-                //var educationLookup = education
-                //    .GroupBy(x => x.EmployeeId)
-                //    .ToDictionary(g => g.Key, g => g.ToList());
+                var educationLookup = education
+                    .GroupBy(x => x.EmployeeId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
-                //var addressLookup = addresses
-                //    .GroupBy(x => x.EmployeeId)
-                //    .ToDictionary(g => g.Key, g => g.ToList());
+                var addressLookup = addresses
+                    .GroupBy(x => x.EmployeeId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
-                //var skilledLookup = skilled
-                //    .GroupBy(x => x.EmployeeId)
-                //    .ToDictionary(g => g.Key, g => g.ToList());
+                var skilledLookup = skilled
+                    .GroupBy(x => x.EmployeeId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
-                // Attach related data to each employee
-                //foreach (var employee in employees)
-                //{
-                //    EmployeeInformation info;
-                //    if (informationLookup.TryGetValue(
-                //        employee.EmployeeId, out info))
-                //    {
-                //        employee.Information = info;
-                //    }
+                //Attach related data to each employee
+                foreach (var employee in employees)
+                {
+                    EmployeeInformation info;
+                    if (informationLookup.TryGetValue(
+                        employee.EmployeeId, out info))
+                    {
+                        employee.Information = info;
+                    }
 
-                //    List<EmployeeEducation> educationList;
-                //    if (educationLookup.TryGetValue(
-                //        employee.EmployeeId, out educationList))
-                //    {
-                //        employee.Education = educationList;
-                //    }
+                    List<EmployeeEducation> educationList;
+                    if (educationLookup.TryGetValue(
+                        employee.EmployeeId, out educationList))
+                    {
+                        employee.Education = educationList;
+                    }
 
-                //    List<EmployeeAddress> addressList;
-                //    if (addressLookup.TryGetValue(
-                //        employee.EmployeeId, out addressList))
-                //    {
-                //        employee.Addresses = addressList;
-                //    }
+                    List<EmployeeAddress> addressList;
+                    if (addressLookup.TryGetValue(
+                        employee.EmployeeId, out addressList))
+                    {
+                        employee.Addresses = addressList;
+                    }
 
-                //    //    List<EmployeeSkilled> skilledList;
-                //    //    if (skilledLookup.TryGetValue(
-                //    //        employee.EmployeeId, out skilledList))
-                //    //    {
-                //    //        employee.Skilled = skilledList;
-                //    //    }
-                //}
+                    //    List<EmployeeSkilled> skilledList;
+                    //    if (skilledLookup.TryGetValue(
+                    //        employee.EmployeeId, out skilledList))
+                    //    {
+                    //        employee.Skilled = skilledList;
+                    //    }
+                }
 
 
                 return employees;
@@ -215,57 +248,57 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
         }
 
+
         public async Task<EmployeeProfile> GetEmployeeDetails(int employeeId)
         {
             try
             {
-                // 1. Get the main employee record
+                // 1. Get main employee record
                 string employeeQuery = @"
-            SELECT TOP 1
-                e.EmployeeId,
-                e.EmployeeCode,
-                e.FirstName,
-                e.MiddleName,
-                e.LastName,
-                e.FullName,
-                e.Process,
-                e.AgencyId,
-                e.DepartmentId,
-                e.StatusId,
-                a.Name AS AgencyName
-            FROM P1SA_Employees_TempV2 e
-            INNER JOIN P1SA_Agencies a
-                ON a.AgencyId = e.AgencyId
-            WHERE e.EmployeeId = @EmployeeId;";
+                    SELECT TOP 1
+                        e.EmployeeId,
+                        e.EmployeeCode,
+                        e.FirstName,
+                        e.MiddleName,
+                        e.LastName,
+                        e.FullName,
+                        e.Process,
+                        e.AgencyId,
+                        e.DepartmentId,
+                        e.StatusId,
+                        a.Name AS AgencyName
+                    FROM P1SA_Employees e
+                    INNER JOIN P1SA_Agencies a
+                        ON a.AgencyId = e.AgencyId
+                    WHERE e.EmployeeId = @EmployeeId;";
 
                 var employees = await SqlDataAcess_Test
                     .QueryAsync<EmployeeProfile>(
                         employeeQuery,
                         new { EmployeeId = employeeId });
 
-                EmployeeProfile employee = employees.FirstOrDefault();
+                var employee = employees.FirstOrDefault();
 
-                // Return null if the employee does not exist
                 if (employee == null)
                     return null;
 
                 // 2. Get employee information (1:1)
                 string informationQuery = @"
-                    SELECT
-                        i.RecordID,
-                        i.EmployeeId,
-                        i.Gender,
-                        i.DateOfBirth,
-                        i.DateHired,
-                        i.DateResigned,
-                        i.ContactNumber,
-                        i.SocialMedia,
-                        i.PickUpPoint,
-                        i.DirectedBy,
-                        i.Category,
-                        i.WIthVech
-                    FROM P1SA_EmployeesInformation i
-                    WHERE i.EmployeeId = @EmployeeId;";
+                        SELECT
+                            i.RecordID,
+                            i.EmployeeId,
+                            i.Gender,
+                            i.DateOfBirth,
+                            i.DateHired,
+                            i.DateResigned,
+                            i.ContactNumber,
+                            i.SocialMedia,
+                            i.PickUpPoint,
+                            i.DirectedBy,
+                            i.Category,
+                            i.WIthVech
+                        FROM P1SA_EmployeesInformation i
+                        WHERE i.EmployeeId = @EmployeeId;";
 
                 var information = await SqlDataAcess_Test
                     .QueryAsync<EmployeeInformation>(
@@ -276,15 +309,15 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
                 // 3. Get employee education (1:many)
                 string educationQuery = @"
-                    SELECT
-                        ed.EducationId,
-                        ed.EmployeeId,
-                        ed.SchoolLevel,
-                        ed.SchoolName,
-                        ed.Course,
-                        ed.YearGraduated
-                    FROM P1SA_EmployeesEducation ed
-                    WHERE ed.EmployeeId = @EmployeeId;";
+                        SELECT
+                            ed.EducationId,
+                            ed.EmployeeId,
+                            ed.SchoolLevel,
+                            ed.SchoolName,
+                            ed.Course,
+                            ed.YearGraduated
+                        FROM P1SA_EmployeesEducation ed
+                        WHERE ed.EmployeeId = @EmployeeId;";
 
                 var education = await SqlDataAcess_Test
                     .QueryAsync<EmployeeEducation>(
@@ -310,6 +343,35 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
                 employee.Addresses = addresses.ToList();
 
+                // 5. Get employee image (1:1)
+                string imageQuery = @"
+                        SELECT
+                            i.ImageId,
+                            i.EmployeeId,
+                            e.DepartmentId,
+                            i.ImageFileName,
+                            CASE e.DepartmentId
+                                WHEN 1 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Molding'
+                                WHEN 2 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Press'
+		                        WHEN 3 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Rotor'
+	                            WHEN 4 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Winding'
+	                            WHEN 5 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Circuit'
+	                            WHEN 6 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Process Control'
+	                            WHEN 7 THEN '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\Final'
+                                ELSE '\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower\'
+                            END + i.ImageFileName AS ImageFullPath
+                        FROM P1SA_EmployeeImages_Backup i
+                        INNER JOIN P1SA_Employees e
+                            ON e.EmployeeId = i.EmployeeId
+                        WHERE i.EmployeeId = @EmployeeId;";
+
+                var image = await SqlDataAcess_Test
+                    .QueryAsync<ImageEmployee>(
+                        imageQuery,
+                        new { EmployeeId = employeeId });
+
+                employee.Image = image.FirstOrDefault();
+
                 return employee;
             }
             catch (Exception ex)
@@ -320,6 +382,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 throw;
             }
         }
+
 
         public async Task<bool> IsEmployeeExist(string employeeCode)
         {
@@ -672,6 +735,130 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 Debug.WriteLine(ex.Message);
                 throw;
             }
+        }
+
+        public async Task<ImageEmployee> GetEmployeeImage(int empid)
+        {
+            // 5. Get employee image (1:1)
+            string imageQuery = @"
+                    DECLARE @Year INT = YEAR(GETDATE());
+                    DECLARE @StartDate DATE = DATEFROMPARTS(@Year, 1, 1);
+                    DECLARE @EndDate DATE = DATEFROMPARTS(@Year + 1, 1, 1);
+
+                    SELECT
+ 
+                        COUNT(DISTINCT CASE
+                            WHEN a.TimeIn IS NOT NULL
+                            THEN a.WorkDate
+                        END) AS TotalPresentDays,
+
+                        COUNT(DISTINCT CASE
+                            WHEN lt.LateMinutes > 0
+                            THEN a.WorkDate
+                        END) AS TotalLateCheckIns,
+
+                        SUM(ISNULL(lt.LateMinutes, 0)) AS TotalLateMinutes
+
+                    FROM dbo.P1SA_Employees e
+
+                    LEFT JOIN dbo.P1SA_AttendanceMonitor a
+                        ON a.EmployeeId = e.EmployeeId
+                        AND a.WorkDate >= @StartDate
+                        AND a.WorkDate < @EndDate
+                        AND ISNULL(a.IsDeleted, 0) = 0
+
+                    OUTER APPLY
+                    (
+                        SELECT
+                            CASE
+                                WHEN TRY_CONVERT(TIME, a.LateTime) IS NOT NULL
+                                THEN DATEDIFF(
+                                    MINUTE,
+                                    CAST('00:00:00' AS TIME),
+                                    TRY_CONVERT(TIME, a.LateTime)
+                                )
+                                ELSE 0
+                            END AS LateMinutes
+                    ) lt
+
+                    WHERE ISNULL(e.IsDeleted, 0) = 0
+
+                    GROUP BY
+                        e.EmployeeId,
+                        e.EmployeeCode,
+                        e.FullName,
+                        e.Process,
+                        e.DepartmentId,
+                        e.AgencyName
+
+                    ORDER BY e.FullName;
+            ";
+
+            return await SqlDataAcess_Test
+                .QuerySingleOrDefaultAsync<ImageEmployee>(
+                    imageQuery,
+                    new { EmployeeId = empid });
+        }
+
+        public async Task<EmployeeAttendanceOverview> GetEmployeeAttendanceOverview(int employeeId)
+        {
+            string query = $@"DECLARE @Year INT = YEAR(GETDATE());
+
+                        DECLARE @StartDate DATE = DATEFROMPARTS(@Year, 1, 1);
+                        DECLARE @EndDate DATE = DATEFROMPARTS(@Year + 1, 1, 1);
+
+                        SELECT
+ 
+                            COUNT(DISTINCT CASE
+                                WHEN a.TimeIn IS NOT NULL
+                                THEN a.WorkDate
+                            END) AS TotalPresentDays,
+
+                            COUNT(DISTINCT CASE
+                                WHEN lt.LateMinutes > 0
+                                THEN a.WorkDate
+                            END) AS TotalLateCheckIns,
+
+                            SUM(ISNULL(lt.LateMinutes, 0)) AS TotalLateMinutes
+
+                        FROM dbo.P1SA_Employees e
+
+                        LEFT JOIN dbo.P1SA_AttendanceMonitor a
+                            ON a.EmployeeId = e.EmployeeId
+                            AND a.WorkDate >= @StartDate
+                            AND a.WorkDate < @EndDate
+                            AND ISNULL(a.IsDeleted, 0) = 0 
+
+                        OUTER APPLY
+                        (
+                            SELECT
+                                CASE
+                                    WHEN TRY_CONVERT(TIME, a.LateTime) IS NOT NULL
+                                    THEN DATEDIFF(
+                                        MINUTE,
+                                        CAST('00:00:00' AS TIME),
+                                        TRY_CONVERT(TIME, a.LateTime)
+                                    )
+                                    ELSE 0
+                                END AS LateMinutes
+                        ) lt
+
+                        WHERE ISNULL(e.IsDeleted, 0) = 0  AND e.EmployeeId = @EmployeeId
+
+                        GROUP BY
+                            e.EmployeeId,
+                            e.EmployeeCode,
+                            e.FullName,
+                            e.Process,
+                            e.DepartmentId,
+                            e.AgencyName
+
+                        ORDER BY e.FullName;";
+
+            return await SqlDataAcess_Test
+              .QuerySingleOrDefaultAsync<EmployeeAttendanceOverview>(
+                  query,
+                  new { EmployeeId = employeeId });
         }
     }
 }

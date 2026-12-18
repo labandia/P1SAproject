@@ -42,6 +42,7 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public List<EmployeeEducation> Education { get; set; } = new List<EmployeeEducation>();
         public List<EmployeeAddress> Addresses { get; set; } = new List<EmployeeAddress>();
         public List<EmployeeSkilled> Skilled { get; set; } = new List<EmployeeSkilled>();
+        public ImageEmployee Image { get; set; } = new ImageEmployee(); 
     }
 
     /// <summary>
@@ -160,6 +161,23 @@ namespace ProgramPartListWeb.Areas.Production1.Model
         public int ProcessId { get; set; }
         public string ProcessName { get; set; }
         public int DepartmentId { get; set; }
+    }
+
+    public class ImageEmployee
+    {
+        public int ImageId { get; set; }
+        public int EmployeeId { get; set; }
+        public string ImageFileName { get; set; }
+        public string ImageFullPath { get; set; }
+        public int EmployeeCode { get; set; }
+    }
+
+
+    public class EmployeeAttendanceOverview
+    {
+        public int TotalPresentDays { get; set; }
+        public int TotalLateCheckIns { get; set; }
+        public int TotalLateMinutes { get; set; }
     }
 
 

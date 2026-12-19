@@ -381,13 +381,13 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
 
         // GET: /SubAssembly/ProductionAllDashboard?year=2026&month=12
-        public async Task<ActionResult> ProductionAllDashboard(int? year, int? month)
+        public async Task<ActionResult> ProductionAllDashboard()
         {
             try
             {
                 var now = DateTime.Now;
-                int y = year ?? now.Year;
-                int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
+                int y = now.Year;
+                int m =  now.Month;
 
                 var vm = new ProductionAllDashboardViewModel { Year = y, Month = m };
 
@@ -461,13 +461,13 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
         // GET: /Molding?year=2026&month=12
         // GET: /SubAssembly/ProductionDailyDashboard?departmentId=1&year=2026&month=12
-        public async Task<ActionResult> ProductionDailyDashboard(int? departmentId, int? year, int? month)
+        public async Task<ActionResult> ProductionDailyDashboard(int? departmentId)
         {
             try
             {
                 var now = DateTime.Now;
-                int y = year ?? now.Year;
-                int m = (month >= 1 && month <= 12) ? month.Value : now.Month;
+                int y =  now.Year;
+                int m =  now.Month;
 
                 DepartmentDef dept;
                 if (departmentId == null || !ProductionDepartments.All.TryGetValue(departmentId.Value, out dept))
@@ -612,7 +612,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
         public ActionResult MonitorDashboard(int? id)
         {
-            ViewBag.DepartmentId = id;
+            ViewBag.DepartmentId = id ?? 1;
             return View();
         }
 

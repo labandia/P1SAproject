@@ -111,19 +111,8 @@
                             <th scope="col" class="text-right">Total</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td><span class="cell-label">TMS</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">2</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-primary">2</span></td>
-                        </tr>
-                        <tr>
-                            <td><span class="cell-label">OneSource</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
-                        </tr>
+                    <tbody id="companyTableBody">
+                       
                     </tbody>
                     <tfoot>
                         <tr>
@@ -168,25 +157,8 @@
                             <th scope="col" class="text-right">Total</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td><span class="cell-label">MORONG</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
-                        </tr>
-                        <tr>
-                            <td><span class="cell-label">BATAAN</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-primary">2</span></td>
-                        </tr>
-                        <tr>
-                            <td><span class="cell-label">OLONGAPO</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">0</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-body">1</span></td>
-                            <td class="text-right tabular-nums"><span class="cell-primary">1</span></td>
-                        </tr>
+                    <tbody id="addressTableBody">
+                        
                     </tbody>
                     <tfoot>
                         <tr>
@@ -223,160 +195,394 @@
 
 
 
+<script type="module" asp-append-version="true">
 
-<!--<div class="report-container">-->
-<!-- HEADER -->
-<!--<header class="report-header">
-    <div class="logo-block">
-        <h1>SANYO DENKI<sup>&reg;</sup></h1>
-        <p>SANYO DENKI PHILIPPINES INC.</p>
-    </div>
-</header>-->
-<!-- TITLE -->
-<!--<h2 class="report-title">EMPLOYEE SUMMARY REPORT</h2>-->
-<!-- COMPANY SECTION -->
-<!--<section class="section-block">
-    <h3 class="section-heading">COMPANY</h3>
-    <table class="data-table" id="companyTable">
-        <thead>
-            <tr>
-                <th>COMPANY</th>
-                <th>BOYS</th>
-                <th>GIRLS</th>
-                <th>TOTAL</th>
-            </tr>
-        </thead>
-        <tbody id="companyTableBody">-->
-<!-- Rows injected by JS -->
-<!--</tbody>
-    </table>
-</section>-->
-<!-- ADDRESS LOCATION SECTION -->
-<!--<section class="section-block">
-    <h3 class="section-heading">ADDRESS LOCATION</h3>
-    <table class="data-table" id="addressTable">
-        <thead>
-            <tr>
-                <th>ADDRESS LOCATION</th>
-                <th>BOYS</th>
-                <th>GIRLS</th>
-                <th>TOTAL</th>
-            </tr>
-        </thead>
-        <tbody id="addressTableBody">-->
-<!-- Rows injected by JS -->
-<!--</tbody>
-    </table>
-</section>-->
-<!-- FOOTER -->
-<!--<footer class="report-footer">
-        <div class="footer-item">
-            <span>Prepared by: <strong id="preparedBy">—</strong></span>
-        </div>
-        <div class="footer-divider">|</div>
-        <div class="footer-item">
-            <span>Department: <strong id="department">—</strong></span>
-        </div>
-        <div class="footer-divider">|</div>
-        <div class="footer-item">
-            <span>Date Printed: <strong id="datePrinted">—</strong></span>
-        </div>
-    </footer>
+            import {
+                getMethod
+            } from '@Url.Content("~/Scripts/modules/index.js")';
 
-</div>-->
-@*<script type="module" asp-append-version="true">
-        import {
-            getMethod,
-            postMethod,
-            getDepartmentName,
-            formatDate
-        } from '@Url.Content("~/Scripts/modules/index.js")';
+            class ManpowerOverallController {
 
-        class ManpowerOverallController {
-            constructor() {
-                this.CompanyList = document.getElementById('companyTableBody');
-                this.AddressList = document.getElementById('addressTableBody');
-            }
+                constructor() {
+                    this.CompanyList = document.getElementById('companyTableBody');
+                    this.AddressList = document.getElementById('addressTableBody');
 
-            async init() {
-                await this.LoadManpowerOverllList();
-                // this.BindEvents();
-            }
+                    this.companyData = [];
+                    this.addressData = [];
+                }
 
+                async init() {
+                    this.BindEvents();
+                    this.SetLoadingState();
 
-            async LoadManpowerOverllList() {
-               try {
-                    const res = await getMethod('@Url.Action("GetOverallManpower", "Employees")',{});
-                    console.log(res);
-                    if (!res?.Success) {
-                       console.log('No data found in Group Data');
-                       return;
+                    await this.LoadManpowerOverallList();
+                }
+
+                // =====================================================
+                // EVENTS
+                // =====================================================
+
+                BindEvents() {
+
+                    document.querySelector('.btn-primary')
+                        ?.addEventListener('click', () => window.print());
+
+                    document.querySelector('.btn-secondary')
+                        ?.addEventListener('click', () => this.ExportCSV());
+                }
+
+                // =====================================================
+                // API
+                // =====================================================
+
+                async LoadManpowerOverallList() {
+
+                    try {
+
+                        const res = await getMethod(
+                            '@Url.Action("GetOverallManpower", "Employees")',
+                            {}
+                        );
+
+                        if (!res?.Success || !res?.data) {
+                            throw new Error(res?.Message || 'Unable to load manpower data.');
+                        }
+
+                        this.companyData = Array.isArray(res.data.company)
+                            ? res.data.company
+                            : [];
+
+                        this.addressData = Array.isArray(res.data.address)
+                            ? res.data.address
+                            : [];
+
+                        this.RenderCompanyList();
+                        this.RenderAddressList();
+
+                        this.RenderSummary();
+
+                    } catch (error) {
+
+                        console.error('Manpower summary error:', error);
+
+                        this.ShowError();
                     }
+                }
 
-                   this.RenderCompanyList(res.data.company);
-                   this.RenderAddressList(res.data.address);
+                // =====================================================
+                // HELPERS
+                // =====================================================
 
-               } catch (error) {
-                    console.error('Error fetching attendance summary:', error);
-               }
-            }
+                GetNumber(value) {
 
+                    const number = Number(value);
 
+                    return Number.isFinite(number) ? number : 0;
+                }
 
+                GetTotal(row) {
 
-            RenderCompanyList(employees) {
+                    // Supports both Total and Totals
+                    const total = row.Total ?? row.Totals;
 
-                if (!employees.length) {
+                    return total !== undefined && total !== null
+                        ? this.GetNumber(total)
+                        : this.GetNumber(row.Boys) + this.GetNumber(row.Girls);
+                }
+
+                FormatNumber(value) {
+                    return this.GetNumber(value).toLocaleString('en-US');
+                }
+
+                EscapeHTML(value) {
+
+                    return String(value ?? '').replace(/[&<>"']/g, char => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    })[char]);
+                }
+
+                GetSummary(data) {
+
+                    return data.reduce((summary, row) => {
+
+                        summary.boys += this.GetNumber(row.Boys);
+                        summary.girls += this.GetNumber(row.Girls);
+
+                        return summary;
+
+                    }, {
+                        boys: 0,
+                        girls: 0,
+                        total: 0
+                    });
+                }
+
+                // =====================================================
+                // LOADING
+                // =====================================================
+
+                SetLoadingState() {
+
                     this.CompanyList.innerHTML = `
-                         <tr>
-                            <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
-                                No data available.
+                        <tr>
+                            <td colspan="4" class="table-loading">
+                                Loading company summary...
                             </td>
                         </tr>`;
-                    return;
-                }
 
-
-                this.CompanyList.innerHTML = employees.map(r => `
-                     <tr>
-                         <td>${r.company}</td>
-                         <td>${r.Boys}</td>
-                         <td>${r.Girls}</td>
-                         <td>${r.Total}</td>
-                     </tr>
-                 `).join('');
-
-            }
-
-
-            RenderAddressList(employees) {
-                if (!employees.length) {
                     this.AddressList.innerHTML = `
-                          <tr>
-                             <td colspan="4" style="text-align:center; padding:32px; color:#86868b;">
-                                 No data available.
-                             </td>
-                         </tr>`;
-                    return;
+                        <tr>
+                            <td colspan="4" class="table-loading">
+                                Loading address summary...
+                            </td>
+                        </tr>`;
                 }
 
+                ShowError() {
 
-                this.AddressList.innerHTML = employees.map(r => `
-                      <tr>
-                          <td>${r.PlacesName}</td>
-                          <td>${r.Boys}</td>
-                          <td>${r.Girls}</td>
-                          <td>${r.Total}</td>
-                      </tr>
-                  `).join('');
+                    const message = `
+                        <tr>
+                            <td colspan="4" class="table-loading">
+                                Unable to load data. Please refresh the page.
+                            </td>
+                        </tr>`;
+
+                    this.CompanyList.innerHTML = message;
+                    this.AddressList.innerHTML = message;
+                }
+
+                // =====================================================
+                // COMPANY SUMMARY
+                // =====================================================
+
+                RenderCompanyList() {
+
+                    if (!this.companyData.length) {
+
+                        this.CompanyList.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="table-loading">
+                                    No company data available.
+                                </td>
+                            </tr>`;
+
+                        return;
+                    }
+
+                    this.CompanyList.innerHTML = this.companyData.map(row => {
+
+                        const boys = this.GetNumber(row.Boys);
+                        const girls = this.GetNumber(row.Girls);
+                        const total = this.GetTotal(row);
+
+                        return `
+                            <tr>
+                                <td>
+                                    <span class="cell-label">
+                                        ${this.EscapeHTML(row.company)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-body">
+                                        ${this.FormatNumber(boys)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-body">
+                                        ${this.FormatNumber(girls)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-primary">
+                                        ${this.FormatNumber(total)}
+                                    </span>
+                                </td>
+                            </tr>`;
+
+                    }).join('');
+                }
+
+                // =====================================================
+                // ADDRESS SUMMARY
+                // =====================================================
+
+                RenderAddressList() {
+
+                    if (!this.addressData.length) {
+
+                        this.AddressList.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="table-loading">
+                                    No address data available.
+                                </td>
+                            </tr>`;
+
+                        return;
+                    }
+
+                    this.AddressList.innerHTML = this.addressData.map(row => {
+
+                        const boys = this.GetNumber(row.Boys);
+                        const girls = this.GetNumber(row.Girls);
+                        const total = this.GetTotal(row);
+
+                        return `
+                            <tr>
+                                <td>
+                                    <span class="cell-label">
+                                        ${this.EscapeHTML(row.PlacesName)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-body">
+                                        ${this.FormatNumber(boys)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-body">
+                                        ${this.FormatNumber(girls)}
+                                    </span>
+                                </td>
+
+                                <td class="text-right tabular-nums">
+                                    <span class="cell-primary">
+                                        ${this.FormatNumber(total)}
+                                    </span>
+                                </td>
+                            </tr>`;
+
+                    }).join('');
+                }
+
+                // =====================================================
+                // KPI + TABLE TOTALS
+                // =====================================================
+
+                RenderSummary() {
+
+                    const company = this.GetSummary(this.companyData);
+                    const address = this.GetSummary(this.addressData);
+
+                    company.total = company.boys + company.girls;
+                    address.total = address.boys + address.girls;
+
+                    // KPI CARDS
+                    this.SetText('totalBoys', this.FormatNumber(company.boys));
+                    this.SetText('totalGirls', this.FormatNumber(company.girls));
+
+                    this.SetText(
+                        'totalCompanies',
+                        this.FormatNumber(this.companyData.length)
+                    );
+
+                    this.SetText(
+                        'totalLocations',
+                        this.FormatNumber(this.addressData.length)
+                    );
+
+                    // COMPANY TABLE FOOTER
+                    this.SetText('companyBoysTotal', this.FormatNumber(company.boys));
+                    this.SetText('companyGirlsTotal', this.FormatNumber(company.girls));
+                    this.SetText('companyGrandTotal', this.FormatNumber(company.total));
+
+                    // ADDRESS TABLE FOOTER
+                    this.SetText('addressBoysTotal', this.FormatNumber(address.boys));
+                    this.SetText('addressGirlsTotal', this.FormatNumber(address.girls));
+                    this.SetText('addressGrandTotal', this.FormatNumber(address.total));
+
+                    // HEADER COUNTS
+                    this.SetText(
+                        'companyCount',
+                        `${this.companyData.length} Companies`
+                    );
+
+                    this.SetText(
+                        'locationCount',
+                        `${this.addressData.length} Locations`
+                    );
+                }
+
+                SetText(id, value) {
+
+                    const element = document.getElementById(id);
+
+                    if (element) {
+                        element.textContent = value;
+                    }
+                }
+
+                // =====================================================
+                // EXPORT CSV
+                // =====================================================
+
+                ExportCSV() {
+
+                    const rows = [
+                        ['COMPANY SUMMARY'],
+                        ['Company', 'Boys', 'Girls', 'Total'],
+
+                        ...this.companyData.map(row => [
+                            row.company ?? '',
+                            this.GetNumber(row.Boys),
+                            this.GetNumber(row.Girls),
+                            this.GetTotal(row)
+                        ]),
+
+                        [],
+                        ['ADDRESS SUMMARY'],
+                        ['Address Location', 'Boys', 'Girls', 'Total'],
+
+                        ...this.addressData.map(row => [
+                            row.PlacesName ?? '',
+                            this.GetNumber(row.Boys),
+                            this.GetNumber(row.Girls),
+                            this.GetTotal(row)
+                        ])
+                    ];
+
+                    const csv = rows.map(row =>
+                        row.map(value =>
+                            `"${String(value ?? '').replace(/"/g, '""')}"`
+                        ).join(',')
+                    ).join('\r\n');
+
+                    const blob = new Blob(
+                        ['\uFEFF' + csv],
+                        { type: 'text/csv;charset=utf-8;' }
+                    );
+
+                    const url = URL.createObjectURL(blob);
+
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download = `ManpowerOverall_${new Date().toISOString().slice(0, 10)}.csv`;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    URL.revokeObjectURL(url);
+                }
             }
 
+            // =====================================================
+            // INITIALIZATION
+            // =====================================================
 
-        }
+            document.addEventListener('DOMContentLoaded', () => {
+                const controller = new ManpowerOverallController();
+                controller.init();
 
+            });
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const controller = new ManpowerOverallController();
-            controller.init();
-        });
-    </script>*@
+</script>

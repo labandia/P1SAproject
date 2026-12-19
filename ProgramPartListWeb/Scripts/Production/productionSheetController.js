@@ -3,6 +3,7 @@
     PROCESS_PRESETS,
     PROCESS_LABELS,
     computeStats,
+    computePlanAchievementByColumn,
     getCellValue,
     getOpeningFrameTotal,
     isHit,
@@ -10,7 +11,6 @@
     applyRecords
 } from './productionSheetModel.js';
 import { generateMonthRows, MONTH_NAMES, pad2 } from './calendar.js';
-
 
 const fmt = (n) =>
     n === null || n === undefined || Number.isNaN(n) ? '' : Math.round(n).toLocaleString('en-US');
@@ -23,7 +23,8 @@ export class ProductionSheetController {
     /**
      * @param {Object}   options
      * @param {HTMLElement} options.root          element that contains the sheet markup
-     * @param {{load: (year:number, month:number) => Promise<Array>}} options.dataSource
+     * @param {{load: (year:number, month:number) => Promise<Object>}} options.dataSource
+     * @param {string}   options.updateUrl        endpoint for saving a daily cell
      * @param {number|null} [options.workDays]    fixed work-day count; null counts non-Sunday days
      * @param {Object|null} [options.fillSample]  values for the "Fill sample" button
      * @param {number}   [options.fillDay=9]      day of month the sample button fills
@@ -62,7 +63,6 @@ export class ProductionSheetController {
     /* ---------- Lifecycle ---------- */
 
     async start() {
-        // this.initTheme();
         this.bindEvents();
         this.el.monthPicker.value = `${this.year}-${pad2(this.month)}`;
         this.updateTabs();
@@ -122,18 +122,15 @@ export class ProductionSheetController {
             }
         });
 
-        // Month, actions, theme
+        // Month and actions
         el.monthPicker.addEventListener('change', (e) => this.onMonthChange(e.target.value));
         el.fillBtn.addEventListener('click', () => this.fillSampleDay());
         el.resetBtn.addEventListener('click', () => this.reset());
         el.exportBtn.addEventListener('click', () => this.exportCsv());
         el.printBtn.addEventListener('click', () => window.print());
-        // el.themeBtn.addEventListener('click', () => this.toggleTheme());
     }
 
     /* ---------- Data ---------- */
-
-
 
     async loadMonth() {
         const token = ++this.loadToken;
@@ -146,10 +143,7 @@ export class ProductionSheetController {
         let error = null;
 
         try {
-            const result = await this.dataSource.load(
-                this.year,
-                this.month
-            );
+            const result = await this.dataSource.load(this.year, this.month);
 
             if (!result || result.success !== true) {
                 throw new Error(result?.message || 'Unable to load data.');
@@ -157,7 +151,6 @@ export class ProductionSheetController {
 
             records = result.records || [];
             required = result.required || null;
-
         } catch (err) {
             error = err;
         }
@@ -172,7 +165,6 @@ export class ProductionSheetController {
             this.applyMonthlyRequired(required);
 
             // Section 2: Daily production records (ProductionDailyOutput)
-            console.log(records);
             applyRecords(this.rows, records);
         }
 
@@ -182,16 +174,10 @@ export class ProductionSheetController {
             console.error(error);
             this.setStatus(`Could not load ${label}: ${error.message}`);
         } else {
-            const withData = this.rows.filter(
-                r => this.hasData(r)
-            ).length;
-
-            this.setStatus(
-                `${label}: ${this.rows.length} days, ${withData} with data`
-            );
+            const withData = this.rows.filter((r) => this.hasData(r)).length;
+            this.setStatus(`${label}: ${this.rows.length} days, ${withData} with data`);
         }
     }
-
 
     applyMonthlyRequired(required) {
         if (!required) return;
@@ -237,7 +223,7 @@ export class ProductionSheetController {
                 target: 'DailyTargetMoldImpeller',
                 opening: 'OpeningInventoryMoldImpeller'
             },
-            moldInsulator: {
+            moldinsulator: {
                 target: 'DailyTargetMoldInsulator',
                 opening: 'OpeningInventoryMoldInsulator'
             },
@@ -251,15 +237,10 @@ export class ProductionSheetController {
             const col = this.colByKey(key);
             if (!col) return;
 
-            const target = required[fields.target];
-            const opening = required[fields.opening];
-
-            col.target = target ?? 0;
-            col.opening = opening ?? 0;
+            col.target = required[fields.target] ?? 0;
+            col.opening = required[fields.opening] ?? 0;
         });
     }
-
-
 
     async onMonthChange(value) {
         const [year, month] = value.split('-').map(Number);
@@ -331,6 +312,15 @@ export class ProductionSheetController {
             this.setStat('total', s.key, fmt(s.total));
         });
 
+        // Uses all columns so the Plan Qty total stays correct when it is hidden.
+        const planAch = computePlanAchievementByColumn(
+            computeStats(this.rows, this.cols, workDays)
+        );
+
+        Object.entries(planAch).forEach(([key, pct]) => {
+            this.setStat('planAch', key, `${pct}%`);
+        });
+
         this.el.table.querySelectorAll('[data-stat="openFrame"]').forEach((el) => {
             el.textContent = fmt(getOpeningFrameTotal(this.cols));
         });
@@ -360,9 +350,9 @@ export class ProductionSheetController {
             `<th scope="row" colspan="2" class="sticky-label label-cell ${cls}">${text}</th>`;
 
         return `
-      <tr class="row-ach">
-        ${labelCell('Achievement Rate%')}
-        ${visible.map((c) => `<td class="num strong" data-stat="ach" data-col="${c.key}"></td>`).join('')}
+      <tr class="row-plan-ach">
+        ${labelCell('Achievement Rate %')}
+        ${visible.map((c) => `<td class="num strong" data-stat="planAch" data-col="${c.key}"></td>`).join('')}
       </tr>
       <tr class="row-ave">
         ${labelCell('Ave. output / day', 'muted')}
@@ -449,7 +439,7 @@ export class ProductionSheetController {
         } else {
             if (this.visibleKeys.size === 1) {
                 this.setStatus('At least one column must stay visible');
-                this.buildColumnMenu();   // restores the checkbox the user just unchecked
+                this.buildColumnMenu(); // restores the checkbox the user just unchecked
                 return;
             }
             this.visibleKeys.delete(key);
@@ -518,37 +508,25 @@ export class ProductionSheetController {
         this.refreshAll();
     }
 
-    
-
     async onCellChange(e) {
         const t = e.target;
-
         if (!(t instanceof HTMLInputElement)) return;
 
         const col = this.colByKey(t.dataset.col);
         if (!col) return;
 
         if (t.dataset.kind === 'day') {
-
             const row = this.rows[Number(t.dataset.row)];
             if (!row) return;
 
             const payload = {
-                productionDate:
-                    `${this.year}-${pad2(this.month)}-${pad2(row.dayOfMonth)}`,
-
+                productionDate: `${this.year}-${pad2(this.month)}-${pad2(row.dayOfMonth)}`,
                 column: t.dataset.col,
-
-                value: t.value.trim() === ''
-                    ? null
-                    : Number(t.value)
+                value: t.value.trim() === '' ? null : Number(t.value)
             };
-
-            console.log('Saving:', payload);
 
             try {
                 this.setStatus(`Saving ${row.date} · ${col.label}...`);
-                console.log('Update URL:', this.updateUrl);
 
                 const response = await fetch(this.updateUrl, {
                     method: 'POST',
@@ -562,16 +540,7 @@ export class ProductionSheetController {
 
                 const responseText = await response.text();
 
-                console.log('========== UPDATE DEBUG ==========');
-                console.log('Update URL:', this.updateUrl);
-                console.log('HTTP Status:', response.status);
-                console.log('Response URL:', response.url);
-                console.log('Content Type:', response.headers.get('content-type'));
-                console.log('Response Body:', responseText);
-                console.log('==================================');
-
                 let result;
-
                 try {
                     result = JSON.parse(responseText);
                 } catch (err) {
@@ -586,22 +555,16 @@ export class ProductionSheetController {
                 }
 
                 this.setStatus(`Saved ${row.date} · ${col.label}`);
-
             } catch (error) {
                 console.error('Update failed:', error);
-
                 this.setStatus(`Failed to save: ${error.message}`);
             }
-
         } else if (t.dataset.kind === 'target') {
             this.setStatus(`Updated ${col.label} daily target`);
-
         } else if (t.dataset.kind === 'opening') {
             this.setStatus(`Updated ${col.label} opening inventory`);
         }
     }
-
-
 
     // Enter / ↓ moves down the column, ↑ moves up.
     onCellKeyDown(e) {
@@ -622,7 +585,7 @@ export class ProductionSheetController {
         }
     }
 
-    /* ---------- Export, theme, helpers ---------- */
+    /* ---------- Export and helpers ---------- */
 
     exportCsv() {
         const list = this.visibleCols();
@@ -644,14 +607,14 @@ export class ProductionSheetController {
         });
 
         const stats = computeStats(this.rows, list, workDays);
+        const planAch = computePlanAchievementByColumn(computeStats(this.rows, this.cols, workDays));
+
         lines.push('');
         lines.push(['Summary', 'Achievement Rate%', ...stats.map((s) => `${s.ach}%`)].map(esc).join(','));
         lines.push(['Summary', 'Ave. output / day', ...stats.map((s) => s.ave)].map(esc).join(','));
         lines.push(['Summary', 'Total Output', ...stats.map((s) => Math.round(s.total))].map(esc).join(','));
+        lines.push(['Summary', 'Output vs Plan Qty %', ...list.map((c) => `${planAch[c.key] ?? 0}%`)].map(esc).join(','));
         lines.push(['Summary', 'Daily Target', ...list.map((c) => c.target ?? '')].map(esc).join(','));
-        // lines.push(['Summary', 'Opening Inventory', ...list.map((c) =>
-        //     c.isComputed ? getOpeningFrameTotal(this.cols) : (c.opening ?? '')
-        // )].map(esc).join(','));
 
         const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -662,23 +625,6 @@ export class ProductionSheetController {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         this.setStatus('Exported CSV');
     }
-
-    // initTheme() {
-    //     this.themeMq = window.matchMedia('(prefers-color-scheme: dark)');
-    //     this.applyTheme(this.themeMq.matches ? 'dark' : 'light');
-    //     this.themeMq.addEventListener('change', (e) => this.applyTheme(e.matches ? 'dark' : 'light'));
-    // }
-
-    // applyTheme(theme) {
-    //     document.documentElement.dataset.theme = theme;
-    //     const dark = theme === 'dark';
-    //     this.el.themeBtn.querySelector('.material-symbols-outlined').textContent = dark ? 'light_mode' : 'dark_mode';
-    //     this.el.themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    // }
-
-    // toggleTheme() {
-    //     this.applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-    // }
 
     monthLabel() {
         return `${MONTH_NAMES[this.month - 1]} ${this.year}`;

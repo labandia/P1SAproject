@@ -705,10 +705,7 @@
 
             try {
                 const vm = await this.withTimeout(
-                    getMethod(this.config.dashboardUrl, {
-                        year: now.getFullYear(),
-                        month: now.getMonth() + 1
-                    }),
+                    getMethod(this.config.dashboardUrl, {}),
                     this.config.timeoutMs
                 );
 

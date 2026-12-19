@@ -124,41 +124,41 @@
 
 
 
+@*
+    <div id="tv-browser-test"
+         style="position:fixed;top:10px;left:10px;z-index:999999;
+                background:#111;color:#fff;padding:15px;
+                font:14px Arial;max-width:90%;white-space:pre-wrap;">
+        Checking dashboard browser...
+    </div>
 
-<div id="tv-browser-test"
-     style="position:fixed;top:10px;left:10px;z-index:999999;
-            background:#111;color:#fff;padding:15px;
-            font:14px Arial;max-width:90%;white-space:pre-wrap;">
-    Checking dashboard browser...
-</div>
+    <script>
+        (function () {
+            var output = document.getElementById('tv-browser-test');
+            var results = [];
 
-<script>
-    (function () {
-        var output = document.getElementById('tv-browser-test');
-        var results = [];
+            function check(name, passed) {
+                results.push(
+                    (passed ? 'PASS: ' : 'FAIL: ') + name
+                );
+            }
 
-        function check(name, passed) {
-            results.push(
-                (passed ? 'PASS: ' : 'FAIL: ') + name
-            );
-        }
+            check('JavaScript', typeof window !== 'undefined');
+            check('ES Modules', 'noModule' in document.createElement('script'));
+            check('Fetch API', typeof window.fetch === 'function');
+            check('Promise', typeof window.Promise === 'function');
+            check('ResizeObserver', typeof window.ResizeObserver === 'function');
+            check('requestAnimationFrame',
+                typeof window.requestAnimationFrame === 'function');
+            check('matchMedia', typeof window.matchMedia === 'function');
+            check('Array.find', typeof Array.prototype.find === 'function');
 
-        check('JavaScript', typeof window !== 'undefined');
-        check('ES Modules', 'noModule' in document.createElement('script'));
-        check('Fetch API', typeof window.fetch === 'function');
-        check('Promise', typeof window.Promise === 'function');
-        check('ResizeObserver', typeof window.ResizeObserver === 'function');
-        check('requestAnimationFrame',
-            typeof window.requestAnimationFrame === 'function');
-        check('matchMedia', typeof window.matchMedia === 'function');
-        check('Array.find', typeof Array.prototype.find === 'function');
-
-        output.textContent =
-            'DASHBOARD BROWSER TEST\n\n' +
-            'User Agent:\n' + navigator.userAgent +
-            '\n\n' + results.join('\n');
-    })();
-</script>
+            output.textContent =
+                'DASHBOARD BROWSER TEST\n\n' +
+                'User Agent:\n' + navigator.userAgent +
+                '\n\n' + results.join('\n');
+        })();
+    </script>*@
 
 
 

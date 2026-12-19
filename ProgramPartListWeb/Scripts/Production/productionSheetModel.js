@@ -201,3 +201,32 @@ export function computeStats(rows, cols, workDays) {
         return { key: col.key, total, ave, ach };
     });
 }
+
+export function computePlanAchievementByColumn(stats, planKey = 'plan') {
+    const byKey = Object.fromEntries(stats.map((s) => [s.key, s]));
+    const planTotal = byKey[planKey]?.total ?? 0;
+
+    return Object.fromEntries(
+        stats.map((s) => [
+            s.key,
+            planTotal > 0 ? Math.round((s.total / planTotal) * 100) : 0
+        ])
+    );
+}
+
+
+export function computeOverallAchievement(stats, outputKeys, planKey = 'plan') {
+    const byKey = Object.fromEntries(stats.map((s) => [s.key, s]));
+
+    const actualTotal = outputKeys.reduce(
+        (sum, key) => sum + (byKey[key]?.total ?? 0),
+        0
+    );
+    const planQtyTotal = byKey[planKey]?.total ?? 0;
+
+    const ach = planQtyTotal > 0
+        ? Math.round((actualTotal / planQtyTotal) * 100)
+        : 0;
+
+    return { actualTotal, planQtyTotal, ach };
+}

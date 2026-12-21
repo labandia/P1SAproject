@@ -391,7 +391,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
             {  EmployeeCode = employeeCode });
         }
 
-        public async Task<int> SaveEmployeeManage(EmployeeProfile profile)
+        public async Task<int> SaveEmployeeManage(EmployeeProfile profile, bool draft)
         {
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
@@ -402,12 +402,12 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                     profile.EmployeeId = await SqlDataAcess_Test.ExecuteScalarAsync<int>(
                         conn, tx,
                         @"INSERT INTO P1SA_Employees_TempV2
-                        (EmployeeCode, FullName, FirstName, MiddleName, LastName,
-                         Process, AgencyId, DepartmentId, StatusId)
-                      VALUES
-                        (@EmployeeCode, @FullName, @FirstName, @MiddleName, @LastName,
-                         @Process, @AgencyId, @DepartmentId, @StatusId);
-                      SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    (EmployeeCode, FullName, FirstName, MiddleName, LastName,
+                     Process, AgencyId, DepartmentId, StatusId)
+                  VALUES
+                    (@EmployeeCode, @FullName, @FirstName, @MiddleName, @LastName,
+                     @Process, @AgencyId, @DepartmentId, @StatusId);
+                  SELECT CAST(SCOPE_IDENTITY() AS INT);",
                         new
                         {
                             profile.EmployeeCode,
@@ -421,12 +421,19 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                             profile.StatusId
                         });
 
-                        Debug.WriteLine($"Employee saved with ID: {profile.EmployeeId}");   
 
-                    await SaveInformationAsync(profile.EmployeeId, profile.Information);
-                    await SaveAddressAsync(profile.EmployeeId, profile.Addresses);
-                    await SaveEducationAsync(profile.EmployeeId, profile.Education);
-                    await SaveSkillSetAsync(profile.EmployeeId, profile.Skilled);
+                    Debug.WriteLine($"Employee saved with ID: {profile.EmployeeId}");
+                    // Drafts stop after the employee row
+                    if (draft) return;
+
+                    if (profile.Information != null)
+                        await SaveInformationAsync(profile.EmployeeId, profile.Information);
+
+                    if (profile.Addresses != null && profile.Addresses.Count > 0)
+                        await SaveAddressAsync(profile.EmployeeId, profile.Addresses);
+
+                    if (profile.Education != null && profile.Education.Count > 0)
+                        await SaveEducationAsync(profile.EmployeeId, profile.Education);
                 });
 
                 return profile.EmployeeId;
@@ -436,6 +443,51 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 throw new InvalidOperationException(
                     $"Employee code '{profile.EmployeeCode}' already exists.", ex);
             }
+
+
+            //if (profile == null) throw new ArgumentNullException(nameof(profile));
+
+            //try
+            //{
+            //    await SqlDataAcess_Test.ExecuteInTransactionAsync(async (conn, tx) =>
+            //    {
+            //        profile.EmployeeId = await SqlDataAcess_Test.ExecuteScalarAsync<int>(
+            //            conn, tx,
+            //            @"INSERT INTO P1SA_Employees_TempV2
+            //            (EmployeeCode, FullName, FirstName, MiddleName, LastName,
+            //             Process, AgencyId, DepartmentId, StatusId)
+            //          VALUES
+            //            (@EmployeeCode, @FullName, @FirstName, @MiddleName, @LastName,
+            //             @Process, @AgencyId, @DepartmentId, @StatusId);
+            //          SELECT CAST(SCOPE_IDENTITY() AS INT);",
+            //            new
+            //            {
+            //                profile.EmployeeCode,
+            //                profile.FullName,
+            //                profile.FirstName,
+            //                profile.MiddleName,
+            //                profile.LastName,
+            //                profile.Process,
+            //                profile.AgencyId,
+            //                profile.DepartmentId,
+            //                profile.StatusId
+            //            });
+
+            //            Debug.WriteLine($"Employee saved with ID: {profile.EmployeeId}");   
+
+            //        //await SaveInformationAsync(profile.EmployeeId, profile.Information);
+            //        //await SaveAddressAsync(profile.EmployeeId, profile.Addresses);
+            //        //await SaveEducationAsync(profile.EmployeeId, profile.Education);
+            //        //await SaveSkillSetAsync(profile.EmployeeId, profile.Skilled);
+            //    });
+
+            //    return profile.EmployeeId;
+            //}
+            //catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            //{
+            //    throw new InvalidOperationException(
+            //        $"Employee code '{profile.EmployeeCode}' already exists.", ex);
+            //}
         }
 
         // ---------- Public standalone versions (own transaction) ----------
@@ -485,7 +537,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
                 // Your INSERT query can go here.
                 int resultcheck = await SqlDataAcess_Test.ExecuteAsync(
-                    @"INSERT INTO P1SA_EmployeesInformation (EmployeeId, Gender, DateOfBirth, DateHired, ContactNumber, SocialMedia, PickUpPoint, WIthVech)
+                    @"INSERT INTO P1SA_EmployeesInformation_TempV2 (EmployeeId, Gender, DateOfBirth, DateHired, ContactNumber, SocialMedia, PickUpPoint, WIthVech)
                        VALUES (@EmployeeId, @Gender, @DateOfBirth, @DateHired, @ContactNumber, @SocialMedia, @PickUpPoint, @WIthVech)",
                     new {
                         EmployeeId = EmployeeId,
@@ -525,7 +577,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                     Debug.WriteLine($"IsPermanent: {address.IsPermanent}");
 
                     int resultcheck =  await SqlDataAcess_Test.ExecuteAsync(
-                        @"INSERT INTO P1SA_EmployeesAddress
+                        @"INSERT INTO P1SA_EmployeesAddress_TempV2
                         (EmployeeId, FullAddress, IsPermanent)
                         VALUES
                         (@EmployeeId, @FullAddress, @IsPermanent)",
@@ -570,7 +622,7 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                     Debug.WriteLine($"YearGraduated: {education.YearGraduated}");
 
                     await SqlDataAcess_Test.ExecuteAsync(
-                        @"INSERT INTO P1SA_EmployeesEducation
+                        @"INSERT INTO P1SA_EmployeesEducation_TempV2
                           (EmployeeId, SchoolLevel, SchoolName, Course, YearGraduated)
                         VALUES
                          (@EmployeeId, @SchoolLevel, @SchoolName,  @Course, @YearGraduated)",

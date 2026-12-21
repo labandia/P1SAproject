@@ -15,8 +15,11 @@
     var windingUrl = Url.Action("MonitorDashboard", "SubAssembly",
         new { area = "Production1", id = 4 });
 
+    var circuitUrl = Url.Action("MonitorDashboard", "SubAssembly",
+        new { area = "Production1", id = 5 });
+
     var allUrl = Url.Action("All", "SubAssembly",
-        new { area = "Production1" });
+new { area = "Production1" });
 }
 
 <style>
@@ -171,33 +174,15 @@
        CONFIGURATION
     ========================================= */
 
-    var SECTIONS = [
-        {
-            key: 'all',
-            label: 'All',
-            url: @Html.Raw(Json.Encode(allUrl))
-        },
-        {
-            key: 'molding',
-            label: 'Molding',
-            url: @Html.Raw(Json.Encode(moldingUrl))
-        },
-        {
-            key: 'press',
-            label: 'Press',
-            url: @Html.Raw(Json.Encode(pressUrl))
-        },
-        {
-            key: 'rotor',
-            label: 'Rotor',
-            url: @Html.Raw(Json.Encode(rotorUrl))
-        },
-        {
-            key: 'winding',
-            label: 'Winding',
-            url: @Html.Raw(Json.Encode(windingUrl))
-        }
-    ];
+   const SECTIONS = @Html.Raw(Json.Encode(new[]
+{
+        new { key = "all", label = "All", url = allUrl },
+        new { key = "molding", label = "Molding", url = moldingUrl },
+        new { key = "press", label = "Press", url = pressUrl },
+        new { key = "rotor", label = "Rotor", url = rotorUrl },
+        new { key = "winding", label = "Winding", url = windingUrl },
+        new { key = "circuit", label = "Circuit", url = circuitUrl }
+    }));
 
     /* =========================================
        ELEMENTS
@@ -388,7 +373,7 @@
 
         setStatus('Dashboard loaded');
 
-        console.log('Dashboard iframe loaded:', currentUrl);
+        // console.log('Dashboard iframe loaded:', currentUrl);
 
         /*
          * Same-origin diagnostic only.

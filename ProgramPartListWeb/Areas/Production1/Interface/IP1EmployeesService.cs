@@ -25,7 +25,7 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
         //===SAVING EMPLOYEES INFORMATION ====
         //====================================
         Task<bool> IsEmployeeExist(string employeeCode);
-        Task<int> SaveEmployeeManage(EmployeeProfile profile);
+        Task<int> SaveEmployeeManage(EmployeeProfile profile, bool draft);
         Task SaveInformationAsync(int EmployeeId, EmployeeInformation information);
         Task SaveEducationAsync(int EmployeeId, List<EmployeeEducation> educationList);
         Task SaveAddressAsync(int EmployeeId, List<EmployeeAddress> addressList);

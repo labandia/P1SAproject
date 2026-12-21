@@ -2774,8 +2774,117 @@ tfoot td {
 }
 
 
+.field-invalid {
+    outline: 2px solid #ba1a1a;
+    border-color: #ba1a1a;
+}
+
+.field-error {
+    color: #ba1a1a;
+    font-size: 12px;
+    margin-top: 4px;
+}
 
 
+/* ============================================================
+   DESKTOP FOOTER
+   ============================================================ */
+.desktop-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: .875rem 1.25rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, .06);
+}
+
+.desktop-footer .footer-left,
+.desktop-footer .footer-right {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.footer-status {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.desktop-footer .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .55rem 1rem;
+    border-radius: .5rem;
+    border: 1px solid transparent;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+.desktop-footer .btn .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.desktop-footer .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #3b82f6;
+}
+
+.desktop-footer .btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.desktop-footer .btn-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+.desktop-footer .btn-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.desktop-footer .btn-secondary {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+.desktop-footer .btn-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.desktop-footer .btn-ghost {
+    padding-left: .5rem;
+    padding-right: .5rem;
+    background: transparent;
+    color: #64748b;
+}
+
+.desktop-footer .btn-ghost:hover:not(:disabled) {
+    color: #ba1a1a;
+}
+
+/* Hide the step counter on narrower desktops to keep the bar on one line */
+@media (max-width: 1279px) {
+    .footer-status {
+        display: none;
+    }
+}
 
 
 

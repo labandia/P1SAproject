@@ -4,7 +4,7 @@
 }
 
 <!-- BEGIN: MainContentWrapper -->
-<main class="main-layout" data-purpose="main-layout">
+<main class="main-layout desktop-main" data-purpose="main-layout">
     <!-- BEGIN: StepperNavigation -->
     <nav aria-label="Onboarding Progress Stepper" class="stepper">
         <div class="stepper-steps">
@@ -22,7 +22,7 @@
                 <span class="step-num step-num-idle">3</span>
                 <span>Contact &amp; Addresses</span>
             </div>
-          
+
             <div class="step-line"></div>
             <div class="step" data-step="4" role="button" tabindex="0">
                 <span class="step-num step-num-idle">4</span>
@@ -161,7 +161,7 @@
                         <div class="form-card-title-row">
                             <div class="form-card-title-group">
                                 <span class="section-letter">A</span>
-                                <h3 class="form-card-title">Legal Identification &amp; Core Name</h3>
+                                <h3 class="form-card-title">Identity & Personal Information</h3>
                             </div>
                             <span class="form-card-meta">ISO 9001 / HRIS Document Standard</span>
                         </div>
@@ -267,7 +267,7 @@
                         <div class="form-card-title-row">
                             <div class="form-card-title-group">
                                 <span class="section-letter">B</span>
-                                <h3 class="form-card-title">Demographics &amp; Vital Details</h3>
+                                <h3 class="form-card-title">General Personal Information</h3>
                             </div>
                             <span class="form-card-meta">Confidentiality Tier A</span>
                         </div>
@@ -431,18 +431,18 @@
                     <!-- Form Fields Grid -->
                     <div class="form-fields two-col">
                         <!-- Date Hired Field -->
-                        <div class="field">                       
+                        <div class="field">
                             <div>
                                 <label class="field-label" for="firstName">
                                     Date Hired <span class="req">*</span>
                                 </label>
-                                <input class="input" id="dateHired" name="dateHired"type="date" value="2025-03-15"  />
+                                <input class="input" id="dateHired" name="dateHired" type="date" value="2025-03-15" />
                                 <span class="field-hint">Official plant start and effectivity date</span>
                             </div>
                         </div>
                         <!-- Employment Category Field -->
                         <div class="field">
-                          
+
 
                             <!-- Last Name -->
                             <div>
@@ -450,9 +450,9 @@
                                     Process <span class="req">*</span>
                                 </label>
                                 <input class="input"
-                                       id="process" name="process" 
-                                       type="text" maxlength="60" 
-                                       placeholder="e.g. Assembly" 
+                                       id="process" name="process"
+                                       type="text" maxlength="60"
+                                       placeholder="e.g. Assembly"
                                        autocomplete="family-name"
                                        data-required="true" />
                                 <span class="field-hint">Include suffix in separate field if applicable</span>
@@ -474,7 +474,7 @@
                             </select>
                             <p class="field-hint">Select Direct Hire or authorized DOLE contractor agency</p>
                         </div>
-                        
+
                         <!-- Department ID / Production Line Field -->
                         <div class="field">
                             <label class="field-label" for="department-id">
@@ -492,8 +492,8 @@
                             </select>
                             <p class="field-hint">Used for work-order assignment &amp; cost center tracking</p>
                         </div>
-                        
-                        
+
+
                     </div>
                 </div>
             </div>
@@ -622,7 +622,7 @@
                                 Permanent Address
                             </label>
                             <input class="input"
-                                   id="permAddress" name="permAddress" type="text" maxlength="250" autocomplete="street-address" data-required="true" placeholder="House No., Street, Barangay, City / Municipality, Province, Zip Code" "  />
+                                   id="permAddress" name="permAddress" type="text" maxlength="250" autocomplete="street-address" data-required="true" placeholder="House No., Street, Barangay, City / Municipality, Province, Zip Code" />
                             <span class="field-hint">Include suffix in separate field if applicable</span>
                         </div>
 
@@ -631,7 +631,7 @@
                                 Temporary Address
                             </label>
                             <input class="input"
-                                  id="tempAddress" name="tempAddress"type="text" maxlength="250" placeholder="House No., Street, Barangay, City / Municipality, Province, Zip Code" />
+                                   id="tempAddress" name="tempAddress" type="text" maxlength="250" placeholder="House No., Street, Barangay, City / Municipality, Province, Zip Code" />
                             <span class="field-hint">Include suffix in separate field if applicable</span>
                         </div>
 
@@ -640,10 +640,10 @@
                 </div>
 
 
-                </div>
+            </div>
 
 
-                <!-- STEP 4: Education -->
+            <!-- STEP 4: Education -->
             <div class="step-panel" data-step-panel="4" hidden>
                 <div class="form-card">
 
@@ -745,74 +745,277 @@
 
 
 
-                 </div>
-
-
-
-
                 </div>
 
-                <!-- STEP 5: Skills & Certs -->
-                <div class="step-panel" data-step-panel="5" hidden>
-                    <div class="placeholder-step">
-                        <span class="material-symbols-outlined">military_tech</span>
-                        <h2>Skills &amp; Certifications</h2>
-                    </div>
-                </div>
 
-                <!-- STEP 6: Work History -->
-                <div class="step-panel" data-step-panel="6" hidden>
-                    <div class="placeholder-step">
-                        <span class="material-symbols-outlined">history</span>
-                        <h2>Work History</h2>
-                    </div>
-                </div>
 
-</section>
+
+            </div>
+
+            <!-- STEP 5: Skills & Certs -->
+            <div class="step-panel" data-step-panel="5" hidden>
+                <div class="placeholder-step">
+                    <span class="material-symbols-outlined">military_tech</span>
+                    <h2>Skills &amp; Certifications</h2>
+                </div>
+            </div>
+
+            <!-- STEP 6: Work History -->
+            <div class="step-panel" data-step-panel="6" hidden>
+                <div class="placeholder-step">
+                    <span class="material-symbols-outlined">history</span>
+                    <h2>Work History</h2>
+                </div>
+            </div>
+
+        </section>
         <!-- END: RightMainForm -->
 
     </div>
 
+    <!-- BEGIN: DesktopFooter -->
+    <footer id="desktopFooter" class="desktop-footer">
+        <div class="footer-left">
+            <button type="button" id="d-clearFieldsBtn" class="btn btn-ghost">
+                <span class="material-symbols-outlined">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                            <path d="M12 3a9 9 0 1 1-5.657 2" />
+                            <path d="M3 4.5h4v4" />
+                        </g>
+                    </svg>
+                </span>
+                <span>Clear Form</span>
+            </button>
+        </div>
 
+        <div class="footer-status" aria-live="polite">
+            Step <span id="d-stepCount">1</span> of 6
+        </div>
+
+        <div class="footer-right">
+            <button type="button" id="d-backBtn" class="btn btn-secondary">
+                <span class="material-symbols-outlined">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="m7.825 13l5.6 5.6L12 20l-8-8l8-8l1.425 1.4l-5.6 5.6H20v2z" />
+                    </svg>
+                </span>
+                <span>Back</span>
+            </button>
+            <button type="button" id="d-saveDraftBtn" class="btn btn-secondary">
+                Save as Draft
+            </button>
+            <button type="button" id="d-proceedStep2Btn" class="btn btn-primary">
+                <span id="d-nextLabel">Next: Employment</span>
+                <span class="material-symbols-outlined">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="currentColor" d="M5 13h11.86l-3.63 4.36a1 1 0 0 0 1.54 1.28l5-6a1 1 0 0 0 .09-.15c0-.05.05-.08.07-.13A1 1 0 0 0 20 12a1 1 0 0 0-.07-.36c0-.05-.05-.08-.07-.13a1 1 0 0 0-.09-.15l-5-6A1 1 0 0 0 14 5a1 1 0 0 0-.64.23a1 1 0 0 0-.13 1.41L16.86 11H5a1 1 0 0 0 0 2" />
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </footer>
+    <!-- END: DesktopFooter -->
 
 </main>
 
 
 
+<script type="module">
+    import {
+     postMethod,
+     getMethod,
+     getDepartmentName
+    } from '@Url.Content("~/Scripts/modules/index.js")';
 
-<!-- ============================================================
-     SCRIPT — STEP NAVIGATION + SAVE DATA
-     Replace your entire existing <script>...</script> block with this.
-     Also add  @Html.AntiForgeryToken()  once anywhere in the view.
-     Optional CSS:  .field-invalid { outline: 2px solid #ba1a1a; }
-     ============================================================ -->
-<script>
-    /* ------------------------------------------------------------
-       STEP NAVIGATION
-       Single source of truth: currentStep (1..7).
-       ------------------------------------------------------------ */
+
     let currentStep = 1;
-    const TOTAL_STEPS = 7;
-
+    let isSaving = false;
+    const TOTAL_STEPS = 6;
     const SAVE_URL = '@Url.Action("SaveEmployee", "Employees", new { area = "Production1" })';
 
- 
-
     const DESKTOP_NEXT_LABELS = {
-        1: 'Save & Proceed to Employment',
-        2: 'Save & Proceed to Addresses',
-        3: 'Save & Proceed to Contacts',
-        4: 'Save & Proceed to Education',
-        5: 'Save & Proceed to Skills',
-        6: 'Save & Proceed to Work History',
-        7: 'Complete & Submit Record'
+        1: 'Next: Employment',
+        2: 'Next: Contact',
+        3: 'Next: Education',
+        4: 'Next: Skills',
+        5: 'Next: Work History',
+        6: 'Complete & Submit'
     };
+
+    /* ------------------------------------------------------------
+       VALIDATION RULES (keyed by input name)
+       required: must have a value
+       re:       regex the trimmed value must match
+       custom:   returns an error message or null
+       ------------------------------------------------------------ */
+    const NAME_RE = /^[A-Za-z][A-Za-z .'\-]{0,49}$/;
+    const NAME_MSG = 'Letters, spaces, periods, apostrophes and hyphens only.';
+    const DIGITS_ONLY = ['mobile', 'contactNumber', 'collegeYear', 'hsYear'];
+
+    const todayIso = () => {
+        const t = new Date();
+        return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    };
+    const ageOf = iso => {
+        const d = new Date(iso), n = new Date();
+        let age = n.getFullYear() - d.getFullYear();
+        const m = n.getMonth() - d.getMonth();
+        if (m < 0 || (m === 0 && n.getDate() < d.getDate())) age--;
+        return age;
+    };
+    const yearCheck = v => (+v < 1900 || +v > new Date().getFullYear())
+        ? 'Year must be between 1900 and ' + new Date().getFullYear() + '.' : null;
+
+    const RULES = {
+        employeeCode:  { required: true, re: /^[A-Za-z0-9-]{3,30}$/, msg: 'Use 3–30 letters, numbers or dashes (e.g. SDP-2025-0001).' },
+        lastName:      { required: true, re: NAME_RE, msg: NAME_MSG },
+        givenName:     { required: true, re: NAME_RE, msg: NAME_MSG },
+        middleName:    { re: NAME_RE, msg: NAME_MSG },
+        dateOfBirth:   { required: true, custom: v => ageOf(v) < 18 ? 'Employee must be 18 years old or above.' : null },
+        civilStatus:   { required: true },
+        bloodType:     { required: true },
+        dateHired:     { required: true, custom: v => v > todayIso() ? 'Date hired cannot be in the future.' : null },
+        process:       { required: true },
+        agencyId:      { required: true },
+        departmentId:  { required: true },
+        mobile:        { required: true, re: /^09\d{9}$/, msg: 'Enter an 11-digit PH mobile number starting with 09 (e.g. 09171234567).' },
+        personalEmail: { re: /^[^\s\x40]+\x40[^\s\x40]+\.[^\s\x40]+$/, msg: 'Enter a valid email address.' },
+        contactNumber: { re: /^\d{7,13}$/, msg: 'Digits only, 7 to 13 digits.' },
+        pickUpPoint:   { required: true },
+        permAddress:   { required: true },
+        collegeSchool: { required: true },
+        collegeYear:   { re: /^\d{4}$/, msg: 'Enter a 4-digit year.', custom: yearCheck },
+        hsSchool:      { required: true },
+        hsYear:        { re: /^\d{4}$/, msg: 'Enter a 4-digit year.', custom: yearCheck }
+    };
+
+    /* ------------------------------------------------------------
+       HELPERS
+       ------------------------------------------------------------ */
+    function getActiveRoot() {
+        return document.querySelector('.desktop-main');
+    }
+
+    function val(root, name) {
+        const el = root.querySelector('[name="' + name + '"]');
+        return el ? (el.value || '').trim() : '';
+    }
+
+    function toIsoDate(s) {
+        if (!s) return null;
+        return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+    }
+
+    function getGender(root) {
+        const sel = root.querySelector('.segment.segment-active');
+        return sel ? sel.textContent.trim() : '';
+    }
+
+    function checkField(el, rule) {
+        const v = (el.value || '').trim();
+        if (!v) return rule.required ? 'This field is required.' : null;
+        if (rule.re && !rule.re.test(v)) return rule.msg;
+        return rule.custom ? rule.custom(v) : null;
+    }
+
+    function clearError(el) {
+        el.classList.remove('field-invalid');
+        const next = el.nextElementSibling;
+        if (next && next.classList.contains('field-error')) next.remove();
+    }
+
+    function showError(el, msg) {
+        clearError(el);
+        el.classList.add('field-invalid');
+        const p = document.createElement('p');
+        p.className = 'field-error';
+        p.textContent = msg;
+        el.insertAdjacentElement('afterend', p);
+    }
+
+    /* Validates the given step, or every step when scopeStep is null.
+       Drafts only need the employee code. Returns the invalid elements. */
+    function validateFields(scopeStep, isDraft) {
+        const root = getActiveRoot();
+        const names = isDraft ? ['employeeCode'] : Object.keys(RULES);
+        const bad = [];
+        names.forEach(name => {
+            const el = root.querySelector('[name="' + name + '"]');
+            if (!el) return;
+            const panel = el.closest('[data-step-panel]');
+            const step = panel ? parseInt(panel.dataset.stepPanel, 10) : 0;
+            if (scopeStep && step !== scopeStep) return;
+
+            const msg = checkField(el, RULES[name]);
+            if (msg) { showError(el, msg); bad.push(el); }
+            else clearError(el);
+        });
+        return bad;
+    }
+
+    function revealField(el) {
+        const panel = el.closest('[data-step-panel]');
+        if (panel) {
+            const step = parseInt(panel.dataset.stepPanel, 10);
+            if (step !== currentStep) goToStep(step);
+        }
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus();
+        }, 50);
+    }
+
+    function showToast(message, isError) {
+        const t = document.createElement('div');
+        t.style.cssText = 'position:fixed;bottom:5rem;right:2rem;z-index:9999;padding:.75rem 1.5rem;' +
+            'border-radius:.5rem;font-size:14px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2);' +
+            'background:' + (isError ? '#ba1a1a' : '#2c3138');
+        t.textContent = message;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+
+    /* ------------------------------------------------------------
+       RESET FORM (clears all values, returns to step 1)
+       ------------------------------------------------------------ */
+    function resetForm() {
+        const root = getActiveRoot();
+
+        root.querySelectorAll('input').forEach(el => {
+            if (el.type === 'radio') {
+                el.checked = el.value === '0'; // default: No vehicle
+            } else {
+                el.value = '';
+            }
+            clearError(el);
+        });
+
+        root.querySelectorAll('select').forEach(s => {
+            s.selectedIndex = 0;
+            clearError(s);
+        });
+
+        root.querySelectorAll('.segment').forEach(b => b.classList.remove('segment-active'));
+
+        const agePill = root.querySelector('.age-pill');
+        if (agePill) agePill.textContent = '';
+
+        goToStep(1);
+    }
+
+
+    /* ------------------------------------------------------------
+       STEP NAVIGATION
+       ------------------------------------------------------------ */
     function syncStepper(step) {
         document.querySelectorAll('.stepper .step').forEach(el => {
             const active = parseInt(el.dataset.step, 10) === step;
             el.classList.toggle('step-active', active);
             el.setAttribute('aria-current', active ? 'step' : 'false');
-
             const num = el.querySelector('.step-num');
             if (num) {
                 num.classList.toggle('step-num-active', active);
@@ -824,16 +1027,20 @@
     function goToStep(step) {
         const newStep = Math.max(1, Math.min(TOTAL_STEPS, step));
         currentStep = newStep;
-
         syncStepper(newStep);
 
-        // Show only the panel that matches this step.
         document.querySelectorAll('[data-step-panel]').forEach(panel => {
             panel.hidden = parseInt(panel.dataset.stepPanel, 10) !== newStep;
         });
 
         const nextLabel = document.getElementById('d-nextLabel');
-        if (nextLabel) nextLabel.textContent = DESKTOP_NEXT_LABELS[newStep] || 'Save & Proceed';
+        if (nextLabel) nextLabel.textContent = DESKTOP_NEXT_LABELS[newStep] || 'Next';
+
+        const stepCount = document.getElementById('d-stepCount');
+        if (stepCount) stepCount.textContent = newStep;
+
+        const backBtn = document.getElementById('d-backBtn');
+        if (backBtn) backBtn.disabled = newStep === 1;
 
         const pct = Math.round((newStep / TOTAL_STEPS) * 100);
         const overview = document.getElementById('overviewProgress');
@@ -844,69 +1051,20 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* ============================================================
-       SAVE DATA
-       ============================================================ */
-
-    // WHY: the page renders BOTH a mobile and a desktop form with duplicate field
-    // names (lastName, employeeCode, religion...). Reading document-wide would grab
-    // the wrong copy, so we always read from whichever layout is currently visible.
-    function getActiveRoot() {
-        const desktop = document.querySelector('.desktop-main');
-        return (desktop && desktop.style.display !== 'none')
-            ? desktop
-            : document.getElementById('mobileMain');
-    }
-
-    function val(root, name) {
-        const el = root.querySelector('[name="' + name + '"]');
-        return el ? (el.value || '').trim() : '';
-    }
-
-    // WHY: desktop DOB is <input type="date"> (yyyy-MM-dd) but mobile is free text
-    // DD/MM/YYYY. The server only receives ISO so day/month can never be swapped.
-    function toIsoDate(s) {
-        if (!s) return null;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-        const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-        return m ? m[3] + '-' + m[2] + '-' + m[1] : null;
-    }
-
-    function getGender(root) {
-        if (root.id === 'mobileMain') {
-            // Mobile: the active button carries bg-primary.
-            const mMale = document.getElementById('m-gender-male');
-            return mMale && mMale.classList.contains('bg-primary') ? 'Male' : 'Female';
-        }
-        // Desktop: buttons get data-gender + .is-selected in initSaveData().
-        const sel = root.querySelector('[data-gender].is-selected');
-        return sel ? sel.dataset.gender : '';
-    }
-
-    // Builds the payload in the exact shape of the C# EmployeeProfile model
-    // (Information, Education[], Addresses[]) so the controller can bind it directly.
-    // Property names are camelCase; MVC's model binder matches them case-insensitively.
+    /* ------------------------------------------------------------
+       PAYLOAD (matches the EmployeeProfile model)
+       ------------------------------------------------------------ */
     function collectEmployeeData() {
         const root = getActiveRoot();
         const vehicle = root.querySelector('input[name="vehicleMode"]:checked');
 
-        // WHY: the desktop inputs only *display* uppercase via CSS; the typed value is
-        // still whatever the encoder entered. HR records are uppercase, so normalise here.
         const lastName = val(root, 'lastName').toUpperCase();
         const firstName = val(root, 'givenName').toUpperCase();
         const middleName = val(root, 'middleName').toUpperCase();
 
-        // Mobile uses four address inputs; desktop uses one free-text box.
-        // FullAddress is a single column, so join the mobile parts into one string.
-        let permAddress = val(root, 'permAddress');
-        if (!permAddress) {
-            permAddress = ['streetAddress', 'city', 'province', 'postalCode']
-                .map(n => val(root, n)).filter(Boolean).join(', ');
-        }
+        const permAddress = val(root, 'permAddress');
         const tempAddress = val(root, 'tempAddress');
 
-        // SchoolLevel codes must match the SchoolLevel enum: 1 Elem, 2 HS, 3 College, 4 Voc.
-        // WHY: rows with a blank school are skipped so we never insert empty education rows.
         const education = [];
         const addEdu = (level, school, course, year) => {
             if (!school) return;
@@ -925,8 +1083,6 @@
         if (tempAddress) addresses.push({ FullAddress: tempAddress, IsPermanent: false });
 
         return {
-            // ---- P1SA_Employees_Temp ----
-            // 0 = new; the server resolves the real id by EmployeeCode
             EmployeeCode: val(root, 'employeeCode'),
             FullName: lastName + ', ' + firstName + (middleName ? ' ' + middleName : ''),
             FirstName: firstName,
@@ -934,13 +1090,12 @@
             LastName: lastName,
             Process: val(root, 'process'),
             AgencyId: parseInt(val(root, 'agencyId'), 10) || 0,
-            DepartmentId: parseInt(val(root, 'departmentId'), 10) || null,   // mobile sends text names -> null
-            StatusId: 1,                         // Active
+            DepartmentId: parseInt(val(root, 'departmentId'), 10) || null,
+            StatusId: 1,
 
-            // ---- P1SA_EmployeesInformation ----
             Information: {
-                Gender: getGender(root) === 'Female',   // BIT: false = Male, true = Female
-                Category: false,                        // not captured on this form (false = Direct Hired)
+                Gender: getGender(root) === 'Female',
+                Category: false,
                 DateOfBirth: toIsoDate(val(root, 'dateOfBirth')),
                 DateHired: toIsoDate(val(root, 'dateHired')),
                 DateResigned: null,
@@ -950,226 +1105,156 @@
                 DirectedBy: null,
                 JobTitleId: null,
                 Remarks: val(root, 'remarks'),
-                WIthVech: vehicle && vehicle.value === '1' ? 1 : 0   // property is spelled WIthVech in the model
+                WIthVech: vehicle && vehicle.value === '1' ? 1 : 0
             },
 
-            // ---- P1SA_EmployeesEducation / P1SA_EmployeesAddress / skills ----
             Education: education,
             Addresses: addresses,
             Skilled: []
         };
     }
 
-    // Jump to the step that contains a given field so the user can actually see it.
-    function revealField(el) {
-        const panel = el.closest('[data-step-panel]');
-        if (panel) {
-            const step = parseInt(panel.dataset.stepPanel, 10);
-            // Mobile panels 1..6, desktop 1..7 — same numbering for the panel that owns the field.
-            if (step !== currentStep) goToStep(step);
-        }
-        // WHY: wait a tick, the panel only becomes visible after goToStep toggles classes.
-        setTimeout(() => {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el.focus();
-        }, 50);
-    }
-
-    // WHY: the markup already carries data-required / required hints; reuse them so there
-    // is one source of truth. The server re-validates anyway (never trust the client).
-    function validateEmployeeData(root, isDraft) {
-        const errors = [];
-        root.querySelectorAll('.field-invalid').forEach(e => e.classList.remove('field-invalid'));
-
-        // A draft only needs the key (employee code); a final save needs every required field.
-        const required = isDraft
-            ? root.querySelectorAll('[name="employeeCode"]')
-            : root.querySelectorAll('[data-required="true"], [required]');
-
-        required.forEach(el => {
-            if (!(el.value || '').trim()) {
-                el.classList.add('field-invalid');
-                errors.push(el);
-            }
-        });
-
-        const dobEl = root.querySelector('[name="dateOfBirth"]');
-        const iso = dobEl && toIsoDate(dobEl.value.trim());
-        if (iso) {
-            const dob = new Date(iso), now = new Date();
-            let age = now.getFullYear() - dob.getFullYear();
-            const m = now.getMonth() - dob.getMonth();
-            if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
-            if (age < 18 && errors.indexOf(dobEl) === -1) {
-                dobEl.classList.add('field-invalid');
-                errors.push(dobEl);
-            }
-        }
-        return errors;
-    }
-
-    function showToast(message, isError) {
-        const t = document.createElement('div');
-        t.style.cssText = 'position:fixed;bottom:5rem;right:2rem;z-index:9999;padding:.75rem 1.5rem;' +
-            'border-radius:.5rem;font-size:14px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2);' +
-            'background:' + (isError ? '#ba1a1a' : '#2c3138');
-        t.textContent = message;
-        document.body.appendChild(t);
-        setTimeout(() => t.remove(), 3500);
-    }
-
-    let isSaving = false;
-
+    /* ------------------------------------------------------------
+       SAVE (validates first, then posts)
+       ------------------------------------------------------------ */
     async function saveEmployee(isDraft, btn) {
-        if (isSaving) return;                    // WHY: stop double-click => duplicate inserts
-        // const root = getActiveRoot();
+        if (isSaving) return;
 
-        // const bad = validateEmployeeData(root, isDraft);
-        // if (bad.length) {
-        //     revealField(bad[0]);
-        //     showToast('Please complete the required fields.', true);
-        //     return;
-        // }
+        const bad = validateFields(null, isDraft);
+        if (bad.length) {
+            revealField(bad[0]);
+            showToast('Please fix the ' + bad.length + ' highlighted field(s).', true);
+            return;
+        }
 
         const payload = collectEmployeeData();
+        const tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
         console.log(payload);
+        isSaving = true;
+        const original = btn ? btn.innerHTML : null;
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
 
-        // const tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        try {
+            const res = await postMethod(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), payload);
 
-        // isSaving = true;
-        // const original = btn ? btn.innerHTML : null;
-        // if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+            console.log(res);
 
-        // try {
-        //     const res = await fetch(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), {
-        //         method: 'POST',
-        //         credentials: 'same-origin',
-        //         headers: {
-        //             'Content-Type': 'application/json',
-        //             'RequestVerificationToken': tokenEl ? tokenEl.value : ''
-        //         },
-        //         body: JSON.stringify(payload)
-        //     });
-
-        //     if (!res.ok) throw new Error('HTTP ' + res.status);
-        //     const result = await res.json();
-
-        //     showToast(result.message || (result.success ? 'Saved.' : 'Save failed.'), !result.success);
-        // } catch (err) {
-        //     console.error(err);
-        //     showToast('Could not save. Nothing was saved.', true);
-        // } finally {
-        //     isSaving = false;
-        //     if (btn) { btn.disabled = false; btn.innerHTML = original; }
-        // }
+            if (isDraft) {
+                showToast('Draft saved.', false);
+            } else {
+                showToast('Employee record submitted.', false);
+                resetForm(); // returns to step 1 with a blank form
+            }
+            // const res = await fetch(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), {
+            //     method: 'POST',
+            //     credentials: 'same-origin',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //         'RequestVerificationToken': tokenEl ? tokenEl.value : ''
+            //     },
+            //     body: JSON.stringify(payload)
+            // });
+            // if (!res.ok) throw new Error('HTTP ' + res.status);
+            // const result = await res.json();
+            // showToast(result.message || (result.success ? 'Saved.' : 'Save failed.'), !result.success);
+        } catch (err) {
+            console.error(err);
+            showToast('Could not save. Nothing was saved.', true);
+        } finally {
+            isSaving = false;
+            if (btn) { btn.disabled = false; btn.innerHTML = original; }
+        }
     }
 
-    // Find buttons by visible text so no markup edits are needed.
-    function buttonsByText(scope, text) {
-        return Array.prototype.filter.call(
-            document.querySelectorAll(scope),
-            b => b.textContent.replace(/\s+/g, ' ').trim() === text);
-    }
+    /* ------------------------------------------------------------
+       WIRING
+       ------------------------------------------------------------ */
+    function wireFieldEvents() {
+        const root = getActiveRoot();
+        Object.keys(RULES).forEach(name => {
+            const el = root.querySelector('[name="' + name + '"]');
+            if (!el) return;
 
-    function initSaveData() {
-        // --- Desktop gender toggle: tag buttons, track selection ---
-        const deskGender = buttonsByText('.desktop-main button', 'Male')
-            .concat(buttonsByText('.desktop-main button', 'Female'));
-        deskGender.forEach(btn => {
-            const g = btn.textContent.trim();
-            btn.dataset.gender = g;
-            if (g === 'Female') btn.classList.add('is-selected');   // matches the markup default
-            btn.addEventListener('click', () => {
-                deskGender.forEach(b => b.classList.remove('is-selected', 'bg-surface-container-lowest', 'text-primary', 'shadow-sm'));
-                btn.classList.add('is-selected', 'bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+            if (DIGITS_ONLY.includes(name)) {
+                el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); });
+            }
+            el.addEventListener('input', () => clearError(el));
+            el.addEventListener('change', () => clearError(el));
+            el.addEventListener('blur', () => {
+                const msg = checkField(el, RULES[name]);
+                if (msg) showError(el, msg); else clearError(el);
             });
         });
 
-        // --- Desktop "Save as Draft" ---
+        // Stop Enter from submitting the page.
+        document.querySelectorAll('.desktop-main form').forEach(f =>
+            f.addEventListener('submit', e => e.preventDefault()));
+    }
+
+    function initSaveData() {
+        // Gender segmented toggle
+        document.querySelectorAll('.desktop-main .segmented').forEach(group => {
+            group.querySelectorAll('.segment').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    group.querySelectorAll('.segment').forEach(b => b.classList.remove('segment-active'));
+                    btn.classList.add('segment-active');
+                });
+            });
+        });
+
         const draftBtn = document.getElementById('d-saveDraftBtn');
         if (draftBtn) draftBtn.addEventListener('click', () => saveEmployee(true, draftBtn));
 
-        // --- Desktop final submit: the Proceed button doubles as Submit on step 7 ---
         const proceedBtn = document.getElementById('d-proceedStep2Btn');
         if (proceedBtn) {
-            // WHY: capture phase runs BEFORE the inline onclick="goToStep(currentStep + 1)",
-            // so currentStep still holds the step the user was on when they clicked.
-            // Clicking from step 6 (which moves to 7) must not save; only a click made
-            // while already on step 7 is the real "Complete & Submit Record".
             proceedBtn.addEventListener('click', () => {
-                if (currentStep === TOTAL_STEPS) saveEmployee(false, proceedBtn);
-            }, true);
+                if (currentStep === TOTAL_STEPS) {
+                    saveEmployee(false, proceedBtn);
+                    return;
+                }
+                // Only block moving on when the current step is invalid.
+                const bad = validateFields(currentStep, false);
+                if (bad.length) {
+                    revealField(bad[0]);
+                    showToast('Please complete the highlighted fields before continuing.', true);
+                    return;
+                }
+                goToStep(currentStep + 1);
+            });
         }
 
-        // --- Mobile buttons (matched by text) ---
-        buttonsByText('#mobileMain button, .mobile-bottom-nav button', 'Save as Draft')
-            .forEach(b => b.addEventListener('click', () => saveEmployee(true, b)));
-        buttonsByText('#mobileMain button', 'Complete & Submit Record')
-            .forEach(b => b.addEventListener('click', () => saveEmployee(false, b)));
+        const clearBtn = document.getElementById('d-clearFieldsBtn');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (!confirm('Clear all entered fields and return to Personal Details?')) return;
+                resetForm();
+            });
+        }
+
+        const backBtn = document.getElementById('d-backBtn');
+        if (backBtn) backBtn.addEventListener('click', () => goToStep(currentStep - 1));
     }
 
-    /* ============================================================
-       PAGE WIRING
-       ============================================================ */
     document.addEventListener('DOMContentLoaded', () => {
-        // Step tabs (both navs)
-        // Stepper: click or press Enter/Space on a step to jump to it.
         document.querySelectorAll('.stepper .step').forEach(el => {
             const go = () => goToStep(parseInt(el.dataset.step, 10));
             el.addEventListener('click', go);
             el.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    go();
-                }
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
             });
         });
 
-        // ---- Mobile gender toggle ----
-        window.selectGenderMobile = function (type) {
-            const maleBtn = document.getElementById('m-gender-male');
-            const femaleBtn = document.getElementById('m-gender-female');
-            if (!maleBtn || !femaleBtn) return;
-            const on = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-primary text-on-primary shadow-sm font-label-lg text-label-lg font-semibold transition-all';
-            const off = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg font-semibold transition-all';
-            maleBtn.className = type === 'male' ? on : off;
-            femaleBtn.className = type === 'male' ? off : on;
-        };
-
-        // ---- Desktop clear form ----
-        // WHY: the old handler referenced ids that don't exist (d-sssNumber) and only
-        // cleared names. Clear every text/date input in the desktop form instead.
-        const clearFieldsBtn = document.getElementById('d-clearFieldsBtn');
-        if (clearFieldsBtn) {
-            clearFieldsBtn.addEventListener('click', () => {
-                if (confirm('Are you sure you want to clear all entered fields?')) {
-                    document.querySelectorAll('.desktop-main input[type="text"], .desktop-main input[type="date"], .desktop-main input[type="tel"], .desktop-main input[type="email"]')
-                        .forEach(el => { el.value = ''; el.classList.remove('field-invalid'); });
-                    document.querySelectorAll('.desktop-main select').forEach(s => s.selectedIndex = 0);
-                }
-            });
-        }
-
-        // ---- Dropzone drag feedback ----
-        [document.getElementById('dropzoneContainerDesktop'), document.getElementById('dropzoneContainerMobile')].forEach(dz => {
-            if (!dz) return;
-            ['dragenter', 'dragover'].forEach(evt =>
-                dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
-            ['dragleave', 'drop'].forEach(evt =>
-                dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
-        });
-
-        // ---- Responsive display (desktop vs mobile layout) ----
         function updateResponsiveDisplay() {
             const desktopMain = document.querySelector('.desktop-main');
             const footer = document.getElementById('desktopFooter');
             const wide = window.innerWidth >= 1024;
             if (desktopMain) desktopMain.style.display = wide ? 'block' : 'none';
-            if (footer) footer.style.display = wide ? 'block' : 'none';
+            if (footer) footer.style.display = wide ? 'flex' : 'none';
         }
         window.addEventListener('resize', updateResponsiveDisplay);
         updateResponsiveDisplay();
 
+        wireFieldEvents();
         initSaveData();
         goToStep(1);
     });

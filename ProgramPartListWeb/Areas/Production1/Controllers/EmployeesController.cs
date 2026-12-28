@@ -4,6 +4,7 @@ using ProgramPartListWeb.Controllers;
 using Spire.Xls.Core.Spreadsheet.Equation;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -142,6 +143,22 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             {
                 Debug.WriteLine("==================== END SaveEmployee ====================");
             }
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> CheckEmployeeCode(string code)
+        {
+            Debug.WriteLine("INSIDE CHECK");
+            code = (code ?? "").Trim();
+            if (string.IsNullOrEmpty(code))
+                return Json(new { exists = false }, JsonRequestBehavior.AllowGet);
+
+            bool exists = await _emp.IsEmployeeExist(code);
+
+            if (!exists)
+                return JsonValidationError("Employee is Already Exist");
+
+            return JsonSuccess(exists);
         }
 
         // ─────────────────────────────────────────────────────────────────

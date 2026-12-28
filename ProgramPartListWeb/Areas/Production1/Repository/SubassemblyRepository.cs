@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using DocumentFormat.OpenXml.Bibliography;
 using ProgramPartListWeb.Areas.Production1.Interface;
 using ProgramPartListWeb.Areas.Production1.Model;
 using ProgramPartListWeb.Utilities.DataAccess;
@@ -368,6 +369,22 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
                 SELECT *
                 FROM ProductionDailyOutput
                 ORDER BY ProductionDate DESC");
+        }
+
+        public Task<List<EmployeeAwardsModel>> GetListofP1SAWinners(int department)
+        {
+            return SqlDataAcess_Test.QueryAsync<EmployeeAwardsModel>($@"SELECT AwardsID
+                  ,Imagefile
+                  ,FullName
+                  ,EmployeeCode
+                  ,EmployeeId
+                  ,DepartmentID
+                  ,DefectDescript
+                  ,DateCreated
+              FROM Production1Awards WHERE DepartmentID = @DepartmentID", new
+            {
+                DepartmentID = department
+            });
         }
     }
 }

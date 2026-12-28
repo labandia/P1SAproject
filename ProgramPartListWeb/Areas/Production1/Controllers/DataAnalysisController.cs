@@ -30,9 +30,9 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
                 string[] allowedExtensions =
                 {
-                ".jpg", ".jpeg", ".png",
-                ".gif", ".bmp", ".webp"
-            };
+                    ".jpg", ".jpeg", ".png",
+                    ".gif", ".bmp", ".webp"
+                };
 
                 var images = Directory
                      .GetFiles(certificatePath, "Awardee*.*", SearchOption.TopDirectoryOnly)

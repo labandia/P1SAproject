@@ -696,6 +696,7 @@
     <Compile Include="Areas\Production1\Controllers\DataAnalysisController.cs" />
     <Compile Include="Areas\Production1\Controllers\EmployeesController.cs" />
     <Compile Include="Areas\Production1\Controllers\FinalAssemblyController.cs" />
+    <Compile Include="Areas\Production1\Controllers\MonitorController.cs" />
     <Compile Include="Areas\Production1\Controllers\RotorController.cs" />
     <Compile Include="Areas\Production1\Controllers\SubAssemblyController.cs" />
     <Compile Include="Areas\Production1\Interface\IEfficiencyProcessRepository.cs" />
@@ -810,6 +811,7 @@
     <Content Include="Content\css\MessageTemplate.css" />
     <Content Include="Content\css\MetalMask.css" />
     <Content Include="Content\css\OrderDetails.css" />
+    <Content Include="Content\css\P1SAawards.css" />
     <Content Include="Content\css\Patrolforms.css" />
     <Content Include="Content\css\productionAllBoard.css" />
     <Content Include="Content\css\ProductionBoard.css" />
@@ -819,6 +821,7 @@
     </Content>
     <Content Include="Content\css\RegistrationUI.css" />
     <Content Include="Content\css\RotorRegister.css" />
+    <Content Include="Content\Images\6385145.jpg" />
     <Content Include="Content\Images\contact-form.ico" />
     <Content Include="Content\Images\Electrical.png" />
     <Content Include="Content\Images\FrontImage.png" />
@@ -998,6 +1001,7 @@
     <Content Include="Areas\Production1\Views\SubAssembly\Main.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\All.cshtml" />
     <Content Include="Areas\Production1\Views\SubAssembly\AllGroup.cshtml" />
+    <Content Include="Areas\Production1\Views\Monitor\Index.cshtml" />
     <None Include="Content\Images\.editorconfig" />
     <Content Include="Content\Uploads\PCFY-81013Form1L.xlsx" />
     <Content Include="Content\Uploads\FinalUploadTemplate.xlsx" />

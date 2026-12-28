@@ -15,25 +15,7 @@
 </head>
 <body>
     <div class="EmployeeMainBody">
-        <div class="dashboard-container">
-
-            <!-- TOP HEADER -->
-            <header>
-                <div class="logo-section">
-                    <div class="logo">SANYO <span>DENKI</span></div>
-                    <div class="tagline">Sanyo Denki Philippines Inc.</div>
-                </div>
-                <div class="system-info">
-                    <div>Quality • People • A Better Tomorrow</div>
-                </div>
-            </header>
-
-            <!-- PAGE TITLE -->
-            <div class="title-area">
-                <h2>Employee Information System</h2>
-                <h1>Dashboard</h1>
-            </div>
-
+        <div class="dashboard-container"> 
             <!-- MAIN MENU GRID -->
             <main class="grid-menu">
                 <a href="/Production1/Employees/EmployeesForm"
@@ -85,26 +67,7 @@
                         </div>
                     </div>
                 </a>
-                    <!-- Card 3 -->
-                    <div class="card" onclick="handleCardClick('Address Summary Report')">
-                        <div class="card-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 24 24">
-                                <path d="M0 0h24v24H0z" fill="none" />
-                                <g fill="none">
-                                    <path fill="currentColor" d="M1.72 7.16c0-.74 0-1.1.2-1.37s.56-.36 1.26-.56l2.69-.75C7.03 4.16 7.6 3.99 8 4.29s.4.9.4 2.12v9.72c0 .74 0 1.1-.21 1.37s-.56.37-1.27.56l-2.69.73c-1.16.32-1.74.48-2.13.18c-.4-.3-.4-.9-.4-2.1zm13.92.67c0-.73 0-1.1.2-1.36c.21-.27.56-.37 1.27-.56l2.68-.75c1.17-.33 1.75-.49 2.14-.19s.4.9.4 2.11v9.73c0 .73 0 1.1-.2 1.37s-.57.37-1.28.56l-2.68.73c-1.16.32-1.74.48-2.13.18c-.4-.3-.4-.9-.4-2.1z" opacity=".2" />
-                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M22.33 16.99V6.56c0-1.4 0-2.11-.43-2.41s-1.12-.05-2.5.46a13 13 0 0 1-3.85.93c-2.28 0-5.05-1.74-7.33-1.74c-1.5 0-3.83.75-5.25 1.27c-.6.21-.89.32-1.07.58s-.18.58-.18 1.23v10.37c0 1.31 0 1.97.4 2.27c.42.3 1.06.09 2.35-.32c1.36-.43 2.89-.85 3.75-.85c1.78 0 5.16 1.81 7.33 1.81c1.45 0 3.97-.8 5.5-1.34c.6-.21.91-.32 1.1-.58c.18-.26.18-.59.18-1.25M8.4 18.32V4.22m7.37 15.94V6.06" />
-                                </g>
-                            </svg>
-
-                        </div>
-                        <div class="card-content">
-                            <div class="card-title">Address Summary Report</div>
-                            <div class="card-subtitle">View report for Bataan, Olongapo, Zambales.</div>
-                        </div>
-                        <div class="card-arrow">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </div>
-                    </div>
+                  
 
                     <!-- Card 4 -->
                     <a href="/Production1/Employees/EmployeeList"
@@ -133,38 +96,10 @@
                             </div>
                         </div>
                     </a>
-                    <!-- Card 5 -->
-                    <div class="card" onclick="handleCardClick('Work Experience Subform')">
-                        <div class="card-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 32 32">
-                                <path d="M0 0h32v32H0z" fill="none" />
-                                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M30 8H2v18h28ZM20 8s0-4-4-4s-4 4-4 4M8 26V8m16 18V8" />
-                            </svg>
-
-                        </div>
-                        <div class="card-content">
-                            <div class="card-title">Work Experience Subform</div>
-                            <div class="card-subtitle">Open the linked work experience table/form.</div>
-                        </div>
-                        <div class="card-arrow">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </div>
-                    </div>
-
+                   
             </main>
 
-            <!-- FOOTER & EXIT -->
-            <footer>
-                <div class="footer-info">
-                    <i class="fa-solid fa-server"></i>
-                    <span>Employee Information System | Sanyo Denki Phils, Inc.</span>
-                </div>
-
-                <button class="exit-btn" onclick="exitSystem()">
-                    <i class="fa-solid fa-power-off"></i>
-                    Exit System
-                </button>
-            </footer>
+          
 
         </div>
     </div>
@@ -172,22 +107,7 @@
 
     <!-- JAVASCRIPT FOR INTERACTIVITY -->
     <script>
-        // Update time dynamically
-        function updateTime() {
-            const now = new Date();
-            const options = { year: 'numeric', month: 'short', day: 'numeric' };
-            const dateString = now.toLocaleDateString('en-US', options).toUpperCase();
-            const timeString = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute:'2-digit' });
-
-            document.querySelector('.system-info').innerHTML =
-                `<div>Quality • People • A Better Tomorrow</div>
-                 <div style="margin-top: 5px; color: #00E5FF;">${dateString} | ${timeString}</div>`;
-        }
-
-        // Initial call and set interval to update every minute
-        updateTime();
-        setInterval(updateTime, 60000);
-
+     
         // Handle Card Clicks (Simulating opening forms)
         function handleCardClick(formName) {
             // In a real application, this would route to the specific form URL
@@ -210,19 +130,7 @@
             }, 2000);
         }
 
-        // Handle Exit Button
-        function exitSystem() {
-            if(confirm("Are you sure you want to exit the Employee Information System?")) {
-                // In a real app running in MS Access or a web portal, this would close the window
-                window.close();
-                // Fallback if window.close() is blocked by browser
-                document.body.innerHTML = `
-                    <div style="display:flex; justify-content:center; align-items:center; height:100vh; color:#94A3B8; font-family:'Inter', sans-serif;">
-                        <h2>System Closed. You may now close this tab.</h2>
-                    </div>
-                `;
-            }
-        }
+     
     </script>
 </body>
 </html>

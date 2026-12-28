@@ -29,5 +29,11 @@ namespace ProgramPartListWeb.Areas.Production1.Interface
         Task<bool> EditP1SAGroupPerformanceList<T>(T prod, int section);
 
         Task<bool> DeleteP1SAGroupList(int ID, int section);
+
+
+        // ==================================================
+        // =======  FOR P1SA LSIT WINNERS  ==================
+        // ===================================================
+        Task<List<EmployeeAwardsModel>> GetListofP1SAWinners(int department);
     }
 }

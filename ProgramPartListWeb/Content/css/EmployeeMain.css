@@ -24,29 +24,30 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+
 }
 
+body {
+    background-color: var(--bg-body) !important;
+}
 
 .EmployeeMainBody {
     font-family: var(--font-main) !important;
-    background-color: var(--bg-body) !important;
     color: var(--text-main);
-    min-height: 100vh !important;
     display: flex ;
     justify-content: center;
     align-items: center;
     overflow-x: hidden;
-        background-image: radial-gradient(rgba(0, 85, 184, 0.08) 1px, transparent 1px);
-    background-size: 32px 32px;
 }
 
 /* --- MAIN CONTAINER --- */
 .dashboard-container {
     width: 100%;
-    max-width: 1200px;
-    padding: 40px;
+    max-width: 1400px;
+    max-height: calc(100vh - 4rem);
     position: relative;
     z-index: 1;
+    padding: 1em 0;
 }
 
     /* Ambient light glows for depth */
@@ -74,15 +75,7 @@
         background: rgba(0, 85, 184, 0.1);
     }
 
-/* --- HEADER --- */
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 40px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border-color);
-}
+
 
 .logo-section {
     display: flex;

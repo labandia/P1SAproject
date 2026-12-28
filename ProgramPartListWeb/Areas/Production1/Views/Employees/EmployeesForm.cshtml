@@ -68,7 +68,7 @@
                     <span class="card-tag">ID PHOTO</span>
                 </div>
                 <!-- Dropzone -->
-                <div class="dropzone">
+                <div class="dropzone" id="photoDropzone">
                     <div class="dropzone-icon">
                         <span class="material-symbols-outlined icon-30">
                             <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 512 512">
@@ -82,7 +82,7 @@
                 </div>
                 <!-- Upload Controls -->
                 <div class="upload-controls">
-                    <button class="btn-upload" type="button">
+                    <button class="btn-upload" type="button" id="btnBrowsePc">
                         <span class="material-symbols-outlined icon-16">
                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <path d="M0 0h24v24H0z" fill="none" />
@@ -95,7 +95,7 @@
                         </span>
                         <span>Browse PC</span>
                     </button>
-                    <button class="btn-upload" type="button">
+                    <button class="btn-upload" type="button" id="btnWebcam">
                         <span class="material-symbols-outlined icon-16">
                             <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
                                 <path d="M0 0h24v24H0z" fill="none" />
@@ -104,6 +104,8 @@
                         </span>
                         <span>Webcam</span>
                     </button>
+
+                    <input type="file" id="photoFileInput" accept="image/png,image/jpeg" hidden />
                 </div>
             </section>
 
@@ -203,7 +205,6 @@
                                 <input class="input input-muted has-icon" id="d-empCode"
                                        placeholder="e.g. SDP-2025-XXXX"
                                        type="text"
-                                       value="SDP-2025-0842"
                                        data-required="true" data-validate="code"
                                        data-invalid-msg="Use letters, numbers and dashes only."
                                        name="employeeCode" />
@@ -513,17 +514,7 @@
                     </div>
 
                     <div class="grid-names">
-                        <div>
-                            <label class="field-label" for="lastName">
-                                Contact Number <span class="req">*</span>
-                            </label>
-                            <input class="input"
-                                   id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16"
-                                   data-required="true" data-validate="phone"
-                                   data-invalid-msg="Enter a valid PH mobile number (e.g. 0917 123 4567)."
-                                   placeholder="e.g. 0917 123 4567" />
-                            <span class="field-hint">Mobile number is required.</span>
-                        </div>
+                        
 
 
                         <div>
@@ -792,6 +783,7 @@
 
         <div class="footer-status" aria-live="polite">
             Step <span id="d-stepCount">1</span> of 6
+            <span id="d-draftStatus" class="draft-status"></span>
         </div>
 
         <div class="footer-right">
@@ -836,6 +828,8 @@
     let isSaving = false;
     const TOTAL_STEPS = 6;
     const SAVE_URL = '@Url.Action("SaveEmployee", "Employees", new { area = "Production1" })';
+    const CHECK_CODE_URL = '@Url.Action("CheckEmployeeCode", "Employees", new { area = "Production1" })';
+    let codeCheckSeq = 0;
 
     const DESKTOP_NEXT_LABELS = {
         1: 'Next: Employment',
@@ -910,6 +904,15 @@
         return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
     }
 
+    function setDateHiredToday() {
+        const el = getActiveRoot().querySelector('[name="dateHired"]');
+        if (!el) return;
+        el.value = todayIso();
+        el.max = todayIso(); // blocks future dates in the date picker
+        clearError(el);
+    }
+
+
     function getGender(root) {
         const sel = root.querySelector('.segment.segment-active');
         return sel ? sel.textContent.trim() : '';
@@ -955,7 +958,10 @@
             else clearError(el);
         });
         return bad;
-    }
+}
+
+  
+
 
     function revealField(el) {
         const panel = el.closest('[data-step-panel]');
@@ -977,6 +983,124 @@
         t.textContent = message;
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3500);
+    }
+
+    /* ------------------------------------------------------------
+   DRAFT SUPPORT (server draft + local device backup)
+   ------------------------------------------------------------ */
+    const DRAFT_KEY = 'p1sa.employeeOnboardingDraft';
+    const DRAFT_AUTOSAVE_MS = 800;
+    let isDirty = false;
+    let autosaveTimer = null;
+
+    function setDraftStatus(text) {
+        const el = document.getElementById('d-draftStatus');
+        if (el) el.textContent = text;
+    }
+
+    function timeLabel(d = new Date()) {
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function updateAgePill() {
+        const root = getActiveRoot();
+        const pill = root.querySelector('.age-pill');
+        if (!pill) return;
+        const dob = val(root, 'dateOfBirth');
+        const age = /^\d{4}-\d{2}-\d{2}$/.test(dob) ? ageOf(dob) : NaN;
+        pill.textContent = isNaN(age) ? '' : age + ' years old';
+    }
+
+    function collectFormState() {
+        const root = getActiveRoot();
+        const fields = {};
+        root.querySelectorAll('input[name], select[name]').forEach(el => {
+            if (el.type === 'file') return;
+            if (el.type === 'radio') {
+                if (el.checked) fields[el.name] = el.value;
+                return;
+            }
+            fields[el.name] = el.value;
+        });
+        return {
+            version: 1,
+            savedAt: new Date().toISOString(),
+            step: currentStep,
+            gender: getGender(root),
+            fields
+        };
+    }
+
+    function applyFormState(state) {
+        const root = getActiveRoot();
+
+        Object.entries(state.fields || {}).forEach(([name, value]) => {
+            const radios = root.querySelectorAll('input[type="radio"][name="' + name + '"]');
+            if (radios.length) {
+                radios.forEach(r => { r.checked = r.value === value; });
+                return;
+            }
+            const el = root.querySelector('[name="' + name + '"]');
+            if (el) el.value = value;
+        });
+
+        root.querySelectorAll('.segment').forEach(b => {
+            b.classList.toggle('segment-active', b.textContent.trim() === state.gender);
+        });
+
+        updateAgePill();
+        goToStep(state.step || 1);
+    }
+
+    function saveLocalDraft() {
+        try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(collectFormState()));
+            return true;
+        } catch (err) {
+            console.warn('Local draft backup failed', err);
+            return false;
+        }
+    }
+
+    function loadLocalDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function clearLocalDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    }
+
+    function scheduleAutosave() {
+        isDirty = true;
+        updateAgePill();
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+            if (saveLocalDraft()) setDraftStatus('Backup saved ' + timeLabel());
+        }, DRAFT_AUTOSAVE_MS);
+    }
+
+    function offerRestoreDraft() {
+        const draft = loadLocalDraft();
+        if (!draft) return;
+
+        const when = draft.savedAt ? new Date(draft.savedAt).toLocaleString() : 'an earlier session';
+        const restore = confirm(
+            'An unsaved draft from ' + when + ' was found on this device.\n\n' +
+            'OK = restore it. Cancel = discard it.'
+        );
+
+        if (restore) {
+            applyFormState(draft);
+            isDirty = true;
+            setDraftStatus('Draft restored');
+        } else {
+            clearLocalDraft();
+        }
     }
 
     /* ------------------------------------------------------------
@@ -1117,6 +1241,32 @@
     /* ------------------------------------------------------------
        SAVE (validates first, then posts)
        ------------------------------------------------------------ */
+
+    async function checkEmployeeCodeUnique(el) {
+        if (checkField(el, RULES.employeeCode)) return true; // format error already shown
+
+        const code = el.value.trim();
+        const seq = ++codeCheckSeq;
+        try {
+            const res = await getMethod(CHECK_CODE_URL, { code });
+            console.log(res);
+            if (seq !== codeCheckSeq) return true;
+            if (res.Success) {
+                showError(el, 'Employee code "' + code + '" already exists.');
+                return false;
+            }
+            clearError(el);
+            return true;
+        } catch (err) {
+            console.warn('Employee code check failed', err);
+            return true;
+        }
+    }
+
+
+
+
+
     async function saveEmployee(isDraft, btn) {
         if (isSaving) return;
 
@@ -1127,39 +1277,51 @@
             return;
         }
 
+        // Duplicate check against the server before posting
+        const codeEl = getActiveRoot().querySelector('[name="employeeCode"]');
+
+
+        if (!(await checkEmployeeCodeUnique(codeEl))) {
+            revealField(codeEl);
+            showToast('This employee code already exists.', true);
+            return;
+        }
+
         const payload = collectEmployeeData();
-        const tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
-        console.log(payload);
         isSaving = true;
         const original = btn ? btn.innerHTML : null;
-        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+        if (btn) { btn.disabled = true; btn.textContent = isDraft ? 'Saving draft...' : 'Submitting...'; }
 
         try {
-            const res = await postMethod(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), payload);
+            if (employeePhotoBlob) {
+                payload.PhotoBase64 = await blobToBase64(employeePhotoBlob);
+            }
 
+            const res = await postMethod(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), payload);
             console.log(res);
 
             if (isDraft) {
+                saveLocalDraft();         
+                isDirty = false;
+                setDraftStatus('Draft saved to server ' + timeLabel());
                 showToast('Draft saved.', false);
             } else {
+                clearLocalDraft();
+                isDirty = false;
+                setDraftStatus('');
                 showToast('Employee record submitted.', false);
-                resetForm(); // returns to step 1 with a blank form
+                resetForm();
             }
-            // const res = await fetch(SAVE_URL + '?draft=' + (isDraft ? 'true' : 'false'), {
-            //     method: 'POST',
-            //     credentials: 'same-origin',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //         'RequestVerificationToken': tokenEl ? tokenEl.value : ''
-            //     },
-            //     body: JSON.stringify(payload)
-            // });
-            // if (!res.ok) throw new Error('HTTP ' + res.status);
-            // const result = await res.json();
-            // showToast(result.message || (result.success ? 'Saved.' : 'Save failed.'), !result.success);
         } catch (err) {
             console.error(err);
-            showToast('Could not save. Nothing was saved.', true);
+            if (isDraft) {
+               
+                saveLocalDraft();
+                setDraftStatus('Server unavailable. Kept on this device ' + timeLabel());
+                showToast('Could not reach the server. Draft kept on this device.', true);
+            } else {
+                showToast('Could not save. Nothing was saved.', true);
+            }
         } finally {
             isSaving = false;
             if (btn) { btn.disabled = false; btn.innerHTML = original; }
@@ -1182,9 +1344,16 @@
             el.addEventListener('change', () => clearError(el));
             el.addEventListener('blur', () => {
                 const msg = checkField(el, RULES[name]);
-                if (msg) showError(el, msg); else clearError(el);
+                if (msg) showError(el, msg);
+                else {
+                    clearError(el);
+                    if (name === 'employeeCode') checkEmployeeCodeUnique(el);
+                }
             });
         });
+
+        root.addEventListener('input', scheduleAutosave);
+        root.addEventListener('change', scheduleAutosave);
 
         // Stop Enter from submitting the page.
         document.querySelectorAll('.desktop-main form').forEach(f =>
@@ -1198,6 +1367,7 @@
                 btn.addEventListener('click', () => {
                     group.querySelectorAll('.segment').forEach(b => b.classList.remove('segment-active'));
                     btn.classList.add('segment-active');
+                    scheduleAutosave();
                 });
             });
         });
@@ -1227,6 +1397,10 @@
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
                 if (!confirm('Clear all entered fields and return to Personal Details?')) return;
+                clearTimeout(autosaveTimer);
+                clearLocalDraft();
+                isDirty = false;
+                setDraftStatus('');
                 resetForm();
             });
         }
@@ -1255,7 +1429,160 @@
         updateResponsiveDisplay();
 
         wireFieldEvents();
+        wirePhotoUpload();
         initSaveData();
+
         goToStep(1);
+        updateAgePill();
+        setDateHiredToday();   // add this line
+        offerRestoreDraft();
     });
+
+    window.addEventListener('beforeunload', e => {
+        if (isDirty) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    /* ------------------------------------------------------------
+   BADGE PHOTO UPLOAD (Browse PC / Webcam / drag-and-drop)
+   ------------------------------------------------------------ */
+    const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+    const PHOTO_TYPES = ['image/png', 'image/jpeg'];
+    let employeePhotoBlob = null;
+    let originalDropzoneHtml = '';
+
+    function validatePhotoFile(file) {
+        if (!PHOTO_TYPES.includes(file.type)) {
+            showToast('Only PNG or JPG images are allowed.', true);
+            return false;
+        }
+        if (file.size > PHOTO_MAX_BYTES) {
+            showToast('Photo must be 5MB or smaller.', true);
+            return false;
+        }
+        return true;
+    }
+
+    function showPhotoPreview(blob) {
+        employeePhotoBlob = blob;
+        const zone = document.getElementById('photoDropzone');
+        const url = URL.createObjectURL(blob);
+
+        zone.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'Badge photo preview';
+        img.style.cssText = 'max-width:100%;max-height:200px;border-radius:.5rem;';
+
+        const hint = document.createElement('p');
+        hint.className = 'dropzone-hint';
+        hint.textContent = 'Photo selected. Use Browse PC or Webcam to replace it.';
+
+        zone.append(img, hint);
+    }
+
+    function clearPhoto() {
+        employeePhotoBlob = null;
+        document.getElementById('photoDropzone').innerHTML = originalDropzoneHtml;
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function openWebcam() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            showToast('Webcam is not supported in this browser.', true);
+            return;
+        }
+
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: false
+            });
+        } catch (err) {
+            console.error(err);
+            showToast('Could not access the webcam. Check camera permissions.', true);
+            return;
+        }
+
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;' +
+            'align-items:center;justify-content:center;z-index:10000;';
+        overlay.innerHTML = `
+        <div style="background:#fff;padding:1rem;border-radius:.75rem;width:min(92vw,460px);text-align:center;">
+            <video autoplay playsinline style="width:100%;border-radius:.5rem;background:#000;"></video>
+            <p style="margin:.5rem 0;font-size:13px;color:#555;">Center your face on a white background.</p>
+            <div style="margin-top:.75rem;display:flex;gap:.5rem;justify-content:center;">
+                <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
+                <button type="button" class="btn btn-primary" data-capture>Capture</button>
+            </div>
+        </div>`;
+        document.body.appendChild(overlay);
+
+        const video = overlay.querySelector('video');
+        video.srcObject = stream;
+
+        const close = () => {
+            stream.getTracks().forEach(t => t.stop());
+            overlay.remove();
+        };
+
+        overlay.querySelector('[data-cancel]').addEventListener('click', close);
+        overlay.querySelector('[data-capture]').addEventListener('click', () => {
+            if (!video.videoWidth) return; // camera not ready yet
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(blob => {
+                close();
+                if (blob) showPhotoPreview(blob);
+            }, 'image/jpeg', 0.92);
+        });
+    }
+
+    function wirePhotoUpload() {
+        const zone = document.getElementById('photoDropzone');
+        const fileInput = document.getElementById('photoFileInput');
+        const btnBrowse = document.getElementById('btnBrowsePc');
+        const btnWebcam = document.getElementById('btnWebcam');
+
+        originalDropzoneHtml = zone.innerHTML;
+
+        btnBrowse.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            fileInput.value = ''; // allow picking the same file again
+            if (file && validatePhotoFile(file)) showPhotoPreview(file);
+        });
+
+        btnWebcam.addEventListener('click', openWebcam);
+
+        // Drag-and-drop onto the dropzone
+        zone.addEventListener('dragover', e => {
+            e.preventDefault();
+            zone.classList.add('dropzone-active');
+        });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dropzone-active'));
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('dropzone-active');
+            const file = e.dataTransfer.files[0];
+            if (file && validatePhotoFile(file)) showPhotoPreview(file);
+        });
+    }
+
+
+
 </script>

@@ -169,7 +169,27 @@ namespace ProgramPartListWeb.Areas.Production1.Model
     }
 
 
-    
 
-  
+
+
+
+
+
+
+
+
+    public class EmployeeAwardsModel
+    {
+        public int AwardsID { get; set; }
+        public string Imagefile { get; set; }          // NVARCHAR(260), NULL
+        public string FullName { get; set; }           // NVARCHAR(150), NOT NULL
+        public string EmployeeCode { get; set; }       // NVARCHAR(50), NULL
+        public int? EmployeeId { get; set; }           // INT, NULL
+        public int? DepartmentID { get; set; }         // INT, NULL
+        public string DefectDescript { get; set; }     // NVARCHAR(500), NULL
+        public DateTime DateCreated { get; set; }      // DATETIME2(0), NOT NULL
+        public bool IsCheck { get; set; }
+        public string ProfileImage { get; set; }
+    }
+
 }

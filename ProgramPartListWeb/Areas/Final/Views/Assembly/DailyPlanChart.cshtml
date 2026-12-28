@@ -42,14 +42,31 @@
     <script src="~/Scripts/Shared/Utilities.js"></script>
     <script src="~/Scripts/Shared/Utilities.min.js"></script>
     <script type="text/javascript">
+        const REFRESH_INTERVAL_MS = 60000; // auto-refresh every 60 seconds
+        let refreshTimer = null;
+        let isLoading = false;
+
         async function LoadDailyChart() {
+            if (isLoading) return; // skip this tick if the previous request is still running
+            isLoading = true;
 
-
-            const data = await GetMethodPublic('@Url.Action("GetDailyPlanChart", "Assembly")');
-
-            console.log(data);
-            DrawChart(data);
+            try {
+                const data = await GetMethodPublic('@Url.Action("GetDailyPlanChart", "Assembly")');
+                DrawChart(data);
+            } catch (err) {
+                console.error("Failed to refresh daily chart:", err);
+            } finally {
+                isLoading = false;
+            }
         }
+
+        function StartAutoRefresh() {
+            if (refreshTimer) clearInterval(refreshTimer);
+            refreshTimer = setInterval(() => {
+                if (!document.hidden) LoadDailyChart(); // skip refreshes while the tab is in the background
+            }, REFRESH_INTERVAL_MS);
+        }
+
 
         let dailyChart;
 
@@ -211,6 +228,7 @@
         }
 
         LoadDailyChart();
+        StartAutoRefresh();
     </script>
 </body>
 </html>

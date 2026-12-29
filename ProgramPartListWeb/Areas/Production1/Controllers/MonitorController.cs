@@ -154,7 +154,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
 
 
         // GET: Production1/Monitor
-        public ActionResult Index(int id = 1)
+        public ActionResult Index(int id = 3)
         {
             ViewBag.ID = id;
 

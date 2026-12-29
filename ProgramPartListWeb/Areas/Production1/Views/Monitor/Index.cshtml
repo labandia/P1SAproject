@@ -35,8 +35,8 @@
         <!-- MAIN -->
         <main>
             <div class="hero-title-group">
-                <span class="hero-eyebrow">Production 1 &amp; Winners</span>
-                <h1 class="hero-title">SAMPLE ASDSADSDSDD</h1>
+                <span class="hero-eyebrow">Production 1 SubAssembly &amp; Winners</span>
+                <h1 class="hero-title">CONGRATULATIONS</h1>
             </div>
 
             <!-- CAROUSEL -->
@@ -84,16 +84,138 @@
             <span class="footer-text">Use arrow keys, dots, or automatic right-to-left playback</span>
             <span class="footer-text">4.5S INTERVAL · HOVER TO PAUSE</span>
         </footer>
+
+        <!-- TOP CELEBRATION ICONS -->
+        <img src="@Url.Content("~/Content/images/confetti-ball.png")" class="celebration-icon top left" alt="" aria-hidden="true" />
+        <img src="@Url.Content("~/Content/images/confetti-ball.png")" class="celebration-icon top right" alt="" aria-hidden="true" />
+
+
+        <!-- Bottom CELEBRATION ICONS -->
+        <img src="@Url.Content("~/Content/images/confetti.png")" class="celebration-icon left" alt="" aria-hidden="true" />
+        <img src="@Url.Content("~/Content/images/confetti.png")" class="celebration-icon right" alt="" aria-hidden="true" />
     </div>
 
-    <canvas id="missile-confetti" class="missile-canvas"></canvas>
+    <canvas id="falling-confetti" class="falling-confetti-canvas" aria-hidden="true"></canvas>
+
+
+
+
+    <script>
+        (function () {
+            "use strict";
+
+            const canvas = document.getElementById("falling-confetti");
+            if (!canvas) return;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const ctx = canvas.getContext("2d");
+            const COLORS = ["#00e5ff", "#7c4dff", "#ffffff", "#ffd54f", "#ff4081", "#69f0ae"];
+            const PIECE_COUNT = 120;   // Lower this for less density
+            const FRAME_INTERVAL = 1000 / 30;
+
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let rafId = 0;
+            let lastFrame = 0;
+            let pieces = [];
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function createPiece(startAnywhere) {
+                return {
+                    x: Math.random() * width,
+                    y: startAnywhere ? Math.random() * height : -20 - Math.random() * 100,
+                    w: 6 + Math.random() * 6,
+                    h: 3 + Math.random() * 4,
+                    vy: 0.8 + Math.random() * 1.6,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.015 + Math.random() * 0.02,
+                    rot: Math.random() * Math.PI * 2,
+                    vr: (Math.random() - 0.5) * 0.08,
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+                };
+            }
+
+            function update() {
+                for (const p of pieces) {
+                    p.sway += p.swaySpeed;
+                    p.x += p.vx + Math.sin(p.sway) * 0.5;
+                    p.y += p.vy;
+                    p.rot += p.vr;
+
+                    // Recycle pieces that fall off the bottom back to the top.
+                    if (p.y > height + 20) {
+                        Object.assign(p, createPiece(false));
+                    }
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (const p of pieces) {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.globalAlpha = 0.9;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+            }
+
+            function loop(timestamp) {
+                rafId = requestAnimationFrame(loop);
+
+                if (timestamp - lastFrame < FRAME_INTERVAL) return;
+                lastFrame = timestamp;
+
+                update();
+                draw();
+            }
+
+            function start() {
+                if (!rafId) rafId = requestAnimationFrame(loop);
+            }
+
+            function stop() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+            }
+
+            resize();
+            pieces = Array.from({ length: PIECE_COUNT }, () => createPiece(true));
+            start();
+
+            window.addEventListener("resize", resize, { passive: true });
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) stop();
+                else start();
+            });
+            window.addEventListener("pagehide", stop, { once: true });
+        })();
+    </script>
+
+
+
 
 
     <script type="module">
         import { getMethod } from '@Url.Content("~/Scripts/modules/index.js")';
 
         const AUTOPLAY_INTERVAL_MS = 4500;
-        const DEPARTMENT_ID = 6;
+        const DEPARTMENT_ID = Number('@ViewBag.ID');
         const WINNERS_URL = '@Url.Action("GetAllWinners", "Monitor")';
 
         // Transform/opacity/z-index per position relative to the active slide.
@@ -520,223 +642,7 @@
 
 
 
-        (function () {
-            "use strict";
-
-            const canvas = document.getElementById("missile-confetti");
-            if (!canvas) return;
-
-            const ctx = canvas.getContext("2d", {
-                alpha: true,
-                desynchronized: true
-            });
-
-            if (!ctx) return;
-
-            const COLORS = [
-                "#00e5ff", "#7c4dff", "#ffffff",
-                "#ffd54f", "#ff4081", "#69f0ae"
-            ];
-
-            const MAX_PARTICLES = 90;
-            const PARTICLES_PER_BURST = 30;
-            const FRAME_INTERVAL = 1000 / 24;
-
-            let width = 0;
-            let height = 0;
-            let dpr = 1;
-            let rafId = 0;
-            let lastFrame = 0;
-            let isPaused = document.hidden;
-
-            const missiles = [];
-            const particles = [];
-
-            function resize() {
-                // Android TV hardware can struggle with large high-DPI canvases.
-                dpr = Math.min(window.devicePixelRatio || 1, 1);
-                width = window.innerWidth;
-                height = window.innerHeight;
-
-                canvas.width = Math.max(1, Math.floor(width * dpr));
-                canvas.height = Math.max(1, Math.floor(height * dpr));
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            function launch(fromLeft) {
-                const sx = fromLeft ? 0 : width;
-                const sy = height;
-                const tx = fromLeft
-                    ? width * (0.25 + Math.random() * 0.2)
-                    : width * (0.55 + Math.random() * 0.2);
-                const ty = height * (0.15 + Math.random() * 0.25);
-
-                missiles.push({
-                    sx, sy, tx, ty,
-                    cx: fromLeft ? width * 0.15 : width * 0.85,
-                    cy: height * 0.6,
-                    t: 0,
-                    speed: 0.018,
-                    trail: []
-                });
-            }
-
-            function explode(x, y) {
-                const remaining = Math.max(0, MAX_PARTICLES - particles.length);
-                const amount = Math.min(PARTICLES_PER_BURST, remaining);
-
-                for (let i = 0; i < amount; i++) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = 1.5 + Math.random() * 4;
-                    const life = 45 + Math.random() * 25;
-
-                    particles.push({
-                        x, y,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        w: 3 + Math.random() * 3,
-                        h: 2 + Math.random() * 2,
-                        rot: Math.random() * Math.PI * 2,
-                        vr: (Math.random() - 0.5) * 0.18,
-                        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-                        life,
-                        maxLife: life
-                    });
-                }
-            }
-
-            function update() {
-                for (let i = missiles.length - 1; i >= 0; i--) {
-                    const m = missiles[i];
-                    m.t = Math.min(1, m.t + m.speed);
-
-                    const u = 1 - m.t;
-                    const x = u * u * m.sx + 2 * u * m.t * m.cx + m.t * m.t * m.tx;
-                    const y = u * u * m.sy + 2 * u * m.t * m.cy + m.t * m.t * m.ty;
-
-                    m.trail.push({ x, y });
-                    if (m.trail.length > 12) m.trail.shift();
-
-                    if (m.t >= 1) {
-                        explode(m.tx, m.ty);
-                        missiles.splice(i, 1);
-                    }
-                }
-
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
-                    p.vx *= 0.985;
-                    p.vy = p.vy * 0.985 + 0.08;
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rot += p.vr;
-                    p.life--;
-
-                    if (p.life <= 0 || p.y > height + 12) {
-                        particles.splice(i, 1);
-                    }
-                }
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, width, height);
-
-                for (const m of missiles) {
-                    for (let i = 0; i < m.trail.length; i++) {
-                        const point = m.trail[i];
-                        ctx.globalAlpha = (i / m.trail.length) * 0.45;
-                        ctx.fillStyle = "#ffb347";
-                        ctx.beginPath();
-                        ctx.arc(point.x, point.y, 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-
-                for (const p of particles) {
-                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
-                }
-
-                ctx.globalAlpha = 1;
-            }
-
-            function stopLoop() {
-                if (rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = 0;
-                }
-            }
-
-            function frame(timestamp) {
-                rafId = 0;
-
-                if (isPaused || document.hidden) {
-                    stopLoop();
-                    return;
-                }
-
-                if (timestamp - lastFrame < FRAME_INTERVAL) {
-                    rafId = requestAnimationFrame(frame);
-                    return;
-                }
-
-                lastFrame = timestamp;
-                update();
-                draw();
-
-                // The animation loop exists only while an effect is active.
-                if (missiles.length || particles.length) {
-                    rafId = requestAnimationFrame(frame);
-                } else {
-                    ctx.clearRect(0, 0, width, height);
-                }
-            }
-
-            function startLoop() {
-                if (!isPaused && !rafId && (missiles.length || particles.length)) {
-                    lastFrame = 0;
-                    rafId = requestAnimationFrame(frame);
-                }
-            }
-
-            function fireVolley() {
-                if (isPaused || document.hidden) return;
-
-                launch(true);
-                launch(false);
-                startLoop();
-            }
-
-            function pause() {
-                isPaused = true;
-                missiles.length = 0;
-                particles.length = 0;
-                stopLoop();
-                ctx.clearRect(0, 0, width, height);
-            }
-
-            function resume() {
-                isPaused = false;
-            }
-
-            window.fireMissileConfetti = fireVolley;
-            window.pauseMissileConfetti = pause;
-
-            document.addEventListener("visibilitychange", () => {
-                if (document.hidden) pause();
-                else resume();
-            });
-
-            window.addEventListener("resize", resize, { passive: true });
-            window.addEventListener("pagehide", pause, { once: true });
-
-            resize();
-        })();
+     
 
 
     </script>

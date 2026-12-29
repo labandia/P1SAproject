@@ -822,6 +822,8 @@
     <Content Include="Content\css\RegistrationUI.css" />
     <Content Include="Content\css\RotorRegister.css" />
     <Content Include="Content\Images\6385145.jpg" />
+    <Content Include="Content\Images\confetti-ball.png" />
+    <Content Include="Content\Images\confetti.png" />
     <Content Include="Content\Images\contact-form.ico" />
     <Content Include="Content\Images\Electrical.png" />
     <Content Include="Content\Images\FrontImage.png" />

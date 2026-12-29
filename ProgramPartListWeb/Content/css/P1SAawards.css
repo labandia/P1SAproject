@@ -8,7 +8,6 @@
 }
 
 :root {
-    /* Core palette — adapted to deep blue futuristic backdrop */
     --primary: #00e5ff;
     --primary-dim: #00b8d4;
     --primary-glow: rgba(0, 229, 255, 0.25);
@@ -24,24 +23,20 @@
     --card-bg: rgba(6, 11, 40, 0.72);
     --card-border: rgba(0, 229, 255, 0.28);
     --card-border-hover: rgba(0, 229, 255, 0.7);
-    /* Spacing */
     --gutter-xs: 4px;
     --gutter-sm: 8px;
     --gutter-md: 16px;
     --gutter-lg: 24px;
     --gutter-xl: 32px;
     --page-margin: 32px;
-    /* Radii */
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-full: 9999px;
-    /* Fonts */
-    --font-display: "Cormorant Garamond", serif;
-    --font-headline: "Cormorant Garamond", serif;
-    --font-body: "Lato", sans-serif;
-    --font-label: "Lato", sans-serif;
-    /* Type scale */
+    --font-display: "Roboto", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-headline: "Roboto", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Roboto", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-label: "Roboto", "Inter", "Helvetica Neue", Arial, sans-serif;
     --text-display-lg: 48px;
     --text-display-lg-line: 54px;
     --text-display-lg-mobile: 32px;
@@ -56,19 +51,17 @@
     --text-label-lg-line: 20px;
     --text-label-sm: 12px;
     --text-label-sm-line: 16px;
-    /* Transitions */
     --duration-state-change: 120ms;
     --duration-slide-track: 550ms;
     --ease-state-change: ease-out;
     --ease-slide-track: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block');
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Lato:wght@400;700&family=Source+Code+Pro:wght@500&display=swap');
 
 body {
     background-color: #03061a;
-    background: #03061a url('/Content/Images/6385145.jpg');
+    background: url('/Content/Images/6385145.jpg');
+    background-size: cover;
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
@@ -87,17 +80,15 @@ body {
     overflow-x: hidden;
 }
 
-    /* Deep blue overlay to ensure text legibility over the background */
     body::before {
         content: "";
         position: fixed;
         inset: 0;
-/*        background: radial-gradient(ellipse at 20% 0%, rgba(0, 229, 255, 0.12), transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(124, 77, 255, 0.12), transparent 60%), linear-gradient(180deg, rgba(3, 6, 26, 0.72), rgba(3, 6, 26, 0.86));*/
+        background: radial-gradient(ellipse at 20% 0%, rgba(0, 229, 255, 0.12), transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(124, 77, 255, 0.12), transparent 60%), linear-gradient(180deg, rgba(3, 6, 26, 0.72), rgba(3, 6, 26, 0.86));
         pointer-events: none;
         z-index: 0;
     }
 
-/* Material Symbols */
 .material-symbols-outlined {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
@@ -161,7 +152,7 @@ header {
     font-family: var(--font-headline);
     font-size: var(--text-headline-md);
     line-height: var(--text-headline-md-line);
-    font-weight: 500;
+    font-weight: 700;
     color: var(--on-surface);
     text-decoration: none;
     letter-spacing: -0.01em;
@@ -268,18 +259,19 @@ main {
     font-family: var(--font-display);
     font-size: var(--text-display-lg-mobile);
     line-height: var(--text-display-lg-mobile-line);
-    font-weight: 600;
-    letter-spacing: -0.25px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
     color: var(--on-surface);
     text-wrap: balance;
     text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8);
+    text-transform: uppercase;
 }
 
 @media (min-width: 768px) {
     .hero-title {
         font-size: var(--text-display-lg);
         line-height: var(--text-display-lg-line);
-        letter-spacing: -0.5px;
+        letter-spacing: -0.03em;
     }
 }
 
@@ -326,9 +318,9 @@ main {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 78%;
-    aspect-ratio: 16 / 10;
-    border-radius: var(--radius-md);
+    height: 88%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
     border: 1px solid var(--card-border);
     background-color: var(--card-bg);
     padding: var(--gutter-xs);
@@ -347,16 +339,9 @@ main {
         box-shadow: 0 8px 40px rgba(0, 229, 255, 0.25), 0 0 0 1px var(--primary-glow);
     }
 
-@media (min-width: 640px) {
-    .coverflow-slide {
-        width: 68%;
-        padding: var(--gutter-xs);
-    }
-}
-
 @media (min-width: 768px) {
     .coverflow-slide {
-        width: 60%;
+        height: 92%;
         padding: var(--gutter-sm);
     }
 }
@@ -365,7 +350,7 @@ main {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: var(--radius-sm);
+    border-radius: 50%;
     background-color: var(--surface-1);
 }
 
@@ -417,7 +402,16 @@ main {
     .nav-btn .material-symbols-outlined {
         font-size: var(--text-title-lg);
         line-height: var(--text-title-lg-line);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
+
+        .nav-btn .material-symbols-outlined svg {
+            width: 1em;
+            height: 1em;
+            display: block;
+        }
 
     .nav-btn.prev {
         left: var(--gutter-xs);
@@ -510,17 +504,27 @@ main {
 }
 
 .caption-title {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin-bottom: var(--gutter-xs);
+    padding: 15px 48px;
     font-family: var(--font-headline);
-    font-size: var(--text-headline-md);
+    font-size: 30px;
     line-height: var(--text-headline-md-line);
-    font-weight: 500;
-    color: var(--on-surface);
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--surface);
     text-wrap: balance;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--primary-dim), var(--primary) 50%, var(--primary-dim));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 50%, 100% 100%, 0 100%, 22px 50%);
+    margin-bottom: .6em;
 }
 
 .caption-description {
     font-family: var(--font-body);
-    font-size: var(--text-body-md);
+    font-size: 22px;
     line-height: var(--text-body-md-line);
     font-weight: 400;
     letter-spacing: 0.15px;
@@ -565,4 +569,355 @@ footer {
 ::selection {
     background-color: var(--primary);
     color: var(--surface);
+}
+
+
+
+/* ----- RESPONSIVE: SMALL TV → LARGE TV / MONITOR (scaled down) ----- */
+
+html {
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+body {
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Smaller fluid tokens: each value is a fraction of the 16:9-aware unit, with ceilings */
+:root {
+    --fluid-unit: min(1vw, 1.777vh);
+    --fs-hero: clamp(20px, calc(var(--fluid-unit) * 2.0), 64px);
+    --fs-caption: clamp(14px, calc(var(--fluid-unit) * 1.25), 40px);
+    --fs-body: clamp(12px, calc(var(--fluid-unit) * 0.85), 24px);
+    --fs-label: clamp(10px, calc(var(--fluid-unit) * 0.65), 16px);
+    --fs-button: clamp(11px, calc(var(--fluid-unit) * 0.75), 20px);
+    --space-page: clamp(12px, calc(var(--fluid-unit) * 1.2), 48px);
+    --space-gap: clamp(8px, calc(var(--fluid-unit) * 0.8), 28px);
+    --carousel-h: clamp(180px, 40vh, 640px);
+    --nav-size: clamp(32px, calc(var(--fluid-unit) * 2.6), 72px);
+    --dot-size: clamp(8px, calc(var(--fluid-unit) * 0.5), 14px);
+}
+
+.page-wrapper {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 100vh;
+    padding: var(--space-page);
+    gap: var(--space-gap);
+    overflow: visible;
+}
+
+main {
+    gap: var(--space-gap);
+    padding: var(--space-gap) 0;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* Typography */
+.hero-title {
+    font-size: var(--fs-hero);
+    line-height: 1.1;
+}
+
+.hero-eyebrow,
+.brand-subtitle,
+.header-counter,
+.footer-text,
+.caption-meta {
+    font-size: var(--fs-label);
+    line-height: 1.4;
+}
+
+.brand-link {
+    font-size: var(--fs-caption);
+    line-height: 1.2;
+}
+
+body {
+    font-size: var(--fs-body);
+    line-height: 1.5;
+}
+
+.autoplay-btn {
+    font-size: var(--fs-button);
+    padding: calc(var(--fs-button) * 0.3) calc(var(--fs-button) * 0.9);
+}
+
+    .autoplay-btn .material-symbols-outlined {
+        font-size: var(--fs-button);
+    }
+
+/* Carousel: height is a share of the screen height */
+.slide-viewport {
+    height: var(--carousel-h);
+}
+
+.coverflow-slide {
+    height: 88%;
+    aspect-ratio: 1 / 1;
+}
+
+/* Controls */
+.nav-btn {
+    width: var(--nav-size);
+    height: var(--nav-size);
+}
+
+    .nav-btn .material-symbols-outlined {
+        font-size: calc(var(--nav-size) * 0.4);
+    }
+
+    .nav-btn.prev {
+        left: var(--gutter-sm);
+    }
+
+    .nav-btn.next {
+        right: var(--gutter-sm);
+    }
+
+.dot-btn {
+    height: var(--dot-size);
+    width: var(--dot-size);
+}
+
+    .dot-btn[aria-current="true"] {
+        width: calc(var(--dot-size) * 2.5);
+    }
+
+/* Caption */
+.caption-title {
+    font-size: var(--fs-caption);
+    line-height: 1.2;
+    padding: calc(var(--fs-caption) * 0.35) calc(var(--fs-caption) * 1.1);
+    margin-bottom: 0.4em;
+    width: 300px;
+}
+
+.caption-description {
+    font-size: var(--fs-body);
+    line-height: 1.5;
+}
+
+/* Large screens: cap the content width so it doesn't spread too thin */
+@media (min-width: 1920px) {
+    .page-wrapper {
+        max-width: 1600px;
+    }
+}
+
+@media (min-width: 3000px) {
+    .page-wrapper {
+        max-width: 2400px;
+    }
+}
+
+/* Portrait screens: give the carousel more height */
+@media (max-aspect-ratio: 1/1) {
+    .slide-viewport {
+        height: 45vh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coverflow-slide {
+        transition: none !important;
+    }
+}
+
+
+
+
+
+/* ----- MISSILE CONFETTI OVERLAY ----- */
+.missile-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* =========================================================
+   TCL ANDROID TV PERFORMANCE + RESPONSIVE OVERRIDES
+   ========================================================= */
+
+html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    background-attachment: scroll;
+}
+
+    body::before {
+        position: absolute;
+        inset: 0;
+    }
+
+.page-wrapper {
+    width: 100%;
+    max-width: 1600px;
+    height: 100%;
+    min-height: 0;
+    padding: clamp(12px, 2vw, 32px);
+    gap: clamp(8px, 1.5vh, 22px);
+    overflow: hidden;
+}
+
+main {
+    min-height: 0;
+    padding: 0;
+    gap: clamp(8px, 1.5vh, 20px);
+}
+
+.gallery-carousel {
+    min-height: 0;
+    gap: clamp(8px, 1.3vh, 18px);
+}
+
+.slide-viewport {
+    height: clamp(220px, 46vh, 520px);
+    flex: 0 1 auto;
+}
+
+.coverflow-slide {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32);
+    will-change: auto;
+    transition: transform 420ms ease-out, opacity 420ms ease-out;
+}
+
+    .coverflow-slide:hover {
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.32);
+    }
+
+.autoplay-btn,
+.nav-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+}
+
+    .autoplay-btn:hover,
+    .nav-btn:hover {
+        box-shadow: none;
+    }
+
+.caption-title {
+    max-width: min(90vw, 900px);
+    width: auto;
+    padding: 10px clamp(20px, 3vw, 48px);
+}
+
+.caption-description {
+    max-width: min(85vw, 900px);
+}
+
+.missile-canvas {
+    pointer-events: none;
+    contain: strict;
+}
+
+button,
+.dot-btn,
+.nav-btn,
+.autoplay-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+    button:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+    }
+
+/* 720p / smaller Android TV browser windows */
+@media (max-height: 800px) {
+    .page-wrapper {
+        padding: 12px 22px;
+        gap: 8px;
+    }
+
+    header {
+        padding-bottom: 8px;
+    }
+
+    main {
+        gap: 8px;
+    }
+
+    .hero-title {
+        font-size: clamp(22px, 3.2vh, 38px);
+    }
+
+    .slide-viewport {
+        height: 42vh;
+    }
+
+    .gallery-carousel {
+        gap: 8px;
+    }
+
+    .caption-title {
+        font-size: clamp(18px, 2.5vh, 28px);
+        padding: 8px 28px;
+    }
+
+    .caption-description {
+        font-size: clamp(13px, 1.8vh, 18px);
+        line-height: 1.3;
+    }
+
+    footer {
+        padding-top: 8px;
+    }
+}
+
+/* 4K / wide-screen TV */
+@media (min-width: 1920px) {
+    .page-wrapper {
+        max-width: 1800px;
+    }
+
+    .slide-viewport {
+        height: min(52vh, 650px);
+    }
+}
+
+/* Disable decorative transitions when the device requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Use the inline SVG icon instead of downloading a web icon font. */
+#autoplay-icon {
+    display: none;
 }

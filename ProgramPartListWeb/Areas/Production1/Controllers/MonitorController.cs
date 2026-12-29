@@ -14,9 +14,19 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
     public class MonitorController : ExtendController
     {
         private readonly ISubassemblyRepository _manu;
-
         private readonly string certificatePath =
          @"\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Production1Awards\P1SA";
+
+        private static readonly Dictionary<int, string> DepartmentFolders = new Dictionary<int, string>
+        {
+            { 1, "Molding" },
+            { 2, "Press" },
+            { 3, "Rotor" },
+            { 4, "Winding" },
+            { 5, "Circuit" },
+            { 6, "Process Control" }
+        };
+
 
         public MonitorController(ISubassemblyRepository manu) => _manu = manu;
 
@@ -28,7 +38,20 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             if (res == null)
                 return JsonNotFound("No Awards Winnners Found");
 
-            return JsonSuccess(res, "Get List Winners");
+            var winners = res.Select(w => new
+            {
+                w.FullName,
+                w.EmployeeCode,
+                w.DefectDescript,
+                w.DateCreated,
+                w.DepartmentID,
+                ImageUrl = string.IsNullOrWhiteSpace(w.ProfileImage)
+                    ? null
+                    : Url.Action("DisplaytheImage", "Monitor",
+                                 new { filename = w.ProfileImage, department = w.DepartmentID })
+            }).ToList();
+
+            return JsonSuccess(winners, "Get List Winners");
         }
 
 
@@ -78,16 +101,16 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             }
         }
 
+        private const string EmployeesFolder = @"\\172.29.1.5\sdpsyn01\Process Control\SystemImages\Manpower";
 
 
-        public ActionResult DisplaytheImage(string filename)
+        public ActionResult DisplaytheImage(string filename, int department)
         {
             if (string.IsNullOrWhiteSpace(filename))
                 return File(Server.MapPath("~/Content/Images/no-image.png"), "image/png");
 
             // Strip any directory info the caller tried to sneak in — keeps only the file name itself
             string safeFileName = Path.GetFileName(filename);
-            Debug.WriteLine("CALL HERE" + safeFileName);
 
             if (string.IsNullOrWhiteSpace(safeFileName) || safeFileName != filename)
             {
@@ -95,7 +118,7 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
                 return File(Server.MapPath("~/Content/Images/no-image.png"), "image/png");
             }
 
-            string folderPath = @"\\172.29.1.5\sdpsyn01\Process Control\JayeFolder\FinalAssembly\Awardees\";
+            string folderPath = GetEmployeeFolder(department);
             string fullPath = Path.Combine(folderPath, safeFileName);
 
             if (!System.IO.File.Exists(fullPath))
@@ -121,12 +144,20 @@ namespace ProgramPartListWeb.Areas.Production1.Controllers
             }
         }
 
+        public static string GetEmployeeFolder(int departmentId)
+        {
+            if (!DepartmentFolders.TryGetValue(departmentId, out string folderName))
+                throw new InvalidOperationException($"No folder is mapped for DepartmentId {departmentId}.");
 
+            return Path.Combine(EmployeesFolder, folderName);
+        }
 
 
         // GET: Production1/Monitor
-        public ActionResult Index()
+        public ActionResult Index(int id = 1)
         {
+            ViewBag.ID = id;
+
             return View();
         }
     }

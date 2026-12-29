@@ -373,15 +373,24 @@ namespace ProgramPartListWeb.Areas.Production1.Repository
 
         public Task<List<EmployeeAwardsModel>> GetListofP1SAWinners(int department)
         {
-            return SqlDataAcess_Test.QueryAsync<EmployeeAwardsModel>($@"SELECT AwardsID
-                  ,Imagefile
-                  ,FullName
-                  ,EmployeeCode
-                  ,EmployeeId
-                  ,DepartmentID
-                  ,DefectDescript
-                  ,DateCreated
-              FROM Production1Awards WHERE DepartmentID = @DepartmentID", new
+            return SqlDataAcess_Test.QueryAsync<EmployeeAwardsModel>($@"SELECT a.AwardsID,
+                           a.Imagefile,
+                           a.FullName,
+                           a.EmployeeCode,
+                           a.EmployeeId,
+                           a.DepartmentID,
+                           a.DefectDescript,
+                           a.DateCreated,
+                           b.ImageFileName AS ProfileImage
+                    FROM Production1Awards AS a
+                    OUTER APPLY (
+                        SELECT TOP (1) e.ImageFileName
+                        FROM P1SA_EmployeeImages_Backup AS e
+                        WHERE e.EmployeeId = a.EmployeeId
+                        ORDER BY e.EmployeeId  
+                    ) AS b
+                    WHERE a.DepartmentID = @DepartmentID
+                    ORDER BY a.AwardsID DESC;", new
             {
                 DepartmentID = department
             });
